@@ -4,5 +4,11 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>The sample shows the camera permission's status and prompt.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The sample shows the microphone permission's status and prompt.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>The sample shows the foreground location permission's status and prompt.</string>
 </dict>
 </plist>

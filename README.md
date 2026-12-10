@@ -1,7 +1,9 @@
 # kmp-permission — runtime permissions for Kotlin Multiplatform (Android + iOS)
 
-Android has a real controller; iOS is a placeholder (the permission modules compile and link, but
-have no iOS implementation yet).
+Android and iOS both have a real controller: the same `PermissionController` API and the same seven
+`PermissionStatus` values, so app code writes no platform branches. What differs is only how a
+controller comes into existence, because Android needs an Activity to launch its dialog from and iOS
+asks each framework directly.
 
 | Module | What it is |
 |---|---|
@@ -51,6 +53,29 @@ class App : Application() {
 Code that does not keep the returned controller (an Activity, for example) reads
 `PermissionsAndroid.controller`.
 
+On iOS there is nothing to install: `PermissionsIos.controller` is one lazily created controller for
+the process, so every screen queues its prompts on the same one (iOS shows at most one system alert
+at a time).
+
+```kotlin
+// In the Compose entry point, or wherever the app provides the controller.
+SampleApp(PermissionsIos.controller)
+```
+
+The app declares the purpose string of each permission it asks for in its `Info.plist`:
+
+| Permission | Key |
+|---|---|
+| `CameraPermission` | `NSCameraUsageDescription` |
+| `MicrophonePermission` | `NSMicrophoneUsageDescription` |
+| `NotificationsPermission` | none |
+| `LocationPermission` (when in use) | `NSLocationWhenInUseUsageDescription` |
+
+A missing key makes `PermissionController.request` throw an `IllegalStateException` naming it,
+before any framework is touched: iOS terminates the app when a framework prompts without one. No
+privacy manifest is needed — the library stores no flags (iOS itself has `notDetermined`) and uses
+no "required reason" API.
+
 ## Build
 
 ```bash
@@ -63,8 +88,8 @@ Android host tests only: `./gradlew testAndroidHostTest`. iOS: `./gradlew iosSim
 
 `sample/` is an example app that uses the modules as project dependencies; it is never published.
 It lists the four permissions with their statuses. On Android it runs on the real controller
-installed by `SampleApplication`; on iOS it runs on `FakePermissionController` provided through
-`LocalPermissionController`, because there is no iOS controller yet.
+installed by `SampleApplication`; on iOS it runs on `PermissionsIos.controller` through
+`LocalPermissionController`, with the purpose strings in `sample/iosApp/iosApp/Info.plist`.
 
 | Path | What it is |
 |---|---|

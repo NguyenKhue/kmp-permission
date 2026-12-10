@@ -68,8 +68,9 @@ private fun Permission.label(): String = when (this) {
  * The whole sample UI, over [controller].
  *
  * Provides [LocalPermissionController] once at the root, the way a host app does. The host picks the
- * implementation: Android installs the real one from its `Application` and passes it in, while iOS
- * passes [FakePermissionController] until the library has an iOS controller.
+ * implementation: Android installs the real one from its `Application` and passes it in, and iOS
+ * passes `PermissionsIos.controller`. [FakePermissionController] stays as an example of a
+ * controller a test or a preview can substitute.
  */
 @Composable
 public fun SampleApp(controller: PermissionController) {

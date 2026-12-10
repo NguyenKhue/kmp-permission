@@ -10,8 +10,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * Stands in for the real controller on iOS, which does not have one yet. Walks the same states a
- * real one would, with the "system prompt" answered by [answerAllow] instead of the user:
+ * A controller a test or a preview can substitute for the real one, so the sample does not need a
+ * device. It walks the same states a real controller would, with the "system prompt" answered by
+ * [answerAllow] instead of the user:
  *
  * - NotDetermined → Granted (allow) or Denied (deny)
  * - Denied → Granted (allow) or PermanentlyDenied (deny again)
