@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * Stands in for the real controller until the platform code lands. Walks the same states a
+ * Stands in for the real controller on iOS, which does not have one yet. Walks the same states a
  * real one would, with the "system prompt" answered by [answerAllow] instead of the user:
  *
  * - NotDetermined → Granted (allow) or Denied (deny)
@@ -18,7 +18,8 @@ import kotlinx.coroutines.flow.update
  * - Granted, PermanentlyDenied, Limited, Restricted and Unavailable do not change: no prompt
  *   is shown
  *
- * [openAppSettings] plays the user turning every permission on in the Settings app.
+ * Statuses are keyed by [samplePermissions], the same list the screen lists. [openAppSettings] plays
+ * the user turning every permission on in the Settings app.
  */
 public class FakePermissionController : PermissionController {
 
@@ -30,13 +31,14 @@ public class FakePermissionController : PermissionController {
     /** Every status at once, for the screen to observe. */
     public val all: StateFlow<Map<Permission, PermissionStatus>> = statuses.asStateFlow()
 
-    override suspend fun status(permission: Permission): PermissionStatus = statuses.value.getValue(permission)
+    override suspend fun status(permission: Permission): PermissionStatus =
+        statuses.value[permission] ?: PermissionStatus.NotDetermined
 
     override suspend fun request(permission: Permission): PermissionStatus {
         delay(PROMPT_MILLIS) // the time a real prompt is on screen
         val allow = answerAllow.value
         statuses.update { current ->
-            val status = current.getValue(permission)
+            val status = current[permission] ?: PermissionStatus.NotDetermined
             val next = when (status) {
                 PermissionStatus.NotDetermined ->
                     if (allow) PermissionStatus.Granted else PermissionStatus.Denied
@@ -63,7 +65,7 @@ public class FakePermissionController : PermissionController {
     }
 
     private fun initial(): Map<Permission, PermissionStatus> =
-        Permission.entries.associateWith { PermissionStatus.NotDetermined }
+        samplePermissions.associateWith { PermissionStatus.NotDetermined }
 
     private companion object {
         const val PROMPT_MILLIS = 400L

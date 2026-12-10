@@ -36,35 +36,62 @@ import androidx.compose.ui.unit.dp
 import dev.lowtide.permission.Permission
 import dev.lowtide.permission.PermissionController
 import dev.lowtide.permission.PermissionStatus
+import dev.lowtide.permission.camera.CameraPermission
 import dev.lowtide.permission.compose.LocalPermissionController
+import dev.lowtide.permission.location.LocationPermission
+import dev.lowtide.permission.microphone.MicrophonePermission
+import dev.lowtide.permission.notifications.NotificationsPermission
 import kotlinx.coroutines.launch
 
+/** The permissions this sample asks about, in the order the screen lists them. */
+internal val samplePermissions: List<Permission> = listOf(
+    CameraPermission,
+    MicrophonePermission,
+    NotificationsPermission,
+    LocationPermission,
+)
+
 /**
- * The whole sample UI. Provides [LocalPermissionController] once at the root, the way a host
- * app does; until the library has platform code, the controller is [FakePermissionController].
+ * The name shown for [permission]. The permissions are plain objects in their own modules, not enum
+ * entries, so they have no `name` of their own.
+ */
+private fun Permission.label(): String = when (this) {
+    CameraPermission -> "Camera"
+    MicrophonePermission -> "Microphone"
+    NotificationsPermission -> "Notifications"
+    LocationPermission -> "Location"
+    else -> "Permission"
+}
+
+/**
+ * The whole sample UI, over [controller].
+ *
+ * Provides [LocalPermissionController] once at the root, the way a host app does. The host picks the
+ * implementation: Android installs the real one from its `Application` and passes it in, while iOS
+ * passes [FakePermissionController] until the library has an iOS controller.
  */
 @Composable
-public fun SampleApp() {
+public fun SampleApp(controller: PermissionController) {
     val colors = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
-    val fake = remember { FakePermissionController() }
     MaterialTheme(colorScheme = colors) {
-        CompositionLocalProvider(LocalPermissionController provides fake) {
-            SampleScreen(fake)
+        CompositionLocalProvider(LocalPermissionController provides controller) {
+            SampleScreen(controller)
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SampleScreen(fake: FakePermissionController) {
-    // Read through the CompositionLocal, as a library screen would: only the fake's own
-    // switches below reach for [fake] directly.
-    val controller = checkNotNull(LocalPermissionController.current) { "No PermissionController provided" }
+private fun SampleScreen(controller: PermissionController) {
+    // Read through the CompositionLocal, as a library screen would.
+    val provided = checkNotNull(LocalPermissionController.current) { "No PermissionController provided" }
+    val fake = controller as? FakePermissionController
     val scope = rememberCoroutineScope()
     // status() is a suspend read, not a flow: re-read after every action on this screen.
     var readTick by remember { mutableIntStateOf(0) }
     var lastResult by remember { mutableStateOf("—") }
-    val answerAllow by fake.answerAllow.collectAsState()
+    val answerAllowState = if (fake != null) fake.answerAllow.collectAsState() else null
+    val answerAllow = answerAllowState?.value == true
 
     Scaffold(topBar = { TopAppBar(title = { Text("permission sample") }) }) { padding ->
         LazyColumn(
@@ -72,36 +99,40 @@ private fun SampleScreen(fake: FakePermissionController) {
             contentPadding = PaddingValues(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item {
-                Section("Fake controller") {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("System prompt answers \"Allow\"", Modifier.weight(1f))
-                        Switch(checked = answerAllow, onCheckedChange = { fake.answerAllow.value = it })
-                    }
-                    Text("last: $lastResult", style = MaterialTheme.typography.bodySmall)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = {
-                            controller.openAppSettings()
-                            lastResult = "openAppSettings (fake: everything turned on)"
-                            readTick++
-                        }) { Text("Open Settings") }
-                        OutlinedButton(onClick = {
-                            fake.reset()
-                            lastResult = "reset"
-                            readTick++
-                        }) { Text("Reset") }
+            // The fake's own switches only make sense when the fake is the controller on screen.
+            if (fake != null) {
+                item {
+                    Section("Fake controller") {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("System prompt answers \"Allow\"", Modifier.weight(1f))
+                            Switch(checked = answerAllow, onCheckedChange = { fake.answerAllow.value = it })
+                        }
+                        Text("last: $lastResult", style = MaterialTheme.typography.bodySmall)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = {
+                                provided.openAppSettings()
+                                lastResult = "openAppSettings (fake: everything turned on)"
+                                readTick++
+                            }) { Text("Open Settings") }
+                            OutlinedButton(onClick = {
+                                fake.reset()
+                                lastResult = "reset"
+                                readTick++
+                            }) { Text("Reset") }
+                        }
                     }
                 }
             }
-            items(Permission.entries, key = { it.name }) { permission ->
+            items(samplePermissions, key = { it.label() }) { permission ->
                 PermissionRow(
                     permission = permission,
-                    controller = controller,
+                    label = permission.label(),
+                    controller = provided,
                     readTick = readTick,
                     onRequest = {
-                        lastResult = "request($permission)…"
+                        lastResult = "request(${permission.label()})…"
                         scope.launch {
-                            lastResult = "request($permission) → ${controller.request(permission)}"
+                            lastResult = "request(${permission.label()}) → ${provided.request(permission)}"
                             readTick++
                         }
                     },
@@ -114,6 +145,7 @@ private fun SampleScreen(fake: FakePermissionController) {
 @Composable
 private fun PermissionRow(
     permission: Permission,
+    label: String,
     controller: PermissionController,
     readTick: Int,
     onRequest: () -> Unit,
@@ -121,7 +153,7 @@ private fun PermissionRow(
     var status by remember { mutableStateOf<PermissionStatus?>(null) }
     LaunchedEffect(permission, readTick) { status = controller.status(permission) }
 
-    Section(permission.name) {
+    Section(label) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 StatusLines(status)

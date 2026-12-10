@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No <uses-permission> yet: the sample runs on a fake controller until the library
-         asks the system for real. -->
+    <!-- The app declares the permissions it asks for itself; the library never adds any. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- CAMERA alone would make Play treat a camera as required hardware; the sample also runs
+         without one (CameraPermission then reads Unavailable). -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
     <application
+        android:name=".SampleApplication"
         android:label="permission sample"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
