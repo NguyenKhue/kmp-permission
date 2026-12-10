@@ -18,3 +18,16 @@ Published to GitHub Packages (`lowtide-club/kmp-permission`) by pushing a tag
 ```
 
 Android host tests only: `./gradlew testAndroidHostTest`. iOS: `./gradlew iosSimulatorArm64Test`.
+
+## Sample app
+
+`sample/` is an example app that uses both modules as project dependencies; it is never published.
+Until the library has platform code it runs on a fake controller (`FakePermissionController`)
+provided through `LocalPermissionController`, and lists every `Permission` with its status.
+
+| Path | What it is |
+|---|---|
+| `sample/shared` | The Compose screen (commonMain) and the iOS entry point `MainViewController()`. |
+| `sample/androidApp` | Android host: `./gradlew :sample:androidApp:installDebug`. |
+| `sample/iosApp` | Xcode project hosting it on iOS; its build phase runs `:sample:shared:embedAndSignAppleFrameworkForXcode`. |
+

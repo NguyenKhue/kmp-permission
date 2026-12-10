@@ -33,3 +33,7 @@ dependencyResolutionManagement {
 
 include(":permission-core")
 include(":permission-ui-compose")
+
+// Example app: consumes the two libraries as project dependencies, never published.
+include(":sample:shared")
+include(":sample:androidApp")
