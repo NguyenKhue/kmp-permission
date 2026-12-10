@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.lowtide.permission.Permission
 import dev.lowtide.permission.PermissionController
 import dev.lowtide.permission.PermissionStatus
@@ -90,6 +91,12 @@ private fun SampleScreen(controller: PermissionController) {
     // status() is a suspend read, not a flow: re-read after every action on this screen.
     var readTick by remember { mutableIntStateOf(0) }
     var lastResult by remember { mutableStateOf("—") }
+    // The user may change a permission in Settings while the app is in the background, so read
+    // again each time the app comes back to the foreground.
+    LifecycleResumeEffect(Unit) {
+        readTick++
+        onPauseOrDispose { }
+    }
     val answerAllowState = if (fake != null) fake.answerAllow.collectAsState() else null
     val answerAllow = answerAllowState?.value == true
 
@@ -136,6 +143,12 @@ private fun SampleScreen(controller: PermissionController) {
                             readTick++
                         }
                     },
+                    onOpenSettings = {
+                        provided.openAppSettings()
+                        lastResult = "openAppSettings(${permission.label()})"
+                        // The real controller re-reads on resume; the fake changes at once.
+                        readTick++
+                    },
                 )
             }
         }
@@ -149,6 +162,7 @@ private fun PermissionRow(
     controller: PermissionController,
     readTick: Int,
     onRequest: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     var status by remember { mutableStateOf<PermissionStatus?>(null) }
     LaunchedEffect(permission, readTick) { status = controller.status(permission) }
@@ -158,10 +172,20 @@ private fun PermissionRow(
             Column(Modifier.weight(1f)) {
                 StatusLines(status)
             }
-            Button(onClick = onRequest, enabled = status?.isGranted == false) { Text("Request") }
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Button(onClick = onRequest, enabled = status?.isGranted == false) { Text("Request") }
+                // Only Settings can change these: the system no longer shows a prompt for them.
+                if (status.needsSettings()) {
+                    OutlinedButton(onClick = onOpenSettings) { Text("Settings") }
+                }
+            }
         }
     }
 }
+
+/** Whether the user has to go to Settings to grant more than [this] status gives. */
+private fun PermissionStatus?.needsSettings(): Boolean =
+    this == PermissionStatus.PermanentlyDenied || this is PermissionStatus.Limited
 
 @Composable
 private fun StatusLines(status: PermissionStatus?) {
