@@ -1,0 +1,35 @@
+package dev.lowtide.permission.location
+
+import dev.lowtide.permission.Permission
+import dev.lowtide.permission.PermissionHandler
+import dev.lowtide.permission.PermissionModuleApi
+
+/**
+ * Foreground location, as the app asks for it.
+ *
+ * Android: asks for `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` together, the way the system
+ * prompt expects. Precise access reads [dev.lowtide.permission.PermissionStatus.Granted]; coarse-only
+ * reads [dev.lowtide.permission.PermissionStatus.Limited] with
+ * [dev.lowtide.permission.LimitedReason.ApproximateLocation], and asking again offers the upgrade to
+ * precise. Its status is [dev.lowtide.permission.PermissionStatus.Unavailable] when the device has no
+ * location hardware and [dev.lowtide.permission.PermissionStatus.Restricted] when a user restriction
+ * disallows sharing location. Background location is not part of this module.
+ *
+ * iOS: placeholder for now; this module has no iOS implementation yet.
+ *
+ * The app must declare both `<uses-permission>` entries itself; a missing declaration makes
+ * `PermissionController.request` throw.
+ */
+public object LocationPermission : Permission {
+
+    @PermissionModuleApi
+    override val handler: PermissionHandler = locationHandler()
+}
+
+/**
+ * The platform implementation of [LocationPermission].
+ *
+ * An `expect` function rather than an `expect object`, because `expect`/`actual` on classes and
+ * objects is still a beta feature; the object itself stays a plain `commonMain` singleton.
+ */
+internal expect fun locationHandler(): PermissionHandler

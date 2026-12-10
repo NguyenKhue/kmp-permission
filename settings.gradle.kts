@@ -33,7 +33,11 @@ dependencyResolutionManagement {
 
 include(":permission-core")
 include(":permission-ui-compose")
+include(":permission-camera")
+include(":permission-microphone")
+include(":permission-notifications")
+include(":permission-location")
 
-// Example app: consumes the two libraries as project dependencies, never published.
+// Example app: consumes the libraries as project dependencies, never published.
 include(":sample:shared")
 include(":sample:androidApp")

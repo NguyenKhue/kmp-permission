@@ -14,6 +14,8 @@ composeRuntimeAnnotation = "1.13.0"
 
 # permission-core androidMain finds the Activity and launches the permission dialog with it.
 androidx-activity = "1.13.0"
+# The permission modules read checks, hardware features and notification settings themselves.
+androidx-core = "1.18.0"
 
 # Sample app only (sample/); the libraries do not depend on these.
 material3 = "1.13.0"
@@ -36,6 +38,7 @@ compose-uiTest = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "c
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "material3" }
 androidx-activity = { module = "androidx.activity:activity", version.ref = "androidx-activity" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
 
 androidx-compose-uiTestManifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "androidx-composeUiTestManifest" }
 junit = { module = "junit:junit", version.ref = "junit" }
