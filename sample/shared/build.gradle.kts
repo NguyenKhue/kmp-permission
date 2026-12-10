@@ -40,8 +40,3 @@ kotlin {
         }
     }
 }
-
-composeCompiler {
-    // Same list as the library's: permission-core's value types are stable for this module too.
-    stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("permission-ui-compose/compose-stability.conf"))
-}

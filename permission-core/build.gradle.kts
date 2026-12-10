@@ -27,6 +27,9 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(libs.kotlinx.coroutines.core)
+            // Only the annotations: they sit on public types, so every consumer's Compose
+            // compiler reads them. No Compose runtime or compiler plugin here.
+            api(libs.compose.runtimeAnnotation)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

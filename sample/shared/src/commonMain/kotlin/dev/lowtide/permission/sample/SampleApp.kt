@@ -124,15 +124,20 @@ private fun PermissionRow(
     Section(permission.name) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("status: ${status ?: "…"}")
-                Text(
-                    "isGranted: ${status?.isGranted ?: "…"}",
-                    style = MaterialTheme.typography.bodySmall,
-                )
+                StatusLines(status)
             }
             Button(onClick = onRequest, enabled = status?.isGranted == false) { Text("Request") }
         }
     }
+}
+
+@Composable
+private fun StatusLines(status: PermissionStatus?) {
+    Text("status: ${status ?: "…"}")
+    Text(
+        "isGranted: ${status?.isGranted ?: "…"}",
+        style = MaterialTheme.typography.bodySmall,
+    )
 }
 
 @Composable

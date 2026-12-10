@@ -44,8 +44,3 @@ kotlin {
         }
     }
 }
-
-composeCompiler {
-    // permission-core has no Compose dependency, so its value types cannot carry @Immutable.
-    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf"))
-}

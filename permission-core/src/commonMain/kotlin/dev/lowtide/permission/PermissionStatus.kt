@@ -1,18 +1,107 @@
 package dev.lowtide.permission
 
-/** Where a [Permission] stands, in terms both platforms can express. */
-public enum class PermissionStatus {
-    /** Never asked: asking will show the system prompt. */
-    NotDetermined,
+import androidx.compose.runtime.Immutable
 
-    Granted,
+/**
+ * Where a [Permission] stands, in terms both platforms can express.
+ *
+ * One state per UI role, so a single exhaustive `when` works for every permission. When a
+ * platform reports something more specific, it is folded into the closest state here; the
+ * per-permission detail a future version may expose (location precision, scope) belongs in a
+ * separate API rather than in this type. A status value the OS adds later (an enum case this
+ * version does not know) is mapped to the closest safe state and logged; it never crashes.
+ *
+ * Annotated [Immutable] so every consumer's Compose compiler sees it as stable without a
+ * stability-config file: the annotation lives in this published class.
+ */
+@Immutable
+public sealed interface PermissionStatus {
 
-    /** Refused, but asking again may still show the system prompt (Android only). */
-    Denied,
+    /**
+     * True only for [Granted]. [Limited] is deliberately false: the app has partial access, not
+     * the access it asked for, and the UI shows an upgrade path instead of content.
+     */
+    public val isGranted: Boolean get() = this is Granted
 
-    /** Refused for good: only the system Settings app can change it. */
-    DeniedPermanently,
-    ;
+    /**
+     * Never asked: the system prompt will still show.
+     *
+     * Android: not granted, `shouldShowRequestPermissionRationale` is `false`, and no request has
+     * ever been made (a persisted flag). Also the result of dismissing the prompt the first time.
+     *
+     * iOS: `notDetermined`, or an "Allow Once" grant that has expired.
+     */
+    @Immutable
+    public data object NotDetermined : PermissionStatus
 
-    public val isGranted: Boolean get() = this == Granted
+    /**
+     * The app can access it.
+     *
+     * Android: `checkSelfPermission` granted, or the OS does not gate this permission at all
+     * (for example `ACCESS_LOCAL_NETWORK` below target 37); notifications below API 33 read
+     * `areNotificationsEnabled()`.
+     *
+     * iOS: `authorized`, `fullAccess`, `authorizedAlways`, and the equivalents.
+     */
+    @Immutable
+    public data object Granted : PermissionStatus
+
+    /**
+     * Partial access, with a way to upgrade.
+     *
+     * Android: COARSE location only; `READ_MEDIA_VISUAL_USER_SELECTED` only; foreground location
+     * without background location.
+     *
+     * iOS: `limited`, `writeOnly`, `provisional`/`ephemeral`, `reducedAccuracy`, or When-In-Use
+     * when Always was asked for.
+     *
+     * [reason] says which partial grant it is; the UI offers "manage selection" or "upgrade".
+     */
+    @Immutable
+    public data class Limited(public val reason: LimitedReason) : PermissionStatus
+
+    /**
+     * Refused, but asking again can still show the system prompt.
+     *
+     * Android: rationale `true` (`USER_SET`).
+     *
+     * iOS: App Tracking Transparency in the EU after a year.
+     */
+    @Immutable
+    public data object Denied : PermissionStatus
+
+    /**
+     * Refused for good: only the system Settings app can change it.
+     *
+     * Android: inferred by the adapter from a persisted "requested once" flag plus the rationale
+     * before and after the request, because the public API has no direct answer. It can therefore
+     * be wrong after a backup restore or after the user changes the permission in Settings.
+     *
+     * iOS: `denied`.
+     */
+    @Immutable
+    public data object PermanentlyDenied : PermissionStatus
+
+    /**
+     * Blocked by a parent or an MDM profile; Settings does not help.
+     *
+     * iOS only: `restricted`. Android never reports it, because the public API cannot tell a
+     * policy block apart from a denial. Explain the situation without a Settings button.
+     */
+    @Immutable
+    public data object Restricted : PermissionStatus
+
+    /**
+     * The device or OS lacks the capability, or its state cannot be read.
+     *
+     * Android: the hardware is absent, or the permission does not exist at the current `SDK_INT`
+     * and there is no replacement to map to. A permission merely renamed across API levels
+     * (Bluetooth below 31, gated by location) is mapped to its replacement, not to this state.
+     *
+     * iOS: no API for the status (Local Network, Nearby Interaction), or an unsupported device.
+     *
+     * The UI hides the feature.
+     */
+    @Immutable
+    public data object Unavailable : PermissionStatus
 }

@@ -10,6 +10,13 @@ package dev.lowtide.permission
 public interface PermissionController {
     public suspend fun status(permission: Permission): PermissionStatus
 
+    /**
+     * Asks the OS for [permission] and returns the status re-read after the system prompt closes.
+     *
+     * A dismissed prompt reads [PermissionStatus.NotDetermined], not a separate "cancelled"
+     * result. Throws when the app has not declared the permission (the Android manifest entry or
+     * the iOS Info.plist usage key): that is a programming error, not a status.
+     */
     public suspend fun request(permission: Permission): PermissionStatus
 
     /** Opens this app's page in the system Settings app. */

@@ -14,8 +14,9 @@ import kotlinx.coroutines.flow.update
  * real one would, with the "system prompt" answered by [answerAllow] instead of the user:
  *
  * - NotDetermined → Granted (allow) or Denied (deny)
- * - Denied → Granted (allow) or DeniedPermanently (deny again)
- * - Granted and DeniedPermanently do not change: no prompt is shown
+ * - Denied → Granted (allow) or PermanentlyDenied (deny again)
+ * - Granted, PermanentlyDenied, Limited, Restricted and Unavailable do not change: no prompt
+ *   is shown
  *
  * [openAppSettings] plays the user turning every permission on in the Settings app.
  */
@@ -35,11 +36,17 @@ public class FakePermissionController : PermissionController {
         delay(PROMPT_MILLIS) // the time a real prompt is on screen
         val allow = answerAllow.value
         statuses.update { current ->
-            val next = when (current.getValue(permission)) {
-                PermissionStatus.NotDetermined -> if (allow) PermissionStatus.Granted else PermissionStatus.Denied
-                PermissionStatus.Denied -> if (allow) PermissionStatus.Granted else PermissionStatus.DeniedPermanently
-                PermissionStatus.Granted -> PermissionStatus.Granted
-                PermissionStatus.DeniedPermanently -> PermissionStatus.DeniedPermanently
+            val status = current.getValue(permission)
+            val next = when (status) {
+                PermissionStatus.NotDetermined ->
+                    if (allow) PermissionStatus.Granted else PermissionStatus.Denied
+                PermissionStatus.Denied ->
+                    if (allow) PermissionStatus.Granted else PermissionStatus.PermanentlyDenied
+                PermissionStatus.Granted,
+                PermissionStatus.PermanentlyDenied,
+                PermissionStatus.Restricted,
+                PermissionStatus.Unavailable,
+                is PermissionStatus.Limited -> status
             }
             current + (permission to next)
         }
