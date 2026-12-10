@@ -34,7 +34,7 @@
 ### Task 1: ActivityTracker
 
 **Files:**
-- Modify: `gradle/libs.versions.toml` (library `androidx-activity = { module = "androidx.activity:activity", version.ref = "androidx-activity" }`, library `kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }`)
+- Modify: `gradle/libs.versions.toml` (library `androidx-activity = { module = "androidx.activity:activity", version.ref = "androidx-activity" }`, library `kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }`; move the `androidx-activity` version out from under the "Sample app only" comment, since the library now uses it)
 - Modify: `permission-core/build.gradle.kts` (`androidMain.dependencies { implementation(libs.androidx.activity); implementation(libs.kotlinx.coroutines.android) }`; `androidHostTest` deps `libs.junit`, `libs.robolectric`; `withHostTest { isIncludeAndroidResources = true }`)
 - Create: `permission-core/src/androidMain/kotlin/dev/lowtide/permission/ActivityTracker.kt`
 - Test: `permission-core/src/androidHostTest/kotlin/dev/lowtide/permission/ActivityTrackerTest.kt`
