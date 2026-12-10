@@ -58,5 +58,15 @@ Quy tắc kèm theo:
 
 - Tên `PermanentlyDenied` thay `DeniedPermanently` của skeleton; `isGranted` giữ, chỉ `Granted` là true. Có thể thêm `hasAccess` (`Granted` hoặc `Limited`) nếu UI cần.
 - `LimitedReason` là sealed: thêm reason mới ở bản minor sẽ phá `when` đầy đủ của người dùng — KDoc khuyên có nhánh `else`.
-- Cập nhật `compose-stability.conf` cho `PermissionStatus`, các case và `LimitedReason`; sửa `FakePermissionController` của sample theo kiểu mới.
+- Sửa `FakePermissionController` của sample theo kiểu mới.
+
+## Độ ổn định với Compose (người dùng chốt)
+
+`PermissionStatus`, các case và `LimitedReason` gắn `@Immutable` từ `androidx.compose.runtime:runtime-annotation`
+(1.13.0: chỉ 6 annotation, chỉ phụ thuộc `kotlin-stdlib`, có biến thể Android/iosArm64/iosSimulatorArm64).
+Lý do: `compose-stability.conf` là tuỳ chọn compiler chỉ áp cho module khai báo nó, nên app dùng thư viện vẫn
+thấy các kiểu này là unstable (`Limited(reason)` recompose mỗi lần đọc lại); annotation nằm trong class đã
+publish nên mọi module dùng thư viện đều đọc được. `permission-core` vẫn không phụ thuộc Compose runtime hay
+Compose compiler. Bỏ `permission-ui-compose/compose-stability.conf` và khối `composeCompiler { stabilityConfigurationFiles }`
+ở `permission-ui-compose` và `sample/shared` (enum như `Permission` vốn được Compose coi là stable).
 - Định danh quyền (`Permission` enum hay mỗi module tự định nghĩa) là quyết định riêng, chưa chốt ở đây.

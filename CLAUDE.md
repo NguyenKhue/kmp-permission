@@ -15,8 +15,10 @@ module on top. Currently a skeleton: API shapes only, no platform code.
 ## Rules
 
 - `explicitApi()` is on: everything public is a published API decision.
-- `permission-core` never depends on Compose. Its value types are listed in
-  `permission-ui-compose/compose-stability.conf` instead of carrying `@Immutable`.
+- `permission-core` never depends on the Compose runtime or compiler. Its value types carry
+  `@Immutable`/`@Stable` from `androidx.compose.runtime:runtime-annotation` (annotations only,
+  stdlib-only), so every consumer's Compose compiler sees them as stable without a
+  stability-config file.
 - Compose UI tests live in `commonTest` as `abstract …TestCases`, with a concrete
   subclass in `iosTest` and a Robolectric (`@Config(sdk = [35])`) one in
   `androidHostTest` — the same convention as kmp-app-template.
