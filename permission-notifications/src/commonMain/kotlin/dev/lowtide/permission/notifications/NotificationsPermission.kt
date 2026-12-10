@@ -12,9 +12,12 @@ import dev.lowtide.permission.PermissionModuleApi
  * only the Settings app can change it. A user who turns notifications off in Settings reads as not
  * granted on every API level, even while the permission itself is granted.
  *
- * iOS: placeholder for now; this module has no iOS implementation yet.
+ * iOS: `UNUserNotificationCenter` authorization settings. A provisional or ephemeral grant reads
+ * [dev.lowtide.permission.PermissionStatus.Limited] with
+ * [dev.lowtide.permission.LimitedReason.ProvisionalNotifications] — the app posts quietly, and a
+ * request still shows the full prompt. Notifications have no Info.plist key.
  *
- * The app must declare `<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />`
+ * On Android the app must declare `<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />`
  * itself; a missing declaration makes `PermissionController.request` throw on API 33 and later.
  */
 public object NotificationsPermission : Permission {

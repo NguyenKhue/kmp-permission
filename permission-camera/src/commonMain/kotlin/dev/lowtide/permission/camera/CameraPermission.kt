@@ -12,10 +12,15 @@ import dev.lowtide.permission.PermissionModuleApi
  * policy turns the camera off, so the UI can hide or explain the feature instead of offering a prompt
  * that cannot help.
  *
- * iOS: placeholder for now; this module has no iOS implementation yet.
+ * iOS: `AVCaptureDevice.authorizationStatusForMediaType(AVMediaTypeVideo)`. It never reads
+ * [dev.lowtide.permission.PermissionStatus.Unavailable] — every iOS 18.2 device has a camera, and
+ * the simulator still shows the prompt — and a camera blocked by a policy reads
+ * [dev.lowtide.permission.PermissionStatus.Restricted]. The app declares
+ * `NSCameraUsageDescription` in its `Info.plist`; a missing key makes
+ * `PermissionController.request` throw.
  *
- * The app must declare `<uses-permission android:name="android.permission.CAMERA" />` itself; a missing
- * declaration makes `PermissionController.request` throw.
+ * On Android the app must declare `<uses-permission android:name="android.permission.CAMERA" />`
+ * itself; a missing declaration makes `PermissionController.request` throw.
  */
 public object CameraPermission : Permission {
 

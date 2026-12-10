@@ -3,9 +3,11 @@ package dev.lowtide.permission
 /**
  * Reads and requests runtime permissions.
  *
- * Skeleton: no platform implementation yet. Android needs an Activity (or a
- * registered ActivityResult launcher) to request from, which is what
- * `permission-ui-compose` will supply; iOS asks each framework directly.
+ * The platforms differ in how a controller comes into existence, not in what it does: Android
+ * needs an Activity to launch the dialog from, so a host installs it once with
+ * `PermissionsAndroid.install`; iOS asks each framework directly, so `PermissionsIos.controller`
+ * is ready without an install step. Either way the caller sees the same seven
+ * [PermissionStatus] values and writes no platform branches.
  */
 public interface PermissionController {
     public suspend fun status(permission: Permission): PermissionStatus

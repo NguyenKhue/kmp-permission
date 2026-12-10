@@ -12,10 +12,12 @@ import dev.lowtide.permission.PermissionModuleApi
  * [dev.lowtide.permission.PermissionStatus.Restricted] when a user restriction mutes the microphone
  * (`DISALLOW_UNMUTE_MICROPHONE`), which Settings cannot undo.
  *
- * iOS: placeholder for now; this module has no iOS implementation yet.
+ * iOS: `AVAudioApplication.sharedInstance.recordPermission`, the iOS 17 API that has no
+ * `restricted` case. The app declares `NSMicrophoneUsageDescription` in its `Info.plist`; a missing
+ * key makes `PermissionController.request` throw.
  *
- * The app must declare `<uses-permission android:name="android.permission.RECORD_AUDIO" />` itself; a
- * missing declaration makes `PermissionController.request` throw.
+ * On Android the app must declare `<uses-permission android:name="android.permission.RECORD_AUDIO" />`
+ * itself; a missing declaration makes `PermissionController.request` throw.
  */
 public object MicrophonePermission : Permission {
 

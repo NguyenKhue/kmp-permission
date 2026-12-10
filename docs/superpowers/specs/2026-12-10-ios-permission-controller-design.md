@@ -112,9 +112,12 @@ Phần quyết định khi nào xong tách thành một lớp thuần `PromptWai
 
 - trước khi gọi: app không `active` → prompt sẽ không hiện, trả ngay (không gọi API);
 - vũ trang người chờ, rồi gọi `requestWhenInUseAuthorization()`;
-- xong khi: delegate báo trạng thái khác `notDetermined`; **hoặc** app nhận `didBecomeActive` sau một `willResignActive`
-  trong lúc chờ (prompt đã đóng mà trạng thái không đổi, ví dụ app bị kéo xuống rồi lên); **hoặc** sau 3 giây vẫn chưa
-  có `willResignActive` nào (prompt không hề hiện, phòng trường hợp chưa biết, thay vì treo);
+- xong khi: delegate báo trạng thái khác `notDetermined` (trả lời prompt nào cũng đổi trạng thái); **hoặc** app nhận
+  `didBecomeActive` sau một `willResignActive` trong lúc chờ (app bị đưa xuống nền khi prompt còn đó);
+- **không có thời hạn "prompt không hiện".** Bản thiết kế đầu có hạn 3 giây nếu chưa thấy `willResignActive`; thử trên
+  simulator iOS 27.2 cho thấy alert location **không** làm app resign, nên hạn đó trả `NotDetermined` khi prompt còn
+  trên màn hình. Các trường hợp prompt không hiện đã bị chặn trước khi gọi (app không active, trạng thái khác
+  `notDetermined`, thiếu key Info.plist); người gọi vẫn huỷ được;
 - xong rồi thì gỡ observer và người chờ; các sự kiện đến sau bị bỏ qua (không bao giờ resume hai lần).
 
 ### Test (iosSimulatorArm64Test)
@@ -125,7 +128,7 @@ Phần quyết định khi nào xong tách thành một lớp thuần `PromptWai
   không phải iOS thì ném.
 - mỗi module `iosTest`: bảng map raw → trạng thái, kể cả giá trị lạ; `canPrompt` của notification.
 - location `iosTest`: `PromptWaiter` — xong khi trạng thái đổi; bỏ qua callback `notDetermined`; xong khi active lại sau
-  resign; xong khi hết hạn mà chưa resign; không hết hạn khi đã resign; không xong hai lần.
+  resign; vẫn chờ khi không có sự kiện nào (người dùng đang đọc prompt); không xong hai lần.
 
 Prompt thật không test được trong unit test (không ai bấm); kiểm bằng sample trên simulator.
 
@@ -141,5 +144,4 @@ hỏi").
 
 ## Để lại cho người làm
 
-Tên các type internal, thông điệp lỗi, cách tổ chức file trong từng module; thời hạn 3 giây có thể đổi nếu thử thực tế
-thấy cần.
+Tên các type internal, thông điệp lỗi, cách tổ chức file trong từng module.

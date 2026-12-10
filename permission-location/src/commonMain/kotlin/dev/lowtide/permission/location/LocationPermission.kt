@@ -15,10 +15,17 @@ import dev.lowtide.permission.PermissionModuleApi
  * location hardware and [dev.lowtide.permission.PermissionStatus.Restricted] when a user restriction
  * disallows sharing location. Background location is not part of this module.
  *
- * iOS: placeholder for now; this module has no iOS implementation yet.
+ * iOS: foreground location through `CLLocationManager.authorizationStatus` and
+ * `accuracyAuthorization`. Precise access reads [dev.lowtide.permission.PermissionStatus.Granted];
+ * reduced accuracy reads [dev.lowtide.permission.PermissionStatus.Limited] with
+ * [dev.lowtide.permission.LimitedReason.ApproximateLocation]; a denied app — including Location
+ * Services switched off for it — reads [dev.lowtide.permission.PermissionStatus.PermanentlyDenied],
+ * and a policy block reads [dev.lowtide.permission.PermissionStatus.Restricted]. Only when-in-use
+ * is asked for. The app declares `NSLocationWhenInUseUsageDescription` in its `Info.plist`; a
+ * missing key makes `PermissionController.request` throw.
  *
- * The app must declare both `<uses-permission>` entries itself; a missing declaration makes
- * `PermissionController.request` throw.
+ * On Android the app must declare both `<uses-permission>` entries itself; a missing declaration
+ * makes `PermissionController.request` throw.
  */
 public object LocationPermission : Permission {
 

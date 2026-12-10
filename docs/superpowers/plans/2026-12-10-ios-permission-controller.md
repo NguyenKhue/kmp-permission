@@ -25,7 +25,7 @@
 
 - A completion handler that fires twice, or after cancellation → no crash (`suspendCancellableCoroutine` + `if (cont.isActive) cont.resume(Unit)`) → Task 2 camera/mic/notifications code review; Task 3 test `finishes_once`.
 - Location prompt where the status does not change (user backgrounds the app with the prompt up) → returns at the next `didBecomeActive` → Task 3 test `active_again_after_resign_finishes`.
-- Location request when no prompt appears at all → returns after the no-prompt timeout instead of hanging → Task 3 test `no_resign_times_out`.
+- ~~Location request when no prompt appears at all → returns after the no-prompt timeout~~ **Amended after the simulator run:** the iOS 27.2 location alert does not resign the app, so the timeout fired while the alert was up. `PromptWaiter` has no timeout; it waits for the delegate (or active-after-resign) → Task 3 tests `waits_while_the_prompt_is_up`, `resign_alone_does_not_finish` replace `no_resign_times_out` and `resign_cancels_the_timeout`.
 - Request cancelled while its prompt is up → the mutex is released, the next request runs → Task 1 test `cancelled_request_releases_the_next`.
 - Notifications in provisional → `request()` still prompts → Task 2 test `notifications_can_prompt_from_provisional`.
 
