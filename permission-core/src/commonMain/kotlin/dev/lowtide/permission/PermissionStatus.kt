@@ -27,7 +27,10 @@ public sealed interface PermissionStatus {
      * Never asked: the system prompt will still show.
      *
      * Android: not granted, `shouldShowRequestPermissionRationale` is `false`, and no request has
-     * ever been made (a persisted flag). Also the result of dismissing the prompt the first time.
+     * ever been made (a persisted flag). Also the result of dismissing the prompt the first time,
+     * and of a first ask that was refused without showing a dialog because a policy blocks it: the
+     * public API cannot tell those two apart on the first ask. A later ask reads
+     * [PermanentlyDenied] instead.
      *
      * iOS: `notDetermined`, or an "Allow Once" grant that has expired.
      */
@@ -85,8 +88,14 @@ public sealed interface PermissionStatus {
     /**
      * Blocked by a parent or an MDM profile; Settings does not help.
      *
-     * iOS only: `restricted`. Android never reports it, because the public API cannot tell a
-     * policy block apart from a denial. Explain the situation without a Settings button.
+     * Android: reported when the platform exposes a public policy signal for the permission — the
+     * camera disabled by device policy, location sharing disallowed, or the microphone muted by a
+     * user restriction. A per-permission policy block the public API cannot read is instead
+     * inferred as [PermanentlyDenied], or as [NotDetermined] on the first ask.
+     *
+     * iOS: `restricted`.
+     *
+     * Explain the situation without a Settings button: the user cannot grant it there.
      */
     @Immutable
     public data object Restricted : PermissionStatus

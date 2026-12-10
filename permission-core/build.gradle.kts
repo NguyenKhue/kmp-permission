@@ -46,4 +46,10 @@ kotlin {
             implementation(libs.robolectric)
         }
     }
+
+    sourceSets.all {
+        // The permission modules, the Android hook and this module's tests read `Permission.handler`;
+        // app code that has not opted in to PermissionModuleApi still cannot reach it.
+        languageSettings.optIn("dev.lowtide.permission.PermissionModuleApi")
+    }
 }

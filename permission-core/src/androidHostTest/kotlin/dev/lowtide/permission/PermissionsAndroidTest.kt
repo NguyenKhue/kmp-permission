@@ -21,6 +21,20 @@ class PermissionsAndroidTest {
     }
 
     @Test
+    fun install_returns_one_controller() {
+        val application: Application = RuntimeEnvironment.getApplication()
+
+        // Reading the controller before installing is a programming error, not a null.
+        assertFailsWith<IllegalStateException> { PermissionsAndroid.controller }
+
+        val first = PermissionsAndroid.install(application)
+        val second = PermissionsAndroid.install(application)
+
+        assertSame(first, second)
+        assertSame(first, PermissionsAndroid.controller)
+    }
+
+    @Test
     fun install_twice_keeps_one_requester() {
         val application: Application = RuntimeEnvironment.getApplication()
 
