@@ -12,9 +12,11 @@ composeMultiplatform = "1.13.0"
 # Annotations only (no Compose runtime): permission-core marks its value types @Immutable.
 composeRuntimeAnnotation = "1.13.0"
 
+# permission-core androidMain finds the Activity and launches the permission dialog with it.
+androidx-activity = "1.13.0"
+
 # Sample app only (sample/); the libraries do not depend on these.
 material3 = "1.13.0"
-androidx-activity = "1.13.0"
 
 androidx-composeUiTestManifest = "1.13.0"
 junit = "4.13.2"
@@ -23,6 +25,7 @@ robolectric = "4.18.1"
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
@@ -31,6 +34,7 @@ compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", v
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
 compose-uiTest = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "composeMultiplatform" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "material3" }
+androidx-activity = { module = "androidx.activity:activity", version.ref = "androidx-activity" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 
 androidx-compose-uiTestManifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "androidx-composeUiTestManifest" }

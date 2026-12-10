@@ -21,7 +21,8 @@ kotlin {
         }
         minSdk = libs.versions.android.minSdk.get().toInt()
         compilerOptions { jvmTarget = JvmTarget.JVM_11 }
-        withHostTest {}
+        // Robolectric tests build Activities, so they need the merged manifest and resources.
+        withHostTest { isIncludeAndroidResources = true }
     }
 
     sourceSets {
@@ -34,6 +35,15 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
+        }
+        androidMain.dependencies {
+            // The plain Activity artifact, not activity-compose: this module has no Compose.
+            implementation(libs.androidx.activity)
+            implementation(libs.kotlinx.coroutines.android)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.junit)
+            implementation(libs.robolectric)
         }
     }
 }
