@@ -23,11 +23,18 @@ import kotlin.coroutines.resume
  * newer iOS throws at the interop boundary before it can reach this function, which is why the
  * handler reads the status inside `runCatching` instead of expecting an "unknown" branch here.
  */
+@Suppress("REDUNDANT_ELSE_IN_WHEN") // needed by the shared iOS metadata compile, redundant per target
 internal fun speechStatusOf(raw: SFSpeechRecognizerAuthorizationStatus): PermissionStatus = when (raw) {
     SFSpeechRecognizerAuthorizationStatusNotDetermined -> PermissionStatus.NotDetermined
     SFSpeechRecognizerAuthorizationStatusDenied -> PermissionStatus.PermanentlyDenied
     SFSpeechRecognizerAuthorizationStatusRestricted -> PermissionStatus.Restricted
     SFSpeechRecognizerAuthorizationStatusAuthorized -> PermissionStatus.Granted
+    // The shared iOS source set sees the platform enum as open, so it needs this branch; a case
+    // from a newer SDK would land here too, and folds like every other handler.
+    else -> {
+        NSLog("kmp-permission: unknown SFSpeechRecognizerAuthorizationStatus $raw, reading it as permanently denied")
+        PermissionStatus.PermanentlyDenied
+    }
 }
 
 /**

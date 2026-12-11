@@ -16,6 +16,8 @@ import platform.EventKit.EKEntityType
 import platform.EventKit.EKEventStore
 import platform.Foundation.NSError
 import platform.Foundation.NSLog
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
 import kotlin.coroutines.resume
 
 /**
@@ -46,17 +48,25 @@ internal fun calendarStatusOf(raw: Long): PermissionStatus = when (raw) {
 /**
  * Calendar on iOS: `EKEventStore` authorization for events, with full access requested.
  *
- * The store is kept for the life of the handler because the request is an instance method. A
- * write-only grant still has something to ask for — `requestFullAccessToEvents` offers the upgrade
- * once — so `canPrompt` includes it; a second call after that upgrade returns immediately without
- * hanging, which the controller's re-read of the status handles.
+ * EventKit reads the authorization through the event stores that are alive in the process, and a
+ * store keeps the answer it saw when it was created: measured on the iOS 27.2 simulator, a store
+ * made before the prompt kept the class method reading `notDetermined` after the user allowed
+ * access, and with no store alive it fell back to that stale value as well, until the next launch.
+ * So the handler makes no store until it first asks, and once an answer is in it replaces the
+ * store with a new one, kept until the next prompt, before [prompt] returns and the controller
+ * reads the status. Each module keeps its own, so calendar and reminders do not share state.
+ *
+ * A write-only grant still has something to ask for — `requestFullAccessToEvents` offers the
+ * upgrade once — so `canPrompt` includes it; a second call after that upgrade returns immediately
+ * without hanging, which the controller's re-read of the status handles.
  */
 internal class CalendarIosHandler : IosPermissionHandler {
 
     override val usageDescriptionKeys: List<String> =
         listOf("NSCalendarsFullAccessUsageDescription")
 
-    private val store = EKEventStore()
+    // Written on the main thread only: prompt() runs there and the completion hops back to it.
+    private var store: EKEventStore? = null
 
     override suspend fun status(): PermissionStatus =
         calendarStatusOf(
@@ -68,11 +78,16 @@ internal class CalendarIosHandler : IosPermissionHandler {
             current == PermissionStatus.Limited(LimitedReason.WriteOnlyCalendar)
 
     override suspend fun prompt() {
-        // The completion may arrive on any queue and may arrive twice; the continuation is
-        // resumed once, and a resume after cancellation is dropped instead of crashing.
+        // The completion may arrive on any queue and may arrive twice; it hops to the main queue,
+        // replaces the store (see the class comment), and resumes the continuation once. A
+        // resume after cancellation is dropped instead of crashing.
         suspendCancellableCoroutine<Unit> { continuation ->
-            store.requestFullAccessToEventsWithCompletion { _: Boolean, _: NSError? ->
-                if (continuation.isActive) continuation.resume(Unit)
+            val asking = store ?: EKEventStore().also { store = it }
+            asking.requestFullAccessToEventsWithCompletion { _: Boolean, _: NSError? ->
+                dispatch_async(dispatch_get_main_queue()) {
+                    store = EKEventStore()
+                    if (continuation.isActive) continuation.resume(Unit)
+                }
             }
         }
     }
