@@ -46,6 +46,11 @@ include(":permission-motion")
 include(":permission-media-library")
 include(":permission-speech")
 include(":permission-tracking")
+include(":permission-phone")
+include(":permission-sms")
+include(":permission-call-log")
+include(":permission-body-sensors")
+include(":permission-nearby-wifi")
 
 // Example app: consumes the libraries as project dependencies, never published.
 include(":sample:shared")
