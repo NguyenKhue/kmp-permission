@@ -1,11 +1,16 @@
-@file:OptIn(org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi::class)
-
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidMultiplatformLibrary)
     `maven-publish`
+    id("kmp-permission.swift-bridge")
+}
+
+swiftBridge {
+    moduleName = "KmpPermissionAlarmBridge"
+    packageName = "dev.lowtide.permission.alarm.bridge"
+    weakFrameworks = listOf("AlarmKit")
 }
 
 kotlin {
@@ -14,23 +19,6 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
 
-    swiftPMDependencies {
-        // Local while developing; the published artifacts must point at the git package, because a
-        // local path is absolute and would not resolve on another machine.
-        val remote = providers.gradleProperty("kmpPermission.swiftPackageUrl").orNull
-        if (remote == null) {
-            localSwiftPackage(
-                directory = rootProject.layout.projectDirectory,
-                products = listOf("KmpPermissionAlarmBridge"),
-            )
-        } else {
-            swiftPackage(
-                url = url(remote),
-                version = exact(project.version.toString()),
-                products = listOf(product("KmpPermissionAlarmBridge")),
-            )
-        }
-    }
 
     android {
         namespace = "dev.lowtide.permission.alarm"

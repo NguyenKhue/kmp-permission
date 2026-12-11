@@ -29,10 +29,9 @@ import dev.lowtide.permission.PermissionModuleApi
  * the app declares no permission for it. Android has no FinanceKit; financial data comes from each
  * bank's own app or an aggregator SDK, with no platform permission.
  *
- * An app that uses this module must run
- * `XCODEPROJ_PATH=… ./gradlew :permission-finance:integrateLinkagePackage` once and commit the
- * Xcode project changes: the iOS handler calls FinanceKit through a Swift package, and SwiftPM
- * import is an Alpha feature in Kotlin 2.5.
+ * The iOS handler calls FinanceKit through a small Swift bridge (`permission-finance/swift`) that this
+ * module compiles and ships inside its klib: an app adds the Gradle dependency and nothing else,
+ * with no Swift package or Xcode project change.
  *
  * **The entitlement is not optional.** Without `com.apple.developer.financekit` (granted by Apple on
  * request) FinanceKit stops the process with `fatalError("Process is not entitled")` on the first

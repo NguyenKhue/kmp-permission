@@ -94,6 +94,24 @@ tới package local, nên bản publish phải trỏ tới package Swift từ xa
 - README: app dùng một trong các module này chạy một lần
   `XCODEPROJ_PATH=… ./gradlew :<module>:integrateLinkagePackage` và commit phần Xcode project thay đổi.
 
+### Quyết định sau (2026-12-11): nhúng binary vào klib, bỏ SwiftPM import
+
+Người dùng chọn cách của RevenueCat KMP SDK 3 ([bài viết](https://www.revenuecat.com/blog/engineering/kmp-swift-gradle)),
+thay thế phần trên. Lý do: app dùng thư viện không phải chạy `integrateLinkagePackage`, không dính tính năng Alpha, publish
+không cần URL git hay tag.
+
+- Mỗi module một Swift package riêng ở `permission-<name>/swift` (`Package.swift` + `Sources/KmpPermission<Name>Bridge/`),
+  mở được độc lập trong Xcode; bỏ `Package.swift` ở gốc repo.
+- Convention plugin `kmp-permission.swift-bridge` (`build-logic/`), khai báo `swiftBridge { moduleName; packageName;
+  weakFrameworks }`. Mỗi target iOS: `swiftc -emit-library -static -emit-objc-header` (gọi thẳng `swiftc`, vì `swift build`
+  của Xcode 27 bỏ qua `--triple` iOS) → `.def` có `staticLibraries`, `linkerOpts = -L/usr/lib/swift -L<toolchain>/lib/swift/<sdk>
+  -weak_framework …` và dòng hash của `.a` + header (để cinterop chạy lại, tránh klib giữ `.a` cũ) → cinterop `swiftBridge`.
+- Binding Kotlin ở `dev.lowtide.permission.<name>.bridge`; cần `kotlin.mpp.enableCInteropCommonization=true` để `iosMain` thấy.
+- Weak link: với Kotlin framework static, Xcode link cuối nên `linkerOpts` không áp dụng; Swift tự autolink framework và đánh
+  dấu weak các symbol mới hơn iOS 15, ld chuyển framework đó thành `LC_LOAD_WEAK_DYLIB` (đã kiểm trên sample: AlarmKit,
+  FinanceKit, WorkoutKit, TrustInsights weak; FamilyControls có từ iOS 15 nên strong).
+- Sample `iosApp.xcodeproj` tham chiếu 6 package làm local package (không link vào target) để sửa Swift trong Xcode.
+
 | Module | Object | iOS (Swift) | Android |
 |---|---|---|---|
 | `permission-alarm` | `AlarmPermission` | iOS 26+ `AlarmManager.shared.authorizationState` / `requestAuthorization()`; key `NSAlarmKitUsageDescription`; < 26 Unavailable | Granted (không có quyền runtime; exact alarm là special access ngoài thư viện, KDoc ghi) |

@@ -37,10 +37,9 @@ import dev.lowtide.permission.PermissionModuleApi
  * and the app declares no permission for it. Android has no critical-messaging API; `SEND_SMS` is
  * a runtime permission this library does not model.
  *
- * An app that uses this module must run
- * `XCODEPROJ_PATH=… ./gradlew :permission-critical-messaging:integrateLinkagePackage` once and
- * commit the Xcode project changes: the iOS handler calls Messages through a Swift package, and
- * SwiftPM import is an Alpha feature in Kotlin 2.5.
+ * The iOS handler calls Messages through a small Swift bridge (`permission-critical-messaging/swift`) that this
+ * module compiles and ships inside its klib: an app adds the Gradle dependency and nothing else,
+ * with no Swift package or Xcode project change.
  */
 public class CriticalMessagingPermission(
     public val recipients: List<String>,

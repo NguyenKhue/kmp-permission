@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		BC5FA92ECEBC416BFA0AD1DB /* KotlinMultiplatformLinkedPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 4753C11D6223D41F9D04F312 /* KotlinMultiplatformLinkedPackage */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -53,7 +52,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				BC5FA92ECEBC416BFA0AD1DB /* KotlinMultiplatformLinkedPackage in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -97,9 +95,6 @@
 				7009324C65E156E5755CCEC3 /* iosApp */,
 			);
 			name = iosApp;
-			packageProductDependencies = (
-				4753C11D6223D41F9D04F312 /* KotlinMultiplatformLinkedPackage */,
-			);
 			productName = iosApp;
 			productReference = 277FA3D926CFADB7FDEEE3CE /* PermissionSample.app */;
 			productType = "com.apple.product-type.application";
@@ -129,7 +124,12 @@
 			mainGroup = 2670B7F5D01C20CD9CAE856F;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				78162CC66791862F765532A4 /* XCLocalSwiftPackageReference "KotlinMultiplatformLinkedPackage" */,
+				631E5DD10DD883EFD8707435 /* XCLocalSwiftPackageReference "../../permission-alarm/swift" */,
+				D72CEED204A6B07C451B1149 /* XCLocalSwiftPackageReference "../../permission-critical-messaging/swift" */,
+				B542AFF1C7C6F91BFF9335D6 /* XCLocalSwiftPackageReference "../../permission-finance/swift" */,
+				36EC4F9F81EA05EFCFA9A8BD /* XCLocalSwiftPackageReference "../../permission-screen-time/swift" */,
+				C286A87DE63DCAAF5E55F457 /* XCLocalSwiftPackageReference "../../permission-trust-insights/swift" */,
+				2FD260E58F89D2E2C5991F8C /* XCLocalSwiftPackageReference "../../permission-workout/swift" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 54F80409C4024449568AD62F /* Products */;
@@ -399,18 +399,32 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		78162CC66791862F765532A4 /* XCLocalSwiftPackageReference "KotlinMultiplatformLinkedPackage" */ = {
+		631E5DD10DD883EFD8707435 /* XCLocalSwiftPackageReference "../../permission-alarm/swift" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = KotlinMultiplatformLinkedPackage;
+			relativePath = "../../permission-alarm/swift";
+		};
+		D72CEED204A6B07C451B1149 /* XCLocalSwiftPackageReference "../../permission-critical-messaging/swift" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../permission-critical-messaging/swift";
+		};
+		B542AFF1C7C6F91BFF9335D6 /* XCLocalSwiftPackageReference "../../permission-finance/swift" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../permission-finance/swift";
+		};
+		36EC4F9F81EA05EFCFA9A8BD /* XCLocalSwiftPackageReference "../../permission-screen-time/swift" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../permission-screen-time/swift";
+		};
+		C286A87DE63DCAAF5E55F457 /* XCLocalSwiftPackageReference "../../permission-trust-insights/swift" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../permission-trust-insights/swift";
+		};
+		2FD260E58F89D2E2C5991F8C /* XCLocalSwiftPackageReference "../../permission-workout/swift" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../permission-workout/swift";
 		};
 /* End XCLocalSwiftPackageReference section */
 
-/* Begin XCSwiftPackageProductDependency section */
-		4753C11D6223D41F9D04F312 /* KotlinMultiplatformLinkedPackage */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = KotlinMultiplatformLinkedPackage;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 62AB4E3F22A9418CF4A9FD7B /* Project object */;
 }

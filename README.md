@@ -119,17 +119,22 @@ where the app should install without a radio; the phone and SMS objects then rea
 ### Modules with a Swift bridge
 
 `permission-alarm`, `permission-workout`, `permission-finance`, `permission-screen-time`,
-`permission-critical-messaging` and `permission-trust-insights` call Apple frameworks that Kotlin
-cannot import directly. Their iOS handlers link a Swift package through Kotlin 2.5's SwiftPM
-import, which is still an **Alpha** feature. An app using one of these modules runs
+`permission-critical-messaging` and `permission-trust-insights` call Apple frameworks that exist
+only in Swift. Each keeps a small `@objc` bridge in its own Swift package under `<module>/swift`.
+The `kmp-permission.swift-bridge` convention plugin (`build-logic/`) compiles it with `swiftc` for
+every iOS target, and cinterop embeds the static library in the module's klib — the approach of
+[RevenueCat's KMP SDK 3](https://www.revenuecat.com/blog/engineering/kmp-swift-gradle). An app adds
+the Gradle dependency and nothing else: no Swift package, CocoaPods or Xcode project change.
 
-```bash
-XCODEPROJ_PATH=path/to/App.xcodeproj ./gradlew :<module>:integrateLinkagePackage
-```
-
-once and commits the resulting Xcode project changes. Publishing points the Gradle property
-`kmpPermission.swiftPackageUrl` at this repository's git URL, so the bridge resolves from the tag
-`v<version>`.
+- Frameworks newer than iOS 15 end up weak-linked, so the app still launches on older systems; the
+  Swift code reaches them only behind `#available`.
+- With a static Kotlin framework (`isStatic = true`) Xcode does the final link: the app target needs
+  at least one Swift file (the KMP template's `iOSApp.swift` is enough) so Xcode links the Swift
+  runtime.
+- To edit a bridge, open `<module>/swift` in Xcode, or the sample's `iosApp.xcodeproj`, which lists
+  all six as local packages (referenced, not linked: the code already comes with the Kotlin
+  framework). Running the app rebuilds the bridge through Gradle.
+- Publishing needs Xcode on the publishing machine, like any iOS build.
 
 ### Not covered
 

@@ -9,7 +9,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.NSLog
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
-import swiftPMImport.dev.lowtide.permission.permission.finance.KPFinanceBridge
+import dev.lowtide.permission.finance.bridge.KPFinanceBridge
 import kotlin.coroutines.resume
 
 /**

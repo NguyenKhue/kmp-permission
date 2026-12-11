@@ -51,10 +51,9 @@ public enum class ScreenTimeMember {
  * Wellbeing / the `UsageStatsManager` special access, which this library does not model as a
  * [dev.lowtide.permission.Permission].
  *
- * An app that uses this module must run
- * `XCODEPROJ_PATH=… ./gradlew :permission-screen-time:integrateLinkagePackage` once and commit the
- * Xcode project changes: the iOS handler calls FamilyControls through a Swift package, and SwiftPM
- * import is an Alpha feature in Kotlin 2.5.
+ * The iOS handler calls FamilyControls through a small Swift bridge (`permission-screen-time/swift`) that this
+ * module compiles and ships inside its klib: an app adds the Gradle dependency and nothing else,
+ * with no Swift package or Xcode project change.
  */
 public class ScreenTimePermission(
     public val member: ScreenTimeMember,

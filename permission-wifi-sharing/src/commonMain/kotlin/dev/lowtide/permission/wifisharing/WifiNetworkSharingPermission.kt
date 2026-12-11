@@ -25,8 +25,7 @@ import dev.lowtide.permission.PermissionModuleApi
  * The app needs the entitlement `com.apple.developer.wifi-infrastructure` with the
  * `WiFiNetworkSharing` capability and a Wi-Fi Infrastructure provider extension carrying
  * `com.apple.developer.accessory-transport-extension`; there is no `Info.plist` usage key for the
- * authorization itself. Nothing here links a Swift package, so this module needs no
- * `integrateLinkagePackage` step.
+ * authorization itself. This module has no Swift bridge: there is no status for one to report.
  *
  * Android: [dev.lowtide.permission.PermissionStatus.Unavailable], the request asks for nothing,
  * and the app declares no permission for it. Android has `WifiNetworkSuggestion` and the

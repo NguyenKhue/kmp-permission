@@ -23,10 +23,9 @@ import dev.lowtide.permission.PermissionModuleApi
  * and the app declares no permission for it. Android has no WorkoutKit counterpart; an app stores
  * its own workout plans and starts them through `HealthServices`.
  *
- * An app that uses this module must run
- * `XCODEPROJ_PATH=… ./gradlew :permission-workout:integrateLinkagePackage` once and commit the
- * Xcode project changes: the iOS handler calls WorkoutKit through a Swift package, and SwiftPM
- * import is an Alpha feature in Kotlin 2.5.
+ * The iOS handler calls WorkoutKit through a small Swift bridge (`permission-workout/swift`) that this
+ * module compiles and ships inside its klib: an app adds the Gradle dependency and nothing else,
+ * with no Swift package or Xcode project change.
  */
 public object WorkoutSchedulerPermission : Permission {
 

@@ -12,7 +12,7 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
 
-    // Deliberately no swiftPMDependencies: WiFiInfrastructure has no status API and authorizes one
+    // Deliberately no Swift bridge (kmp-permission.swift-bridge): WiFiInfrastructure has no status API and authorizes one
     // ASAcessory at a time, so there is nothing a permission-shaped bridge could answer. See
     // WifiNetworkSharingPermission for the documented limitation.
 

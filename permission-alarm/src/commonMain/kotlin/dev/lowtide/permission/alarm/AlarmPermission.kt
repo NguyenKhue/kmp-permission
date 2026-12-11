@@ -26,10 +26,9 @@ import dev.lowtide.permission.PermissionModuleApi
  * exact alarms checks `AlarmManager.canScheduleExactAlarms()` itself and declares
  * `SCHEDULE_EXACT_ALARM` or `USE_EXACT_ALARM` in its manifest.
  *
- * An app that uses this module must run
- * `XCODEPROJ_PATH=… ./gradlew :permission-alarm:integrateLinkagePackage` once and commit the Xcode
- * project changes: the iOS handler calls AlarmKit through a Swift package, and SwiftPM import is an
- * Alpha feature in Kotlin 2.5.
+ * The iOS handler calls AlarmKit through a small Swift bridge (`permission-alarm/swift`) that this
+ * module compiles and ships inside its klib: an app adds the Gradle dependency and nothing else,
+ * with no Swift package or Xcode project change.
  */
 public object AlarmPermission : Permission {
 

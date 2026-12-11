@@ -52,10 +52,9 @@ public enum class TrustInsightsOperationCategory {
  * Android: [dev.lowtide.permission.PermissionStatus.Unavailable], the request asks for nothing,
  * and the app declares no permission for it. Android has no TrustInsights counterpart.
  *
- * An app that uses this module must run
- * `XCODEPROJ_PATH=… ./gradlew :permission-trust-insights:integrateLinkagePackage` once and commit
- * the Xcode project changes: the iOS handler calls TrustInsights through a Swift package, and
- * SwiftPM import is an Alpha feature in Kotlin 2.5.
+ * The iOS handler calls TrustInsights through a small Swift bridge (`permission-trust-insights/swift`) that this
+ * module compiles and ships inside its klib: an app adds the Gradle dependency and nothing else,
+ * with no Swift package or Xcode project change.
  */
 public class TrustInsightsPermission(
     public val operationCategory: TrustInsightsOperationCategory =
