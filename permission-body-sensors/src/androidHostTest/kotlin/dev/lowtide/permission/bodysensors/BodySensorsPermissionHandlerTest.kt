@@ -52,4 +52,49 @@ class BodySensorsPermissionHandlerTest {
             bodySensorsPermission(sdkInt = 36, targetSdk = 35),
         )
     }
+
+    @Test
+    fun background_uses_body_sensors_on_32() {
+        assertEquals(
+            Manifest.permission.BODY_SENSORS,
+            bodySensorsBackgroundPermission(sdkInt = 32, targetSdk = 36),
+        )
+    }
+
+    @Test
+    fun background_uses_body_sensors_background_on_33() {
+        assertEquals(
+            Manifest.permission.BODY_SENSORS_BACKGROUND,
+            bodySensorsBackgroundPermission(sdkInt = 33, targetSdk = 35),
+        )
+        // A newer OS alone does not move an app that still targets 35.
+        assertEquals(
+            Manifest.permission.BODY_SENSORS_BACKGROUND,
+            bodySensorsBackgroundPermission(sdkInt = 36, targetSdk = 35),
+        )
+    }
+
+    @Test
+    fun background_uses_health_permission_on_36_target_36() {
+        assertEquals(
+            "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND",
+            bodySensorsBackgroundPermission(sdkInt = 36, targetSdk = 36),
+        )
+    }
+
+    @Test
+    fun background_requires_body_sensors_first() {
+        assertEquals(
+            BodySensorsPermission,
+            (BodySensorsBackgroundPermission.handler as AndroidPermissionHandler).prerequisite,
+        )
+    }
+
+    @Test
+    fun every_flag_key_is_distinct() {
+        val flagKeys = listOf(BodySensorsPermission, BodySensorsBackgroundPermission)
+            .map { (it.handler as AndroidPermissionHandler).flagKey }
+
+        assertEquals(flagKeys.size, flagKeys.toSet().size)
+    }
 }

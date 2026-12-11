@@ -8,6 +8,7 @@ import dev.lowtide.permission.PermissionHandler
 import dev.lowtide.permission.PermissionStatus
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.NSLog
+import platform.Photos.PHAccessLevelAddOnly
 import platform.Photos.PHAccessLevelReadWrite
 import platform.Photos.PHAuthorizationStatusAuthorized
 import platform.Photos.PHAuthorizationStatusDenied
@@ -67,3 +68,41 @@ internal class PhotosIosHandler : IosPermissionHandler {
 }
 
 internal actual fun photosHandler(): PermissionHandler = PhotosIosHandler()
+
+/**
+ * Media location on iOS: the same `PHPhotoLibrary` authorization as [PhotosPermission].
+ *
+ * iOS has no separate permission for a photo's location metadata: it arrives with the read-write
+ * library grant. A new instance is used so a prompt on one object does not share state with the
+ * other; the mapping and the purpose string are [PhotosIosHandler]'s.
+ */
+internal actual fun mediaLocationHandler(): PermissionHandler = PhotosIosHandler()
+
+/**
+ * Add-only photos on iOS: `PHPhotoLibrary` authorization for the add-only access level.
+ *
+ * The add-only level is what a "save this image" app asks for: it never exposes the library, so it
+ * only answers `authorized`, `denied`, `restricted` or `notDetermined` — `limited` is not one of
+ * its outcomes. The mapping is [photosStatusOf] again, and the purpose string is
+ * `NSPhotoLibraryAddUsageDescription` rather than the read-write key.
+ */
+internal class PhotosAddOnlyIosHandler : IosPermissionHandler {
+
+    override val usageDescriptionKeys: List<String> =
+        listOf("NSPhotoLibraryAddUsageDescription")
+
+    override suspend fun status(): PermissionStatus =
+        photosStatusOf(PHPhotoLibrary.authorizationStatusForAccessLevel(PHAccessLevelAddOnly))
+
+    override suspend fun prompt() {
+        // The completion may arrive on any queue and may arrive twice; the continuation is
+        // resumed once, and a resume after cancellation is dropped instead of crashing.
+        suspendCancellableCoroutine<Unit> { continuation ->
+            PHPhotoLibrary.requestAuthorizationForAccessLevel(PHAccessLevelAddOnly) { _: Long ->
+                if (continuation.isActive) continuation.resume(Unit)
+            }
+        }
+    }
+}
+
+internal actual fun photosAddOnlyHandler(): PermissionHandler = PhotosAddOnlyIosHandler()

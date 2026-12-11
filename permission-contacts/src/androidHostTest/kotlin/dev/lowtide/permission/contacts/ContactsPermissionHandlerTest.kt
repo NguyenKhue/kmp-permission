@@ -3,6 +3,7 @@ package dev.lowtide.permission.contacts
 import android.Manifest
 import android.app.Application
 import dev.lowtide.permission.AndroidPermissionHandler
+import dev.lowtide.permission.Permission
 import dev.lowtide.permission.PermissionStatus
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -40,4 +41,23 @@ class ContactsPermissionHandlerTest {
 
         assertEquals(PermissionStatus.Granted, handler.grantedStatus(application))
     }
+
+    @Test
+    fun get_accounts_requests_get_accounts() {
+        assertEquals(
+            listOf(Manifest.permission.GET_ACCOUNTS),
+            handlerOf(GetAccountsPermission).requestedPermissions(application, 35),
+        )
+    }
+
+    @Test
+    fun every_flag_key_is_distinct() {
+        val flagKeys = listOf(ContactsPermission, GetAccountsPermission)
+            .map { handlerOf(it).flagKey }
+
+        assertEquals(flagKeys.size, flagKeys.toSet().size)
+    }
+
+    private fun handlerOf(permission: Permission): AndroidPermissionHandler =
+        permission.handler as AndroidPermissionHandler
 }

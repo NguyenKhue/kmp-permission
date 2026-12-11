@@ -96,3 +96,13 @@ internal class BluetoothDelegate(
 }
 
 internal actual fun bluetoothHandler(): PermissionHandler = BluetoothIosHandler()
+
+/**
+ * Advertising on iOS: the same `CBManager.authorization` as [BluetoothPermission].
+ *
+ * CoreBluetooth reports one authorization for every Bluetooth use — scanning, connecting and
+ * advertising — so this handler is [BluetoothIosHandler] again rather than a second mapping. A
+ * separate instance keeps a prompt on one permission object from sharing its delegate state with
+ * the other.
+ */
+internal actual fun bluetoothAdvertiseHandler(): PermissionHandler = BluetoothIosHandler()

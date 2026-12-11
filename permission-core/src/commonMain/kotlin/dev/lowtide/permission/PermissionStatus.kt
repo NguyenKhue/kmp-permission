@@ -53,10 +53,10 @@ public sealed interface PermissionStatus {
      * Partial access, with a way to upgrade.
      *
      * Android: COARSE location only; `READ_MEDIA_VISUAL_USER_SELECTED` only; foreground location
-     * without background location.
+     * without background location; only some of the requested Health Connect data types.
      *
-     * iOS: `limited`, `writeOnly`, `provisional`/`ephemeral`, `reducedAccuracy`, or When-In-Use
-     * when Always was asked for.
+     * iOS: `limited`, `writeOnly`, `provisional`/`ephemeral`, `reducedAccuracy`, When-In-Use
+     * when Always was asked for, or only some Health types authorized for writing.
      *
      * [reason] says which partial grant it is; the UI offers "manage selection" or "upgrade".
      */

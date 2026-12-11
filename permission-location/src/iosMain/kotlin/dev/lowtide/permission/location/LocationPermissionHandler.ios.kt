@@ -2,12 +2,14 @@
 
 package dev.lowtide.permission.location
 
+import kotlinx.cinterop.cValue
 import dev.lowtide.permission.IosPermissionHandler
 import dev.lowtide.permission.LimitedReason
 import dev.lowtide.permission.PermissionHandler
 import dev.lowtide.permission.PermissionStatus
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.CoreLocation.CLAccuracyAuthorization
 import platform.CoreLocation.CLAuthorizationStatus
 import platform.CoreLocation.CLLocationManager
@@ -17,14 +19,20 @@ import platform.CoreLocation.kCLAuthorizationStatusAuthorizedWhenInUse
 import platform.CoreLocation.kCLAuthorizationStatusDenied
 import platform.CoreLocation.kCLAuthorizationStatusNotDetermined
 import platform.CoreLocation.kCLAuthorizationStatusRestricted
+import platform.Foundation.NSBundle
 import platform.Foundation.NSLog
 import platform.Foundation.NSNotificationCenter
+import platform.Foundation.NSOperatingSystemVersion
 import platform.Foundation.NSOperationQueue
+import platform.Foundation.NSProcessInfo
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIApplicationState
 import platform.UIKit.UIApplicationWillResignActiveNotification
 import platform.darwin.NSObject
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
+import kotlin.coroutines.resume
 
 /**
  * Maps CoreLocation's answer to the library's seven statuses.
@@ -198,6 +206,110 @@ internal class LocationAlwaysIosHandler : IosPermissionHandler {
 }
 
 /**
+ * Precise location on iOS 14+: When-In-Use first, then the temporary full-accuracy upgrade.
+ *
+ * The status is [LocationPermission]'s, because CoreLocation has one authorization and one accuracy
+ * per app. What differs is [canPrompt]: `Limited` with [LimitedReason.ApproximateLocation] is a
+ * state with an upgrade path here, while a plain [LocationPermission] request treats it as already
+ * answered. `notDetermined` still has the When-In-Use prompt to show, so the first call is the
+ * same request as [LocationPermission]'s.
+ *
+ * The upgrade calls `requestTemporaryFullAccuracyAuthorizationWithPurposeKey` with the caller's
+ * purpose key. It is temporary — full accuracy lasts until the app spends long enough in the
+ * background or restarts — and iOS looks the reason up in
+ * `NSLocationTemporaryUsageDescriptionDictionary`, so the key must be in that dictionary. The
+ * completion arrives on an arbitrary queue, hops to the main queue, and resumes once.
+ */
+internal class PreciseLocationIosHandler(
+    private val purposeKey: String,
+) : IosPermissionHandler {
+
+    override val usageDescriptionKeys: List<String> = listOf(
+        "NSLocationWhenInUseUsageDescription",
+        "NSLocationTemporaryUsageDescriptionDictionary",
+    )
+
+    private val waiter = PromptWaiter()
+
+    override suspend fun status(): PermissionStatus {
+        if (!isPreciseLocationSupported()) return PermissionStatus.Unavailable
+        val reduced = runCatching {
+            SharedLocationManager.manager.accuracyAuthorization ==
+                CLAccuracyAuthorization.CLAccuracyAuthorizationReducedAccuracy
+        }.getOrElse { error ->
+            NSLog("kmp-permission: could not read location accuracy: $error")
+            false
+        }
+        return locationStatusOf(SharedLocationManager.manager.authorizationStatus, reduced)
+    }
+
+    override fun canPrompt(current: PermissionStatus): Boolean = when (current) {
+        PermissionStatus.NotDetermined -> true
+        PermissionStatus.Limited(LimitedReason.ApproximateLocation) -> true
+        else -> false
+    }
+
+    override suspend fun prompt() {
+        if (!isPreciseLocationSupported()) return
+
+        // Same rule as the other location prompts: a background app would never see the alert.
+        if (UIApplication.sharedApplication.applicationState !=
+            UIApplicationState.UIApplicationStateActive
+        ) {
+            return
+        }
+
+        when (val current = status()) {
+            PermissionStatus.NotDetermined ->
+                awaitLocationPrompt(waiter, ::isDetermined) {
+                    SharedLocationManager.manager.requestWhenInUseAuthorization()
+                }
+
+            PermissionStatus.Limited(LimitedReason.ApproximateLocation) -> {
+                requirePurposeKey(purposeKey)
+                suspendCancellableCoroutine<Unit> { continuation ->
+                    SharedLocationManager.manager
+                        .requestTemporaryFullAccuracyAuthorizationWithPurposeKey(purposeKey) { _ ->
+                            dispatch_async(dispatch_get_main_queue()) {
+                                if (continuation.isActive) continuation.resume(Unit)
+                            }
+                        }
+                }
+            }
+
+            else -> Unit
+        }
+    }
+}
+
+/** Whether this process runs an OS that has the accuracy APIs (iOS 14 and later). */
+private fun isPreciseLocationSupported(): Boolean =
+    NSProcessInfo.processInfo.isOperatingSystemAtLeastVersion(
+        cValue<NSOperatingSystemVersion> { majorVersion = 14; minorVersion = 0; patchVersion = 0 },
+    )
+
+/**
+ * Fails when the purpose key is not in `NSLocationTemporaryUsageDescriptionDictionary`.
+ *
+ * The controller checks that the dictionary exists; only the handler can see inside it. Naming the
+ * key in the exception turns a silent no-prompt into an actionable programming error, the same way
+ * the controller names a missing usage string.
+ */
+private fun requirePurposeKey(purposeKey: String) {
+    val dictionary =
+        NSBundle.mainBundle.objectForInfoDictionaryKey(
+            "NSLocationTemporaryUsageDescriptionDictionary",
+        ) as? Map<*, *>
+    if (dictionary?.containsKey(purposeKey) != true) {
+        throw IllegalStateException(
+            "$purposeKey is not a key in NSLocationTemporaryUsageDescriptionDictionary. Add " +
+                "<key>$purposeKey</key> with the reason the app needs full location accuracy: " +
+                "iOS shows the temporary full-accuracy prompt with that string.",
+        )
+    }
+}
+
+/**
  * How long the Always upgrade wait lasts without a resign before it reads "Apple showed nothing".
  *
  * Measured on iOS 27.2: the prompt resigns the app about half a second after the request, so two
@@ -245,16 +357,16 @@ internal object SharedLocationManager {
     }
 }
 
+/** The when-in-use prompt is answered by any status other than `notDetermined`. */
+private fun isDetermined(status: CLAuthorizationStatus): Boolean =
+    status != kCLAuthorizationStatusNotDetermined
+
 /**
  * Registers the prompt observers and the shared delegate's waiter, requests the prompt, waits.
  *
  * Observers exist only while the prompt is up: a resign/active pair from any other moment of the
  * app's life must not be mistaken for this prompt closing.
  */
-/** The when-in-use prompt is answered by any status other than `notDetermined`. */
-private fun isDetermined(status: CLAuthorizationStatus): Boolean =
-    status != kCLAuthorizationStatusNotDetermined
-
 private suspend fun awaitLocationPrompt(
     waiter: PromptWaiter,
     finishesOn: (CLAuthorizationStatus) -> Boolean,
@@ -315,3 +427,6 @@ internal class LocationDelegate : NSObject(), CLLocationManagerDelegateProtocol 
 internal actual fun locationHandler(): PermissionHandler = LocationIosHandler()
 
 internal actual fun locationAlwaysHandler(): PermissionHandler = LocationAlwaysIosHandler()
+
+internal actual fun preciseLocationHandler(purposeKey: String): PermissionHandler =
+    PreciseLocationIosHandler(purposeKey)

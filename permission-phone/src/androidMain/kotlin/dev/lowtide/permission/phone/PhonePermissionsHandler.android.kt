@@ -18,6 +18,15 @@ internal actual fun callPhoneHandler(): PermissionHandler = AndroidCallPhonePerm
 internal actual fun answerPhoneCallsHandler(): PermissionHandler =
     AndroidAnswerPhoneCallsPermissionHandler
 
+internal actual fun addVoicemailHandler(): PermissionHandler = AndroidAddVoicemailPermissionHandler
+
+internal actual fun useSipHandler(): PermissionHandler = AndroidUseSipPermissionHandler
+
+internal actual fun acceptHandoverHandler(): PermissionHandler = AndroidAcceptHandoverPermissionHandler
+
+internal actual fun processOutgoingCallsHandler(): PermissionHandler =
+    AndroidProcessOutgoingCallsPermissionHandler
+
 /**
  * Phone on Android: four manifest permissions with two different API floors.
  *
@@ -120,6 +129,112 @@ private object AndroidAnswerPhoneCallsPermissionHandler : AndroidPermissionHandl
             null
         }
 }
+
+/**
+ * Adding voicemail on Android: `ADD_VOICEMAIL`, with no hardware check.
+ *
+ * Voicemail is data the platform keeps, so a device with no dialer still lists the permission; the
+ * handler asks for it and reads the grant like any other runtime permission.
+ */
+private object AndroidAddVoicemailPermissionHandler : AndroidPermissionHandler {
+
+    /** The stable key of this permission's "already asked" flag. */
+    override val flagKey: String = "add_voicemail"
+
+    override fun requestedPermissions(context: Context, sdkInt: Int): List<String> =
+        listOf(Manifest.permission.ADD_VOICEMAIL)
+
+    override fun grantedStatus(context: Context): PermissionStatus? =
+        if (isGranted(context, Manifest.permission.ADD_VOICEMAIL)) {
+            PermissionStatus.Granted
+        } else {
+            null
+        }
+}
+
+/** SIP on Android: `USE_SIP`, with no hardware check — the app checks `FEATURE_SIP` itself. */
+private object AndroidUseSipPermissionHandler : AndroidPermissionHandler {
+
+    /** The stable key of this permission's "already asked" flag. */
+    override val flagKey: String = "use_sip"
+
+    override fun requestedPermissions(context: Context, sdkInt: Int): List<String> =
+        listOf(Manifest.permission.USE_SIP)
+
+    override fun grantedStatus(context: Context): PermissionStatus? =
+        if (isGranted(context, Manifest.permission.USE_SIP)) {
+            PermissionStatus.Granted
+        } else {
+            null
+        }
+}
+
+/**
+ * Accepting a call handover on Android: `ACCEPT_HANDOVER` from API 28, nothing before it.
+ *
+ * Before API 28 the permission does not exist, so the request list is empty and the status is
+ * [PermissionStatus.Unavailable]: the controller reports the truth instead of asking for a
+ * permission the OS does not know.
+ */
+private object AndroidAcceptHandoverPermissionHandler : AndroidPermissionHandler {
+
+    /** The stable key of this permission's "already asked" flag. */
+    override val flagKey: String = "accept_handover"
+
+    override fun requestedPermissions(context: Context, sdkInt: Int): List<String> =
+        acceptHandoverPermissions(sdkInt)
+
+    override fun isAvailable(context: Context): Boolean =
+        acceptHandoverAvailable(Build.VERSION.SDK_INT)
+
+    override fun grantedStatus(context: Context): PermissionStatus? =
+        if (acceptHandoverAvailable(Build.VERSION.SDK_INT) &&
+            isGranted(context, Manifest.permission.ACCEPT_HANDOVER)
+        ) {
+            PermissionStatus.Granted
+        } else {
+            null
+        }
+}
+
+/**
+ * Processing outgoing calls on Android: `PROCESS_OUTGOING_CALLS`, hard-restricted and deprecated.
+ *
+ * Play's *hard-restricted* class is the part that bites: a non-allowlisted install is answered
+ * with no dialog, which this library cannot distinguish from a dismissal — see
+ * [ProcessOutgoingCallsPermission]'s KDoc. The handler still asks for the permission and reads its
+ * grant, because an allowlisted default dialer holds it normally.
+ */
+private object AndroidProcessOutgoingCallsPermissionHandler : AndroidPermissionHandler {
+
+    /** The stable key of this permission's "already asked" flag. */
+    override val flagKey: String = "process_outgoing_calls"
+
+    override fun requestedPermissions(context: Context, sdkInt: Int): List<String> =
+        listOf(Manifest.permission.PROCESS_OUTGOING_CALLS)
+
+    override fun grantedStatus(context: Context): PermissionStatus? =
+        if (isGranted(context, Manifest.permission.PROCESS_OUTGOING_CALLS)) {
+            PermissionStatus.Granted
+        } else {
+            null
+        }
+}
+
+/**
+ * The manifest permission accept-handover asks for on [sdkInt].
+ *
+ * Pure, so both sides of the API 28 split can be tested without a Robolectric SDK level.
+ */
+internal fun acceptHandoverPermissions(sdkInt: Int): List<String> =
+    if (sdkInt >= Build.VERSION_CODES.P) {
+        listOf(Manifest.permission.ACCEPT_HANDOVER)
+    } else {
+        emptyList()
+    }
+
+/** Whether [sdkInt] knows `ACCEPT_HANDOVER` at all; pure for the same reason. */
+internal fun acceptHandoverAvailable(sdkInt: Int): Boolean = sdkInt >= Build.VERSION_CODES.P
 
 private fun isGranted(context: Context, permission: String): Boolean =
     ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED

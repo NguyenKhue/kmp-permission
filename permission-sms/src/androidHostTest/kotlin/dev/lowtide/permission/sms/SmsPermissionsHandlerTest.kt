@@ -51,12 +51,53 @@ class SmsPermissionsHandlerTest {
     }
 
     @Test
+    fun receive_mms_requests_receive_mms() {
+        assertEquals(
+            listOf(Manifest.permission.RECEIVE_MMS),
+            handlerOf(ReceiveMmsPermission).requestedPermissions(application, 35),
+        )
+    }
+
+    @Test
+    fun receive_wap_push_requests_receive_wap_push() {
+        assertEquals(
+            listOf(Manifest.permission.RECEIVE_WAP_PUSH),
+            handlerOf(ReceiveWapPushPermission).requestedPermissions(application, 35),
+        )
+    }
+
+    @Test
+    fun read_cell_broadcasts_requests_the_platform_permission() {
+        assertEquals(
+            listOf("android.permission.READ_CELL_BROADCASTS"),
+            handlerOf(ReadCellBroadcastsPermission).requestedPermissions(application, 35),
+        )
+    }
+
+    @Test
+    fun every_flag_key_is_distinct() {
+        val flagKeys = listOf(
+            SendSmsPermission,
+            ReadSmsPermission,
+            ReceiveSmsPermission,
+            ReceiveMmsPermission,
+            ReceiveWapPushPermission,
+            ReadCellBroadcastsPermission,
+        ).map { handlerOf(it).flagKey }
+
+        assertEquals(flagKeys.size, flagKeys.toSet().size)
+    }
+
+    @Test
     fun no_telephony_is_unavailable() {
         shadowOf(application.packageManager).setSystemFeature(PackageManager.FEATURE_TELEPHONY, false)
 
         assertFalse(handlerOf(SendSmsPermission).isAvailable(application))
         assertFalse(handlerOf(ReadSmsPermission).isAvailable(application))
         assertFalse(handlerOf(ReceiveSmsPermission).isAvailable(application))
+        assertFalse(handlerOf(ReceiveMmsPermission).isAvailable(application))
+        assertFalse(handlerOf(ReceiveWapPushPermission).isAvailable(application))
+        assertFalse(handlerOf(ReadCellBroadcastsPermission).isAvailable(application))
     }
 
     private fun handlerOf(permission: Permission): AndroidPermissionHandler =

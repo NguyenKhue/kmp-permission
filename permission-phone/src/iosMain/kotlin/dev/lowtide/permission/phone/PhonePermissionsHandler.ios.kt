@@ -12,6 +12,14 @@ internal actual fun callPhoneHandler(): PermissionHandler = unavailableIosHandle
 
 internal actual fun answerPhoneCallsHandler(): PermissionHandler = unavailableIosHandler
 
+internal actual fun addVoicemailHandler(): PermissionHandler = unavailableIosHandler
+
+internal actual fun useSipHandler(): PermissionHandler = unavailableIosHandler
+
+internal actual fun acceptHandoverHandler(): PermissionHandler = unavailableIosHandler
+
+internal actual fun processOutgoingCallsHandler(): PermissionHandler = unavailableIosHandler
+
 /**
  * The iOS side of every phone permission in this module: iOS has no such permission.
  *
@@ -29,5 +37,5 @@ internal class UnavailableIosHandler : IosPermissionHandler {
     override suspend fun prompt() = Unit
 }
 
-// Stateless, so one instance serves all four objects of this module.
+// Stateless, so one instance serves all eight objects of this module.
 private val unavailableIosHandler: PermissionHandler = UnavailableIosHandler()

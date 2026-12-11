@@ -37,6 +37,46 @@ below are short for `android.permission.*`.
 | `permission-call-log` | `CallLogPermission` | `READ_CALL_LOG` (Play-restricted) | none | iOS: `Unavailable` |
 | `permission-body-sensors` | `BodySensorsPermission` | `BODY_SENSORS`, or `android.permission.health.READ_HEART_RATE` once the app targets API 36 and runs there | none | iOS: `Unavailable` |
 | `permission-nearby-wifi` | `NearbyWifiPermission` | `NEARBY_WIFI_DEVICES` (API 33+); `ACCESS_FINE_LOCATION` below (with `maxSdkVersion="32"` when location is not otherwise used) | none | iOS: `Unavailable` |
+| `permission-location` | `PreciseLocationPermission` | `ACCESS_FINE_LOCATION` + `ACCESS_COARSE_LOCATION`, both (the same pair as `LocationPermission`) | `NSLocationWhenInUseUsageDescription` + `NSLocationTemporaryUsageDescriptionDictionary` entry named by `purposeKey` | — |
+| `permission-bluetooth` | `BluetoothAdvertisePermission` | `BLUETOOTH_ADVERTISE` (API 31+); below 31 no declaration | `NSBluetoothAlwaysUsageDescription` | below API 31: `Granted` |
+| `permission-photos` | `PhotosAddOnlyPermission` | none on API 29+; `WRITE_EXTERNAL_STORAGE` with `maxSdkVersion="28"` below | `NSPhotoLibraryAddUsageDescription` | — |
+| `permission-photos` | `MediaLocationPermission` | `ACCESS_MEDIA_LOCATION` (API 29+); below 29 no declaration | `NSPhotoLibraryUsageDescription` | below API 29: `Granted` once photos are |
+| `permission-contacts` | `GetAccountsPermission` | `GET_ACCOUNTS` | none | iOS: `Unavailable` |
+| `permission-phone` | `UseSipPermission` | `USE_SIP` | none | iOS: `Unavailable` |
+| `permission-phone` | `AcceptHandoverPermission` | `ACCEPT_HANDOVER` (API 28+) | none | below API 28 and iOS: `Unavailable` |
+| `permission-phone` | `AddVoicemailPermission` | `com.android.voicemail.permission.ADD_VOICEMAIL` | none | iOS: `Unavailable` |
+| `permission-phone` | `ProcessOutgoingCallsPermission` | `PROCESS_OUTGOING_CALLS` (Play-restricted) | none | iOS: `Unavailable` |
+| `permission-sms` | `ReceiveMmsPermission` | `RECEIVE_MMS` (Play-restricted) | none | iOS: `Unavailable` |
+| `permission-sms` | `ReceiveWapPushPermission` | `RECEIVE_WAP_PUSH` (Play-restricted) | none | iOS: `Unavailable` |
+| `permission-sms` | `ReadCellBroadcastsPermission` | `READ_CELL_BROADCASTS` (Play-restricted) | none | iOS: `Unavailable` |
+| `permission-call-log` | `WriteCallLogPermission` | `WRITE_CALL_LOG` (Play-restricted) | none | iOS: `Unavailable` |
+| `permission-body-sensors` | `BodySensorsBackgroundPermission` | `BODY_SENSORS_BACKGROUND` (API 33–35, or targeting below 36), or `android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND` (API 36+, targeting 36+) | none | iOS: `Unavailable` |
+| `permission-health` | `HealthPermission` | `android.permission.health.READ_…` / `WRITE_…` for each requested type (e.g. `READ_STEPS`, `WRITE_STEPS`, `READ_HEART_RATE`) | `NSHealthShareUsageDescription` (read), `NSHealthUpdateUsageDescription` (write), `NSHealthClinicalHealthRecordsShareUsageDescription` (clinical records) | below API 34: `Unavailable` |
+| `permission-health` | `HealthBackgroundPermission` | `android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND` | none | below API 34: `Unavailable`; iOS: `Granted` |
+| `permission-health` | `HealthHistoryPermission` | `android.permission.health.READ_HEALTH_DATA_HISTORY` | none | below API 34: `Unavailable`; iOS: `Granted` |
+| `permission-siri` | `SiriPermission` | none | `NSSiriUsageDescription`; Siri entitlement | Android: `Unavailable` |
+| `permission-focus` | `FocusStatusPermission` | none | `NSFocusStatusUsageDescription`; Communication Notifications entitlement | Android: `Unavailable` |
+| `permission-homekit` | `HomeKitPermission` | none | `NSHomeKitUsageDescription`; HomeKit entitlement | Android: `Unavailable` |
+| `permission-storage` | `WriteExternalStoragePermission` | `WRITE_EXTERNAL_STORAGE` with `maxSdkVersion="28"` | none | API 29+ and iOS: `Granted` |
+| `permission-ranging` | `RangingPermission` | `RANGING` (API 36+) | none | below API 36 and iOS: `Unavailable` |
+| `permission-ranging` | `UwbRangingPermission` | `UWB_RANGING` (API 31+, UWB hardware) | none | no UWB hardware and iOS: `Unavailable` |
+| `permission-local-network` | `LocalNetworkPermission` | `ACCESS_LOCAL_NETWORK` (API 37+, targeting 37+) | `NSLocalNetworkUsageDescription` + `NSBonjourServices` | below API 37, targeting below 37: `Granted` |
+| `permission-biometrics` | `BiometricsPermission` | `USE_BIOMETRIC` (normal, install-time) | `NSFaceIDUsageDescription` | no hardware or enrolment: `Unavailable` |
+| `permission-personal-voice` | `PersonalVoicePermission` | none | none | Android and below iOS 17: `Unavailable` |
+| `permission-game-center` | `GameCenterFriendsPermission` | none | `NSGKFriendListUsageDescription`; Game Center entitlement | Android and no Game Center player: `Unavailable` |
+| `permission-image-capture` | `ImageCaptureContentsPermission` | none | none | Android and below iOS 14: `Unavailable` |
+| `permission-image-capture` | `ImageCaptureControlPermission` | none | none | Android: `Unavailable` |
+| `permission-wallet` | `WalletBackgroundPassesPermission` | none | none | Android and below iOS 26: `Unavailable` |
+| `permission-sensorkit` | `SensorKitPermission` | none | none | Android: `Unavailable`; needs Apple-granted SensorKit entitlement |
+| `permission-safety` | `CrashDetectionPermission` | none | none | Android and unsupported devices: `Unavailable`; entitlement by request |
+| `permission-cellular-plan` | `CellularPlanStatusPermission` | none | none | Android and below iOS 27: `Unavailable`; entitlement from Apple |
+| `permission-alarm` | `AlarmPermission` | none | `NSAlarmKitUsageDescription` | Android: `Granted`; below iOS 26: `Unavailable` |
+| `permission-workout` | `WorkoutSchedulerPermission` | none | none | Android and below iOS 17: `Unavailable` |
+| `permission-finance` | `FinanceKitPermission` | none | `NSFinancialDataUsageDescription`; FinanceKit entitlement | Android: `Unavailable` |
+| `permission-screen-time` | `ScreenTimePermission` | none | none; Family Controls entitlement | Android: `Unavailable` |
+| `permission-critical-messaging` | `CriticalMessagingPermission` | none | `NSCriticalMessagingUsageDescription`; critical-messaging entitlement | Android: `Unavailable` |
+| `permission-trust-insights` | `TrustInsightsPermission` | none | none; Trust Insights entitlement | Android: `Unavailable` |
+| `permission-wifi-sharing` | `WifiNetworkSharingPermission` | none | none; Wi-Fi Infrastructure entitlement | both: `Unavailable` |
 
 Two modules sit under the permissions:
 
@@ -75,6 +115,31 @@ be told apart from a dismissed prompt, so the status stays `NotDetermined` and e
 at once without a dialog. Telephony permissions also imply telephony hardware to Play,
 so declare `<uses-feature android:name="android.hardware.telephony" android:required="false" />`
 where the app should install without a radio; the phone and SMS objects then read `Unavailable`.
+
+### Modules with a Swift bridge
+
+`permission-alarm`, `permission-workout`, `permission-finance`, `permission-screen-time`,
+`permission-critical-messaging` and `permission-trust-insights` call Apple frameworks that Kotlin
+cannot import directly. Their iOS handlers link a Swift package through Kotlin 2.5's SwiftPM
+import, which is still an **Alpha** feature. An app using one of these modules runs
+
+```bash
+XCODEPROJ_PATH=path/to/App.xcodeproj ./gradlew :<module>:integrateLinkagePackage
+```
+
+once and commits the resulting Xcode project changes. Publishing points the Gradle property
+`kmpPermission.swiftPackageUrl` at this repository's git URL, so the bridge resolves from the tag
+`v<version>`.
+
+### Not covered
+
+- Android special app access (overlay, exact alarms, all files, usage stats and the like): these
+  are Settings pages rather than runtime permissions, so no `Permission` object models them.
+- The Android 17 contact picker: it needs no permission, so there is nothing to ask for.
+- Nearby Interaction / UWB on iOS: there is no status API and no prompt of its own; a ranging
+  session is authorized by exchanging the peer's `NIDiscoveryToken`.
+- WiFiInfrastructure network sharing: authorization is per accessory and has no status API, so
+  `WifiNetworkSharingPermission` reads `Unavailable` instead of pretending.
 
 Published to GitHub Packages (`lowtide-club/kmp-permission`) by pushing a tag
 `v<version>` matching `version` in `build.gradle.kts`.

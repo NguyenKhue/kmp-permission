@@ -30,5 +30,40 @@
 	<string>The sample shows the speech recognition permission's status and prompt.</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>The sample shows the tracking permission's status and prompt.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>The sample shows the add-only photo library permission's status and prompt.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>The sample reads steps and heart rate to show the Health permission.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>The sample writes steps to show the Health permission.</string>
+	<key>NSHealthClinicalHealthRecordsShareUsageDescription</key>
+	<string>The sample shows the clinical records permission's status.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>The sample shows the Face ID permission's status and prompt.</string>
+	<key>NSFocusStatusUsageDescription</key>
+	<string>The sample shows the Focus status permission's status and prompt.</string>
+	<key>NSHomeKitUsageDescription</key>
+	<string>The sample shows the HomeKit permission's status and prompt.</string>
+	<key>NSSiriUsageDescription</key>
+	<string>The sample shows the Siri permission's status and prompt.</string>
+	<key>NSGKFriendListUsageDescription</key>
+	<string>The sample shows the Game Center friends permission's status and prompt.</string>
+	<key>NSFinancialDataUsageDescription</key>
+	<string>The sample shows the FinanceKit permission's status and prompt.</string>
+	<key>NSCriticalMessagingUsageDescription</key>
+	<string>The sample shows the critical messaging permission's status and prompt.</string>
+	<key>NSAlarmKitUsageDescription</key>
+	<string>The sample shows the alarm permission's status and prompt.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>The sample shows the local network permission's status and prompt.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_kmpsample._tcp</string>
+	</array>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>SampleNavigation</key>
+		<string>The sample asks for temporary full accuracy while navigating.</string>
+	</dict>
 </dict>
 </plist>

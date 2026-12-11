@@ -6,3 +6,8 @@ local.properties
 .idea
 .DS_Store
 xcuserdata
+
+# SwiftPM build output of the root Package.swift (Swift bridges)
+.build/
+.swiftpm/
+.swiftpm-locks/

@@ -12,6 +12,9 @@ import dev.lowtide.permission.declaredPermissions
 
 internal actual fun bluetoothHandler(): PermissionHandler = AndroidBluetoothPermissionHandler
 
+internal actual fun bluetoothAdvertiseHandler(): PermissionHandler =
+    AndroidBluetoothAdvertisePermissionHandler
+
 /**
  * Bluetooth on Android: the scan/connect pair from API 31, fine location before it.
  *
@@ -54,6 +57,59 @@ private object AndroidBluetoothPermissionHandler : AndroidPermissionHandler {
         )
     }
 }
+
+/**
+ * Advertising on Android: `BLUETOOTH_ADVERTISE` from API 31, nothing before it.
+ *
+ * Before API 31 advertising is not a permission of its own: the system gates it with the same
+ * location-backed Bluetooth access the scan/connect pair replaces, so this handler reports
+ * [PermissionStatus.Granted] and asks for nothing there. From API 31 the permission exists and the
+ * manifest has to declare it — a missing declaration is the controller's error to report.
+ */
+private object AndroidBluetoothAdvertisePermissionHandler : AndroidPermissionHandler {
+
+    /** The stable key of this permission's "already asked" flag. */
+    override val flagKey: String = "bluetooth_advertise"
+
+    override fun requestedPermissions(context: Context, sdkInt: Int): List<String> =
+        bluetoothAdvertisePermissions(sdkInt)
+
+    // Advertising needs the radio itself, so a device without Bluetooth reads Unavailable on every
+    // API level rather than Granted below 31.
+    override fun isAvailable(context: Context): Boolean =
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH)
+
+    override fun grantedStatus(context: Context): PermissionStatus? =
+        bluetoothAdvertiseGrantedStatus(
+            sdkInt = Build.VERSION.SDK_INT,
+            granted = isGranted(context, Manifest.permission.BLUETOOTH_ADVERTISE),
+        )
+}
+
+/**
+ * The manifest permission advertising asks for on [sdkInt].
+ *
+ * Pure, so both sides of the API 31 split can be tested without a Robolectric SDK level.
+ */
+internal fun bluetoothAdvertisePermissions(sdkInt: Int): List<String> =
+    if (sdkInt >= Build.VERSION_CODES.S) {
+        listOf(Manifest.permission.BLUETOOTH_ADVERTISE)
+    } else {
+        emptyList()
+    }
+
+/**
+ * The grant rule of [AndroidBluetoothAdvertisePermissionHandler].
+ *
+ * Below API 31 there is no permission to hold, and the location-backed Bluetooth grant already
+ * covers advertising, so the answer is [PermissionStatus.Granted]; from API 31 only the
+ * `BLUETOOTH_ADVERTISE` check matters.
+ */
+internal fun bluetoothAdvertiseGrantedStatus(
+    sdkInt: Int,
+    granted: Boolean,
+): PermissionStatus? =
+    if (sdkInt < Build.VERSION_CODES.S || granted) PermissionStatus.Granted else null
 
 /**
  * The API 31+ required set of [AndroidBluetoothPermissionHandler].

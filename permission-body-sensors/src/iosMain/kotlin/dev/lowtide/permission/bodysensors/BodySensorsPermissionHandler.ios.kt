@@ -6,6 +6,8 @@ import dev.lowtide.permission.PermissionStatus
 
 internal actual fun bodySensorsHandler(): PermissionHandler = unavailableIosHandler
 
+internal actual fun bodySensorsBackgroundHandler(): PermissionHandler = unavailableIosHandler
+
 /**
  * The iOS side of the body-sensors permission: iOS has no such permission.
  *

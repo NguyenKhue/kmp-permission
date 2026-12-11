@@ -6,10 +6,14 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import dev.lowtide.permission.AndroidPermissionHandler
+import dev.lowtide.permission.Permission
 import dev.lowtide.permission.PermissionHandler
 import dev.lowtide.permission.PermissionStatus
 
 internal actual fun bodySensorsHandler(): PermissionHandler = AndroidBodySensorsPermissionHandler
+
+internal actual fun bodySensorsBackgroundHandler(): PermissionHandler =
+    AndroidBodySensorsBackgroundPermissionHandler
 
 /**
  * Body sensors on Android: `BODY_SENSORS`, or heart rate alone from Android 16.
@@ -48,6 +52,68 @@ private object AndroidBodySensorsPermissionHandler : AndroidPermissionHandler {
         }
     }
 }
+
+/**
+ * Background body sensors on Android: the API 33 permission, or Health Connect's from 36.
+ *
+ * The choice is the same two-input problem as [BodySensorsPermission]: the running OS decides
+ * whether `BODY_SENSORS_BACKGROUND` exists, and only an app targeting 36 on API 36 or later moves to
+ * `READ_HEALTH_DATA_IN_BACKGROUND`. [BodySensorsPermission] is the prerequisite, so background is
+ * never asked before the foreground grant.
+ */
+private object AndroidBodySensorsBackgroundPermissionHandler : AndroidPermissionHandler {
+
+    /** The stable key of this permission's "already asked" flag. */
+    override val flagKey: String = "body_sensors_background"
+
+    override val prerequisite: Permission? = BodySensorsPermission
+
+    override fun requestedPermissions(context: Context, sdkInt: Int): List<String> =
+        listOf(
+            bodySensorsBackgroundPermission(
+                sdkInt = sdkInt,
+                targetSdk = context.applicationInfo.targetSdkVersion,
+            ),
+        )
+
+    override fun grantedStatus(context: Context): PermissionStatus? {
+        // Re-read the platform level here: `grantedStatus` has no sdkInt parameter, and the
+        // controller's status and request paths must agree on which permission is in play.
+        val permission = bodySensorsBackgroundPermission(
+            sdkInt = Build.VERSION.SDK_INT,
+            targetSdk = context.applicationInfo.targetSdkVersion,
+        )
+        return if (ContextCompat.checkSelfPermission(context, permission) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            PermissionStatus.Granted
+        } else {
+            null
+        }
+    }
+}
+
+/**
+ * The manifest permission background body sensors asks for on [sdkInt] and [targetSdk].
+ *
+ * Below API 33 background access is part of `BODY_SENSORS`, so the foreground permission is the
+ * honest ask. From API 33 the background permission exists, and Android 16 gives an app targeting
+ * 36 the Health Connect one instead. Pure, so every combination can be tested without a Robolectric
+ * SDK level.
+ */
+internal fun bodySensorsBackgroundPermission(sdkInt: Int, targetSdk: Int): String = when {
+    sdkInt < Build.VERSION_CODES.TIRAMISU -> bodySensorsPermission(sdkInt, targetSdk)
+    sdkInt >= HEALTH_BACKGROUND_API && targetSdk >= HEALTH_BACKGROUND_API ->
+        READ_HEALTH_DATA_IN_BACKGROUND
+    else -> Manifest.permission.BODY_SENSORS_BACKGROUND
+}
+
+/** The Android 16 permission that replaces the body-sensors background permission. */
+private const val READ_HEALTH_DATA_IN_BACKGROUND: String =
+    "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"
+
+/** The first API level that knows [READ_HEALTH_DATA_IN_BACKGROUND]. */
+private const val HEALTH_BACKGROUND_API: Int = 36
 
 /**
  * The manifest permission body sensors asks for on [sdkInt] when the app targets [targetSdk].

@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Application
 import android.content.pm.PackageManager
 import dev.lowtide.permission.AndroidPermissionHandler
+import dev.lowtide.permission.Permission
 import dev.lowtide.permission.PermissionStatus
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -63,5 +64,36 @@ class BluetoothPermissionHandlerTest {
             .setSystemFeature(PackageManager.FEATURE_BLUETOOTH, false)
 
         assertFalse(handler.isAvailable(application))
+        assertFalse(handlerOf(BluetoothAdvertisePermission).isAvailable(application))
     }
+
+    @Test
+    fun advertise_requests_bluetooth_advertise_on_31() {
+        assertEquals(
+            listOf(Manifest.permission.BLUETOOTH_ADVERTISE),
+            handlerOf(BluetoothAdvertisePermission).requestedPermissions(application, 31),
+        )
+    }
+
+    @Test
+    fun advertise_below_31_asks_nothing_and_is_granted() {
+        val advertise = handlerOf(BluetoothAdvertisePermission)
+
+        assertEquals(emptyList(), advertise.requestedPermissions(application, 30))
+        assertEquals(
+            PermissionStatus.Granted,
+            bluetoothAdvertiseGrantedStatus(sdkInt = 30, granted = false),
+        )
+    }
+
+    @Test
+    fun every_flag_key_is_distinct() {
+        val flagKeys = listOf(BluetoothPermission, BluetoothAdvertisePermission)
+            .map { handlerOf(it).flagKey }
+
+        assertEquals(flagKeys.size, flagKeys.toSet().size)
+    }
+
+    private fun handlerOf(permission: Permission): AndroidPermissionHandler =
+        permission.handler as AndroidPermissionHandler
 }

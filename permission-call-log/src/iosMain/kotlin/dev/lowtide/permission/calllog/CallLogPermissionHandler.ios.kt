@@ -24,3 +24,5 @@ internal class UnavailableIosHandler : IosPermissionHandler {
 }
 
 private val unavailableIosHandler: PermissionHandler = UnavailableIosHandler()
+
+internal actual fun writeCallLogHandler(): PermissionHandler = unavailableIosHandler

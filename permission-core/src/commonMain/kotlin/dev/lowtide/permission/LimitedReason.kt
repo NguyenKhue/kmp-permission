@@ -40,4 +40,8 @@ public sealed interface LimitedReason {
      */
     @Immutable
     public data object ProvisionalNotifications : LimitedReason
+
+    /** Health: some of the requested data types were granted, not all. */
+    @Immutable
+    public data object PartialHealthData : LimitedReason
 }

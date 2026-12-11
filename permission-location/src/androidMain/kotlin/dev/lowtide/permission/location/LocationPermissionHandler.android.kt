@@ -17,6 +17,10 @@ internal actual fun locationHandler(): PermissionHandler = AndroidLocationPermis
 internal actual fun locationAlwaysHandler(): PermissionHandler =
     AndroidLocationAlwaysPermissionHandler
 
+@Suppress("UNUSED_PARAMETER") // the purpose key is an iOS detail
+internal actual fun preciseLocationHandler(purposeKey: String): PermissionHandler =
+    AndroidLocationPermissionHandler
+
 /**
  * Foreground location on Android: precise and coarse together, with coarse-only as a partial grant.
  *

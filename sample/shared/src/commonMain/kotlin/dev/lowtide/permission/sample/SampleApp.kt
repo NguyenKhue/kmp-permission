@@ -37,32 +37,93 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.lowtide.permission.Permission
 import dev.lowtide.permission.PermissionController
 import dev.lowtide.permission.PermissionStatus
+import dev.lowtide.permission.alarm.AlarmPermission
+import dev.lowtide.permission.biometrics.BiometricsPermission
+import dev.lowtide.permission.bluetooth.BluetoothAdvertisePermission
 import dev.lowtide.permission.bluetooth.BluetoothPermission
+import dev.lowtide.permission.bodysensors.BodySensorsBackgroundPermission
 import dev.lowtide.permission.bodysensors.BodySensorsPermission
 import dev.lowtide.permission.calendar.CalendarPermission
 import dev.lowtide.permission.calllog.CallLogPermission
+import dev.lowtide.permission.calllog.WriteCallLogPermission
 import dev.lowtide.permission.camera.CameraPermission
+import dev.lowtide.permission.cellularplan.CellularPlanStatusPermission
 import dev.lowtide.permission.compose.LocalPermissionController
 import dev.lowtide.permission.contacts.ContactsPermission
+import dev.lowtide.permission.contacts.GetAccountsPermission
+import dev.lowtide.permission.criticalmessaging.CriticalMessagingPermission
+import dev.lowtide.permission.focus.FocusStatusPermission
+import dev.lowtide.permission.gamecenter.GameCenterFriendsPermission
+import dev.lowtide.permission.finance.FinanceKitPermission
+import dev.lowtide.permission.health.HealthBackgroundPermission
+import dev.lowtide.permission.health.HealthDataType
+import dev.lowtide.permission.health.HealthHistoryPermission
+import dev.lowtide.permission.health.HealthPermission
+import dev.lowtide.permission.homekit.HomeKitPermission
+import dev.lowtide.permission.imagecapture.ImageCaptureContentsPermission
+import dev.lowtide.permission.imagecapture.ImageCaptureControlPermission
+import dev.lowtide.permission.localnetwork.LocalNetworkPermission
 import dev.lowtide.permission.location.LocationAlwaysPermission
 import dev.lowtide.permission.location.LocationPermission
+import dev.lowtide.permission.location.PreciseLocationPermission
 import dev.lowtide.permission.medialibrary.MediaLibraryPermission
 import dev.lowtide.permission.microphone.MicrophonePermission
 import dev.lowtide.permission.motion.MotionPermission
 import dev.lowtide.permission.nearbywifi.NearbyWifiPermission
 import dev.lowtide.permission.notifications.NotificationsPermission
+import dev.lowtide.permission.personalvoice.PersonalVoicePermission
+import dev.lowtide.permission.phone.AcceptHandoverPermission
+import dev.lowtide.permission.phone.AddVoicemailPermission
 import dev.lowtide.permission.phone.AnswerPhoneCallsPermission
 import dev.lowtide.permission.phone.CallPhonePermission
 import dev.lowtide.permission.phone.PhoneNumbersPermission
 import dev.lowtide.permission.phone.PhoneStatePermission
+import dev.lowtide.permission.phone.ProcessOutgoingCallsPermission
+import dev.lowtide.permission.phone.UseSipPermission
+import dev.lowtide.permission.photos.MediaLocationPermission
+import dev.lowtide.permission.photos.PhotosAddOnlyPermission
 import dev.lowtide.permission.photos.PhotosPermission
+import dev.lowtide.permission.ranging.RangingPermission
+import dev.lowtide.permission.ranging.UwbRangingPermission
 import dev.lowtide.permission.reminders.RemindersPermission
+import dev.lowtide.permission.safety.CrashDetectionPermission
+import dev.lowtide.permission.screentime.ScreenTimeMember
+import dev.lowtide.permission.screentime.ScreenTimePermission
+import dev.lowtide.permission.sensorkit.SensorKitPermission
+import dev.lowtide.permission.sensorkit.SensorKitSensor
+import dev.lowtide.permission.siri.SiriPermission
+import dev.lowtide.permission.sms.ReadCellBroadcastsPermission
 import dev.lowtide.permission.sms.ReadSmsPermission
+import dev.lowtide.permission.sms.ReceiveMmsPermission
 import dev.lowtide.permission.sms.ReceiveSmsPermission
+import dev.lowtide.permission.sms.ReceiveWapPushPermission
 import dev.lowtide.permission.sms.SendSmsPermission
 import dev.lowtide.permission.speech.SpeechPermission
+import dev.lowtide.permission.storage.WriteExternalStoragePermission
 import dev.lowtide.permission.tracking.TrackingPermission
+import dev.lowtide.permission.trustinsights.TrustInsightsOperationCategory
+import dev.lowtide.permission.trustinsights.TrustInsightsPermission
+import dev.lowtide.permission.wallet.WalletBackgroundPassesPermission
+import dev.lowtide.permission.wifisharing.WifiNetworkSharingPermission
+import dev.lowtide.permission.workout.WorkoutSchedulerPermission
 import kotlinx.coroutines.launch
+
+// The parameterised permissions keep one instance in a top-level val: the classes compare by
+// value, but a new instance per composition would still build a new handler each time.
+private val preciseLocationPermission = PreciseLocationPermission(purposeKey = "SampleNavigation")
+private val healthPermission = HealthPermission(
+    read = setOf(HealthDataType.Steps, HealthDataType.HeartRate),
+    write = setOf(HealthDataType.Steps),
+)
+private val sensorKitPermission = SensorKitPermission(
+    sensors = setOf(SensorKitSensor.AmbientLightSensor),
+)
+private val cellularPlanStatusPermission = CellularPlanStatusPermission(phoneNumber = "+15555550123")
+private val screenTimePermission = ScreenTimePermission(member = ScreenTimeMember.Individual)
+private val criticalMessagingPermission =
+    CriticalMessagingPermission(recipients = listOf("+15555550123"))
+private val trustInsightsPermission =
+    TrustInsightsPermission(operationCategory = TrustInsightsOperationCategory.Other)
 
 /** Every permission object the library publishes, in the order the screen lists them. */
 internal val samplePermissions: List<Permission> = listOf(
@@ -71,11 +132,16 @@ internal val samplePermissions: List<Permission> = listOf(
     NotificationsPermission,
     LocationPermission,
     LocationAlwaysPermission,
+    preciseLocationPermission,
     PhotosPermission,
+    PhotosAddOnlyPermission,
+    MediaLocationPermission,
     ContactsPermission,
+    GetAccountsPermission,
     CalendarPermission,
     RemindersPermission,
     BluetoothPermission,
+    BluetoothAdvertisePermission,
     MotionPermission,
     MediaLibraryPermission,
     SpeechPermission,
@@ -84,12 +150,47 @@ internal val samplePermissions: List<Permission> = listOf(
     PhoneNumbersPermission,
     CallPhonePermission,
     AnswerPhoneCallsPermission,
+    UseSipPermission,
+    AcceptHandoverPermission,
+    AddVoicemailPermission,
+    ProcessOutgoingCallsPermission,
     SendSmsPermission,
     ReadSmsPermission,
     ReceiveSmsPermission,
+    ReceiveMmsPermission,
+    ReceiveWapPushPermission,
+    ReadCellBroadcastsPermission,
     CallLogPermission,
+    WriteCallLogPermission,
     BodySensorsPermission,
+    BodySensorsBackgroundPermission,
+    healthPermission,
+    HealthBackgroundPermission,
+    HealthHistoryPermission,
     NearbyWifiPermission,
+    SiriPermission,
+    FocusStatusPermission,
+    HomeKitPermission,
+    WriteExternalStoragePermission,
+    RangingPermission,
+    UwbRangingPermission,
+    LocalNetworkPermission,
+    BiometricsPermission,
+    PersonalVoicePermission,
+    GameCenterFriendsPermission,
+    ImageCaptureContentsPermission,
+    ImageCaptureControlPermission,
+    WalletBackgroundPassesPermission,
+    sensorKitPermission,
+    CrashDetectionPermission,
+    cellularPlanStatusPermission,
+    AlarmPermission,
+    WorkoutSchedulerPermission,
+    FinanceKitPermission,
+    screenTimePermission,
+    criticalMessagingPermission,
+    trustInsightsPermission,
+    WifiNetworkSharingPermission,
 )
 
 /**
@@ -102,11 +203,16 @@ private fun Permission.label(): String = when (this) {
     NotificationsPermission -> "Notifications"
     LocationPermission -> "Location"
     LocationAlwaysPermission -> "Location (Always)"
+    preciseLocationPermission -> "Location (precise)"
     PhotosPermission -> "Photos"
+    PhotosAddOnlyPermission -> "Photos (add only)"
+    MediaLocationPermission -> "Photo location"
     ContactsPermission -> "Contacts"
+    GetAccountsPermission -> "Accounts"
     CalendarPermission -> "Calendar"
     RemindersPermission -> "Reminders"
     BluetoothPermission -> "Bluetooth"
+    BluetoothAdvertisePermission -> "Bluetooth advertise"
     MotionPermission -> "Motion"
     MediaLibraryPermission -> "Media library"
     SpeechPermission -> "Speech"
@@ -115,12 +221,47 @@ private fun Permission.label(): String = when (this) {
     PhoneNumbersPermission -> "Phone numbers"
     CallPhonePermission -> "Call phone"
     AnswerPhoneCallsPermission -> "Answer calls"
+    UseSipPermission -> "Use SIP"
+    AcceptHandoverPermission -> "Accept call handover"
+    AddVoicemailPermission -> "Add voicemail"
+    ProcessOutgoingCallsPermission -> "Process outgoing calls"
     SendSmsPermission -> "Send SMS"
     ReadSmsPermission -> "Read SMS"
     ReceiveSmsPermission -> "Receive SMS"
+    ReceiveMmsPermission -> "Receive MMS"
+    ReceiveWapPushPermission -> "Receive WAP push"
+    ReadCellBroadcastsPermission -> "Cell broadcasts"
     CallLogPermission -> "Call log"
+    WriteCallLogPermission -> "Write call log"
     BodySensorsPermission -> "Body sensors"
+    BodySensorsBackgroundPermission -> "Body sensors (background)"
+    healthPermission -> "Health"
+    HealthBackgroundPermission -> "Health (background)"
+    HealthHistoryPermission -> "Health (history)"
     NearbyWifiPermission -> "Nearby Wi-Fi"
+    SiriPermission -> "Siri"
+    FocusStatusPermission -> "Focus status"
+    HomeKitPermission -> "HomeKit"
+    WriteExternalStoragePermission -> "External storage (write)"
+    RangingPermission -> "Ranging"
+    UwbRangingPermission -> "UWB ranging"
+    LocalNetworkPermission -> "Local network"
+    BiometricsPermission -> "Biometrics"
+    PersonalVoicePermission -> "Personal voice"
+    GameCenterFriendsPermission -> "Game Center friends"
+    ImageCaptureContentsPermission -> "Image Capture (contents)"
+    ImageCaptureControlPermission -> "Image Capture (control)"
+    WalletBackgroundPassesPermission -> "Wallet background passes"
+    sensorKitPermission -> "SensorKit"
+    CrashDetectionPermission -> "Crash detection"
+    cellularPlanStatusPermission -> "Cellular plan status"
+    AlarmPermission -> "Alarm"
+    WorkoutSchedulerPermission -> "Workout scheduler"
+    FinanceKitPermission -> "FinanceKit"
+    screenTimePermission -> "Screen Time"
+    criticalMessagingPermission -> "Critical messaging"
+    trustInsightsPermission -> "Trust insights"
+    WifiNetworkSharingPermission -> "Wi-Fi sharing"
     else -> "Permission"
 }
 

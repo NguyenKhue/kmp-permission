@@ -10,6 +10,12 @@ internal actual fun readSmsHandler(): PermissionHandler = unavailableIosHandler
 
 internal actual fun receiveSmsHandler(): PermissionHandler = unavailableIosHandler
 
+internal actual fun receiveMmsHandler(): PermissionHandler = unavailableIosHandler
+
+internal actual fun receiveWapPushHandler(): PermissionHandler = unavailableIosHandler
+
+internal actual fun readCellBroadcastsHandler(): PermissionHandler = unavailableIosHandler
+
 /**
  * The iOS side of every SMS permission in this module: iOS has no such permission.
  *
@@ -27,5 +33,5 @@ internal class UnavailableIosHandler : IosPermissionHandler {
     override suspend fun prompt() = Unit
 }
 
-// Stateless, so one instance serves all three objects of this module.
+// Stateless, so one instance serves all six objects of this module.
 private val unavailableIosHandler: PermissionHandler = UnavailableIosHandler()

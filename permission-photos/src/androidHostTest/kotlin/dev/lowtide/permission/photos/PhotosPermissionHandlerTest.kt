@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Application
 import dev.lowtide.permission.AndroidPermissionHandler
 import dev.lowtide.permission.LimitedReason
+import dev.lowtide.permission.Permission
 import dev.lowtide.permission.PermissionStatus
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -71,4 +72,58 @@ class PhotosPermissionHandlerTest {
             ),
         )
     }
+
+    @Test
+    fun media_location_requires_photos_first() {
+        assertEquals(PhotosPermission, handlerOf(MediaLocationPermission).prerequisite)
+    }
+
+    @Test
+    fun media_location_requests_access_media_location_on_29() {
+        assertEquals(
+            listOf(Manifest.permission.ACCESS_MEDIA_LOCATION),
+            handlerOf(MediaLocationPermission).requestedPermissions(application, 29),
+        )
+    }
+
+    @Test
+    fun media_location_asks_nothing_on_28() {
+        assertEquals(
+            emptyList(),
+            handlerOf(MediaLocationPermission).requestedPermissions(application, 28),
+        )
+    }
+
+    @Test
+    fun media_location_reads_the_photo_grant_on_28_and_its_own_on_29() {
+        assertEquals(Manifest.permission.READ_EXTERNAL_STORAGE, mediaLocationPermission(28))
+        assertEquals(Manifest.permission.ACCESS_MEDIA_LOCATION, mediaLocationPermission(29))
+    }
+
+    @Test
+    fun add_only_asks_nothing_on_29_and_is_granted() {
+        val addOnly = handlerOf(PhotosAddOnlyPermission)
+
+        assertEquals(emptyList(), addOnly.requestedPermissions(application, 29))
+        assertEquals(PermissionStatus.Granted, addOnly.grantedStatus(application))
+    }
+
+    @Test
+    fun add_only_requests_write_external_storage_on_28() {
+        assertEquals(
+            listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+            handlerOf(PhotosAddOnlyPermission).requestedPermissions(application, 28),
+        )
+    }
+
+    @Test
+    fun every_flag_key_is_distinct() {
+        val flagKeys = listOf(PhotosPermission, MediaLocationPermission, PhotosAddOnlyPermission)
+            .map { handlerOf(it).flagKey }
+
+        assertEquals(flagKeys.size, flagKeys.toSet().size)
+    }
+
+    private fun handlerOf(permission: Permission): AndroidPermissionHandler =
+        permission.handler as AndroidPermissionHandler
 }

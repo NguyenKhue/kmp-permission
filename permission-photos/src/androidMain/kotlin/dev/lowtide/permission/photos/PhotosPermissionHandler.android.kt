@@ -7,11 +7,18 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import dev.lowtide.permission.AndroidPermissionHandler
 import dev.lowtide.permission.LimitedReason
+import dev.lowtide.permission.Permission
 import dev.lowtide.permission.PermissionHandler
 import dev.lowtide.permission.PermissionStatus
 import dev.lowtide.permission.declaredPermissions
 
 internal actual fun photosHandler(): PermissionHandler = AndroidPhotosPermissionHandler
+
+internal actual fun mediaLocationHandler(): PermissionHandler =
+    AndroidMediaLocationPermissionHandler
+
+internal actual fun photosAddOnlyHandler(): PermissionHandler =
+    AndroidPhotosAddOnlyPermissionHandler
 
 /**
  * Photos on Android: media permissions from API 33, storage before it, selection as partial.
@@ -68,6 +75,105 @@ private object AndroidPhotosPermissionHandler : AndroidPermissionHandler {
         )
     }
 }
+
+/**
+ * Media location on Android: `ACCESS_MEDIA_LOCATION` from API 29, photos' grant before it.
+ *
+ * The permission only unlocks location metadata inside files the photo library grant already
+ * exposes, so `PhotosPermission` is the prerequisite: the controller reports the photo status and
+ * asks for it first. Below API 29 there is no permission of its own and the photo grant (then
+ * `READ_EXTERNAL_STORAGE`) covers metadata too, so this handler reads that grant as
+ * [PermissionStatus.Granted] rather than reporting a permission the OS does not have.
+ */
+private object AndroidMediaLocationPermissionHandler : AndroidPermissionHandler {
+
+    /** The stable key of this permission's "already asked" flag. */
+    override val flagKey: String = "media_location"
+
+    override val prerequisite: Permission? = PhotosPermission
+
+    override fun requestedPermissions(context: Context, sdkInt: Int): List<String> =
+        mediaLocationPermissions(sdkInt)
+
+    override fun grantedStatus(context: Context): PermissionStatus? =
+        if (isGranted(context, mediaLocationPermission(Build.VERSION.SDK_INT))) {
+            PermissionStatus.Granted
+        } else {
+            null
+        }
+}
+
+/**
+ * Add-only photos on Android: `WRITE_EXTERNAL_STORAGE` through API 28, nothing from API 29.
+ *
+ * Scoped storage made adding media a permission-free MediaStore insert, and the permission string
+ * itself is a no-op from API 29; below it, writing to shared storage is the only way to add a
+ * photo. The grant never includes reading, which remains [PhotosPermission]'s business.
+ */
+private object AndroidPhotosAddOnlyPermissionHandler : AndroidPermissionHandler {
+
+    /** The stable key of this permission's "already asked" flag. */
+    override val flagKey: String = "photos_add_only"
+
+    override fun requestedPermissions(context: Context, sdkInt: Int): List<String> =
+        photosAddOnlyPermissions(sdkInt)
+
+    override fun grantedStatus(context: Context): PermissionStatus? =
+        photosAddOnlyGrantedStatus(
+            sdkInt = Build.VERSION.SDK_INT,
+            granted = isGranted(context, Manifest.permission.WRITE_EXTERNAL_STORAGE),
+        )
+}
+
+/**
+ * The manifest permission media location asks for on [sdkInt].
+ *
+ * Pure, so both sides of the API 29 split can be tested without a Robolectric SDK level.
+ */
+internal fun mediaLocationPermissions(sdkInt: Int): List<String> =
+    if (sdkInt >= Build.VERSION_CODES.Q) {
+        listOf(mediaLocationPermission(sdkInt))
+    } else {
+        emptyList()
+    }
+
+/**
+ * The permission whose grant carries photo location metadata on [sdkInt].
+ *
+ * From API 29 `ACCESS_MEDIA_LOCATION` is the second step after the photo grant; below it the photo
+ * grant itself (`READ_EXTERNAL_STORAGE`, see [mediaLocationPermissions]) already includes the
+ * metadata, so that is the permission to check. Pure, so the API 29 split can be tested.
+ */
+internal fun mediaLocationPermission(sdkInt: Int): String =
+    if (sdkInt >= Build.VERSION_CODES.Q) {
+        Manifest.permission.ACCESS_MEDIA_LOCATION
+    } else {
+        Manifest.permission.READ_EXTERNAL_STORAGE
+    }
+
+/**
+ * The manifest permission add-only photos asks for on [sdkInt].
+ *
+ * Pure, so both sides of the API 29 split can be tested without a Robolectric SDK level.
+ */
+internal fun photosAddOnlyPermissions(sdkInt: Int): List<String> =
+    if (sdkInt >= Build.VERSION_CODES.Q) {
+        emptyList()
+    } else {
+        listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+    }
+
+/**
+ * The grant rule of [AndroidPhotosAddOnlyPermissionHandler].
+ *
+ * From API 29 a MediaStore insert needs no permission at all, so the answer is
+ * [PermissionStatus.Granted]; below it the `WRITE_EXTERNAL_STORAGE` check decides.
+ */
+internal fun photosAddOnlyGrantedStatus(
+    sdkInt: Int,
+    granted: Boolean,
+): PermissionStatus? =
+    if (sdkInt >= Build.VERSION_CODES.Q || granted) PermissionStatus.Granted else null
 
 /**
  * The API 33+ grant rule of [AndroidPhotosPermissionHandler].
