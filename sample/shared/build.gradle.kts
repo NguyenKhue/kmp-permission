@@ -33,11 +33,26 @@ kotlin {
         commonMain.dependencies {
             api(project(":permission-core"))
             api(project(":permission-ui-compose"))
-            // The screen lists the four permissions, so the sample links their modules.
+            // The screen lists every permission the library publishes, so the sample links all
+            // their modules.
             api(project(":permission-camera"))
             api(project(":permission-microphone"))
             api(project(":permission-notifications"))
             api(project(":permission-location"))
+            api(project(":permission-photos"))
+            api(project(":permission-contacts"))
+            api(project(":permission-calendar"))
+            api(project(":permission-reminders"))
+            api(project(":permission-bluetooth"))
+            api(project(":permission-motion"))
+            api(project(":permission-media-library"))
+            api(project(":permission-speech"))
+            api(project(":permission-tracking"))
+            api(project(":permission-phone"))
+            api(project(":permission-sms"))
+            api(project(":permission-call-log"))
+            api(project(":permission-body-sensors"))
+            api(project(":permission-nearby-wifi"))
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)

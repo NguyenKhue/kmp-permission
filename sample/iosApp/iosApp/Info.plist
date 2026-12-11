@@ -10,5 +10,25 @@
 	<string>The sample shows the microphone permission's status and prompt.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>The sample shows the foreground location permission's status and prompt.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>The sample shows the always-on location permission's two-step status and prompt.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>The sample shows the photo library permission's status and prompt.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>The sample shows the contacts permission's status and prompt.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>The sample shows the calendar permission's status and prompt.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>The sample shows the reminders permission's status and prompt.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>The sample shows the Bluetooth permission's status and prompt.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>The sample shows the motion and fitness permission's status and prompt.</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>The sample shows the media library permission's status and prompt.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>The sample shows the speech recognition permission's status and prompt.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>The sample shows the tracking permission's status and prompt.</string>
 </dict>
 </plist>

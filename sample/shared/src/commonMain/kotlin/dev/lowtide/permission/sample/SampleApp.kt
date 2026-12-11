@@ -37,30 +37,90 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.lowtide.permission.Permission
 import dev.lowtide.permission.PermissionController
 import dev.lowtide.permission.PermissionStatus
+import dev.lowtide.permission.bluetooth.BluetoothPermission
+import dev.lowtide.permission.bodysensors.BodySensorsPermission
+import dev.lowtide.permission.calendar.CalendarPermission
+import dev.lowtide.permission.calllog.CallLogPermission
 import dev.lowtide.permission.camera.CameraPermission
 import dev.lowtide.permission.compose.LocalPermissionController
+import dev.lowtide.permission.contacts.ContactsPermission
+import dev.lowtide.permission.location.LocationAlwaysPermission
 import dev.lowtide.permission.location.LocationPermission
+import dev.lowtide.permission.medialibrary.MediaLibraryPermission
 import dev.lowtide.permission.microphone.MicrophonePermission
+import dev.lowtide.permission.motion.MotionPermission
+import dev.lowtide.permission.nearbywifi.NearbyWifiPermission
 import dev.lowtide.permission.notifications.NotificationsPermission
+import dev.lowtide.permission.phone.AnswerPhoneCallsPermission
+import dev.lowtide.permission.phone.CallPhonePermission
+import dev.lowtide.permission.phone.PhoneNumbersPermission
+import dev.lowtide.permission.phone.PhoneStatePermission
+import dev.lowtide.permission.photos.PhotosPermission
+import dev.lowtide.permission.reminders.RemindersPermission
+import dev.lowtide.permission.sms.ReadSmsPermission
+import dev.lowtide.permission.sms.ReceiveSmsPermission
+import dev.lowtide.permission.sms.SendSmsPermission
+import dev.lowtide.permission.speech.SpeechPermission
+import dev.lowtide.permission.tracking.TrackingPermission
 import kotlinx.coroutines.launch
 
-/** The permissions this sample asks about, in the order the screen lists them. */
+/** Every permission object the library publishes, in the order the screen lists them. */
 internal val samplePermissions: List<Permission> = listOf(
     CameraPermission,
     MicrophonePermission,
     NotificationsPermission,
     LocationPermission,
+    LocationAlwaysPermission,
+    PhotosPermission,
+    ContactsPermission,
+    CalendarPermission,
+    RemindersPermission,
+    BluetoothPermission,
+    MotionPermission,
+    MediaLibraryPermission,
+    SpeechPermission,
+    TrackingPermission,
+    PhoneStatePermission,
+    PhoneNumbersPermission,
+    CallPhonePermission,
+    AnswerPhoneCallsPermission,
+    SendSmsPermission,
+    ReadSmsPermission,
+    ReceiveSmsPermission,
+    CallLogPermission,
+    BodySensorsPermission,
+    NearbyWifiPermission,
 )
 
 /**
  * The name shown for [permission]. The permissions are plain objects in their own modules, not enum
- * entries, so they have no `name` of their own.
+ * entries, so they have no `name` of their own. The labels are unique: the list uses them as keys.
  */
 private fun Permission.label(): String = when (this) {
     CameraPermission -> "Camera"
     MicrophonePermission -> "Microphone"
     NotificationsPermission -> "Notifications"
     LocationPermission -> "Location"
+    LocationAlwaysPermission -> "Location (Always)"
+    PhotosPermission -> "Photos"
+    ContactsPermission -> "Contacts"
+    CalendarPermission -> "Calendar"
+    RemindersPermission -> "Reminders"
+    BluetoothPermission -> "Bluetooth"
+    MotionPermission -> "Motion"
+    MediaLibraryPermission -> "Media library"
+    SpeechPermission -> "Speech"
+    TrackingPermission -> "Tracking"
+    PhoneStatePermission -> "Phone state"
+    PhoneNumbersPermission -> "Phone numbers"
+    CallPhonePermission -> "Call phone"
+    AnswerPhoneCallsPermission -> "Answer calls"
+    SendSmsPermission -> "Send SMS"
+    ReadSmsPermission -> "Read SMS"
+    ReceiveSmsPermission -> "Receive SMS"
+    CallLogPermission -> "Call log"
+    BodySensorsPermission -> "Body sensors"
+    NearbyWifiPermission -> "Nearby Wi-Fi"
     else -> "Permission"
 }
 
