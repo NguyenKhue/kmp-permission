@@ -41,6 +41,11 @@ include(":permission-photos")
 include(":permission-contacts")
 include(":permission-calendar")
 include(":permission-reminders")
+include(":permission-bluetooth")
+include(":permission-motion")
+include(":permission-media-library")
+include(":permission-speech")
+include(":permission-tracking")
 
 // Example app: consumes the libraries as project dependencies, never published.
 include(":sample:shared")
