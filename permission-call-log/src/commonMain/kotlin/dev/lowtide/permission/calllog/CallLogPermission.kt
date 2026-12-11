@@ -13,8 +13,8 @@ import dev.lowtide.permission.PermissionModuleApi
  * Google Play installs it only for an app that is the device's default dialer (the call-log
  * handler policy), and an install that is not allowlisted is refused by the system with no
  * dialog. This library cannot tell that refusal from the user dismissing a prompt, so the status
- * reads [dev.lowtide.permission.PermissionStatus.NotDetermined] after the first ask and [dev.lowtide.permission.PermissionStatus.PermanentlyDenied] after a later one — a
- * refusal the user really made reads the same way.
+ * stays [dev.lowtide.permission.PermissionStatus.NotDetermined] and every request returns at once with no
+ * dialog (measured on an API 37 emulator with `adb install --restrict-permissions`).
  *
  * iOS: there is no call-log permission, so the status is
  * [dev.lowtide.permission.PermissionStatus.Unavailable] and no prompt is ever shown.

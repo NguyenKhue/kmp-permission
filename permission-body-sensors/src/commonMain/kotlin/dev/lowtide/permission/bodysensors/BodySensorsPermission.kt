@@ -21,7 +21,13 @@ import dev.lowtide.permission.PermissionModuleApi
  *
  * On Android the app must declare `BODY_SENSORS`, or
  * `android.permission.health.READ_HEART_RATE` when it targets API 36 or later and runs there; a
- * missing declaration makes `PermissionController.request` throw.
+ * missing declaration makes `PermissionController.request` throw. `READ_HEART_RATE` is a Health
+ * Connect permission: Health Connect closes its request screen at once, with no dialog, unless
+ * the app also has an activity (or alias) exported with the action
+ * `android.intent.action.VIEW_PERMISSION_USAGE`, the category
+ * `android.intent.category.HEALTH_PERMISSIONS` and the permission
+ * `android.permission.START_VIEW_PERMISSION_USAGE` — the screen that explains the app's use of
+ * health data (measured on an API 37 emulator; the sample's manifest shows one).
  */
 public object BodySensorsPermission : Permission {
 

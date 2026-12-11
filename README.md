@@ -61,11 +61,18 @@ background access. On Android from API 29 that second step is a Settings page ra
 and a refused upgrade reads the same `Limited` state so the UI can offer it again. On iOS the second
 step is the system's once-per-launch Always upgrade prompt.
 
+**Heart rate goes through Health Connect.** On API 36+, once the app targets 36, `BodySensorsPermission`
+asks for `android.permission.health.READ_HEART_RATE`. Health Connect then shows its dialog only if the
+app exports an activity (or `<activity-alias>`) with the action `android.intent.action.VIEW_PERMISSION_USAGE`,
+the category `android.intent.category.HEALTH_PERMISSIONS` and
+`android:permission="android.permission.START_VIEW_PERMISSION_USAGE"`; without it the request
+returns at once with no dialog. The sample's `AndroidManifest.xml` has one.
+
 **SMS and call log are Play-restricted.** Google Play installs `SEND_SMS`, `READ_SMS`,
 `RECEIVE_SMS` and `READ_CALL_LOG` only for an app that is the device's default SMS handler or
 dialer, and a build that is not allowlisted is refused with no dialog. The system's refusal cannot
-be told apart from a dismissed prompt, so the status reads `NotDetermined` after the first ask and
-`PermanentlyDenied` after a later one. Telephony permissions also imply telephony hardware to Play,
+be told apart from a dismissed prompt, so the status stays `NotDetermined` and every request returns
+at once without a dialog. Telephony permissions also imply telephony hardware to Play,
 so declare `<uses-feature android:name="android.hardware.telephony" android:required="false" />`
 where the app should install without a radio; the phone and SMS objects then read `Unavailable`.
 
