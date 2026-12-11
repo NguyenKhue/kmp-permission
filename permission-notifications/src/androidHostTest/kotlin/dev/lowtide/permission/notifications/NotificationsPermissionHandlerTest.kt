@@ -32,12 +32,15 @@ class NotificationsPermissionHandlerTest {
 
     @Test
     fun requests_post_notifications_on_33() {
-        assertEquals(listOf(Manifest.permission.POST_NOTIFICATIONS), handler.requestedPermissions(33))
+        assertEquals(
+            listOf(Manifest.permission.POST_NOTIFICATIONS),
+            handler.requestedPermissions(application, 33),
+        )
     }
 
     @Test
     fun no_runtime_dialog_below_33() {
-        assertEquals(emptyList<String>(), handler.requestedPermissions(32))
+        assertEquals(emptyList<String>(), handler.requestedPermissions(application, 32))
     }
 
     @Test

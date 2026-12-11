@@ -3,7 +3,6 @@ package dev.lowtide.permission
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -18,11 +17,15 @@ import kotlinx.coroutines.withContext
  * Reading the status needs only the application context; only the rationale bit borrows the started
  * Activity from [ActivityTracker], and with no started Activity the rationale reads as `false`.
  *
- * The order in [status] is the design: `Unavailable` beats `Restricted` beats a grant; a permission
- * with no runtime dialog on this API level is `PermanentlyDenied` (Settings only); a lingering
- * rationale means the dialog can still show (`Denied`); and a permission that was asked before but
- * no longer explains itself is inferred as `PermanentlyDenied`. A first ask that ended with no
- * grant and no rationale is indistinguishable from a dismissal, so it stays [PermissionStatus.NotDetermined].
+ * The order in [status] is the design: `Unavailable` beats `Restricted` beats an unmet
+ * [AndroidPermissionHandler.prerequisite] beats a grant; a permission with no runtime dialog on
+ * this API level is `PermanentlyDenied` (Settings only); a lingering rationale means the dialog
+ * can still show (`Denied`); and a permission that was asked before but no longer explains itself
+ * is inferred as `PermanentlyDenied`. A first ask that ended with no grant and no rationale is
+ * indistinguishable from a dismissal, so it stays [PermissionStatus.NotDetermined].
+ *
+ * Optional permissions the app's manifest does not declare never reach the rationale check or the
+ * dialog, so a module can list them without forcing every host to declare them.
  */
 internal class AndroidPermissionController(
     context: Context,
@@ -39,9 +42,12 @@ internal class AndroidPermissionController(
 
         if (!handler.isAvailable(appContext)) return PermissionStatus.Unavailable
         if (handler.isRestricted(appContext)) return PermissionStatus.Restricted
+        // Background location cannot be asked before foreground location: while the prerequisite
+        // is missing, its status is the honest answer for this permission too.
+        unmetPrerequisite(handler)?.let { prerequisite -> return status(prerequisite) }
         handler.grantedStatus(appContext)?.let { return it }
 
-        val requested = handler.requestedPermissions(sdkInt)
+        val requested = requestedDeclared(handler)
         // No runtime dialog on this API level (notifications below 33): the prompt will never
         // show, so only the Settings app can change it.
         if (requested.isEmpty()) return PermissionStatus.PermanentlyDenied
@@ -52,9 +58,18 @@ internal class AndroidPermissionController(
 
     override suspend fun request(permission: Permission): PermissionStatus {
         val handler = handlerOf(permission)
-        val requested = handler.requestedPermissions(sdkInt)
-        requireDeclared(requested)
+        // Only the permissions the app cannot do without have to be declared: an optional one it
+        // never declared is simply not asked, rather than throwing.
+        requireDeclared(handler.requiredPermissions(appContext, sdkInt))
 
+        // The dialog belongs to the prerequisite; the caller then learns where this permission
+        // stands (foreground granted, background still to ask).
+        unmetPrerequisite(handler)?.let { prerequisite ->
+            request(prerequisite)
+            return status(permission)
+        }
+
+        val requested = requestedDeclared(handler)
         val before = status(permission)
         when (before) {
             // Asking is pointless: an existing grant, a missing capability, a policy block, or an
@@ -107,6 +122,34 @@ internal class AndroidPermissionController(
         )
 
     /**
+     * What the dialog asks for: the handler's permissions minus the optional ones the app does not
+     * declare.
+     *
+     * A required permission stays even when undeclared, so `status()` of a misconfigured app keeps
+     * reading as it did before the filter, and `request()` reports the missing declaration instead
+     * of silently asking for less. An empty result keeps its old meaning: this API level has no
+     * dialog for the permission.
+     */
+    private fun requestedDeclared(handler: AndroidPermissionHandler): List<String> {
+        val declared = declaredPermissions(appContext)
+        val required = handler.requiredPermissions(appContext, sdkInt).toSet()
+        return handler.requestedPermissions(appContext, sdkInt)
+            .filter { it in declared || it in required }
+    }
+
+    /**
+     * The [AndroidPermissionHandler.prerequisite] while it blocks the permission, null when there
+     * is none or it is already `Granted`/`Limited`.
+     */
+    private suspend fun unmetPrerequisite(handler: AndroidPermissionHandler): Permission? {
+        val prerequisite = handler.prerequisite ?: return null
+        return when (status(prerequisite)) {
+            PermissionStatus.Granted, is PermissionStatus.Limited -> null
+            else -> prerequisite
+        }
+    }
+
+    /**
      * The rationale as the public API reports it; no started Activity reads as no rationale.
      *
      * On main because [ActivityTracker] is main-thread only, and `status()` may be called from any
@@ -123,16 +166,13 @@ internal class AndroidPermissionController(
      *
      * The dialog would silently answer "denied" for an undeclared permission, which reads to the
      * app as a user refusal; a missing `<uses-permission>` is the host's bug, so it throws and
-     * names the permission.
+     * names the permission. Only required permissions are checked: an optional one the app skipped
+     * is filtered out of the dialog instead.
      */
     private fun requireDeclared(permissions: List<String>) {
         if (permissions.isEmpty()) return
 
-        val declared = appContext.packageManager
-            .getPackageInfo(appContext.packageName, PackageManager.GET_PERMISSIONS)
-            .requestedPermissions
-            ?.toSet()
-            .orEmpty()
+        val declared = declaredPermissions(appContext)
         val missing = permissions.firstOrNull { it !in declared } ?: return
         throw IllegalStateException(
             "$missing is not declared in AndroidManifest.xml. Add " +

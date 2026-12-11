@@ -153,6 +153,11 @@ Speech `NSSpeechRecognitionUsageDescription`; Tracking `NSUserTrackingUsageDescr
      cộng một giới hạn ngắn (1 giây) cho trường hợp không có resign nào, tức là Apple không hiện prompt.
   2. Không → `prompt()` bước 2 chờ delegate tối đa 10 giây rồi trả. Kết quả sai duy nhất có thể xảy ra là trả
      `Limited(ForegroundLocationOnly)` khi prompt còn hiện; lần `status()` sau đọc đúng. Không bao giờ treo.
+- **Kết quả đo (2026-12-11, iPhone 17 simulator, iOS 27.2) → nhánh 1.** Prompt nâng cấp Always **có** bắn
+  `WillResignActive` (~0,5 s sau `requestAlwaysAuthorization`) và `DidBecomeActive` khi người dùng chọn; chọn "Keep Only
+  While Using" không có callback delegate nào (chỉ callback lúc tạo manager). Lần khởi động sau, Apple không hiện prompt:
+  không resign, không callback. Nên bước 2 dùng `PromptWaiter` (resign rồi active → xong; delegate đổi → xong) cộng giới
+  hạn **2 giây** không có resign → coi như Apple không hiện prompt, trả ngay. Không cần chờ 10 giây.
 - Cờ "đã gọi Always trong process này" chặn bước 2 ở mọi lần gọi sau trong cùng process: `canPrompt` false, trả ngay. Chỉ
   lần đầu sau mỗi lần khởi động app mới có thể chờ (tối đa 10 giây ở nhánh 2). Việc chờ giữ mutex của controller như mọi
   prompt khác, vì iOS chỉ hiện một alert mỗi lúc; 10 giây là giới hạn chấp nhận được cho một lần mỗi lần chạy. Không dùng

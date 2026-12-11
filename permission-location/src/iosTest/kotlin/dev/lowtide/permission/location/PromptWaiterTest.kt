@@ -150,6 +150,71 @@ class PromptWaiterTest {
     }
 
     @Test
+    fun no_resign_within_2s_finishes() = runTest {
+        val waiter = PromptWaiter()
+        val job = launch { waiter.await(noPromptLimit = 2.seconds) { } }
+        runCurrent()
+
+        // Apple did not show the Always prompt: no resign, no delegate callback, nothing.
+        advanceTimeBy(1.seconds)
+        runCurrent()
+        assertFalse(job.isCompleted)
+
+        advanceTimeBy(1.seconds)
+        runCurrent()
+        assertTrue(job.isCompleted)
+    }
+
+    @Test
+    fun resign_then_active_finishes() = runTest {
+        val waiter = PromptWaiter()
+        val job = launch { waiter.await(noPromptLimit = 2.seconds) { } }
+        runCurrent()
+
+        // The Always prompt did resign the app; coming back ends the wait even with a limit armed.
+        advanceTimeBy(1.seconds)
+        runCurrent()
+        waiter.onWillResignActive()
+        waiter.onDidBecomeActive()
+        advanceUntilIdle()
+
+        assertTrue(job.isCompleted)
+    }
+
+    @Test
+    fun resign_cancels_the_2s_limit() = runTest {
+        val waiter = PromptWaiter()
+        val job = launch { waiter.await(noPromptLimit = 2.seconds) { } }
+        runCurrent()
+
+        // A resign proves the prompt is up: from then on only coming back or the delegate ends the
+        // wait, however long the user reads it.
+        advanceTimeBy(1.seconds)
+        runCurrent()
+        waiter.onWillResignActive()
+        advanceTimeBy(10.seconds)
+        runCurrent()
+        assertFalse(job.isCompleted)
+
+        waiter.onDidBecomeActive()
+        advanceUntilIdle()
+        assertTrue(job.isCompleted)
+    }
+
+    @Test
+    fun delegate_change_finishes() = runTest {
+        val waiter = PromptWaiter()
+        val job = launch { waiter.await(noPromptLimit = 2.seconds) { } }
+        runCurrent()
+
+        // The delegate can answer before the limit expires; that ends the wait just the same.
+        waiter.onAuthorizationChanged(determined = true)
+        advanceUntilIdle()
+
+        assertTrue(job.isCompleted)
+    }
+
+    @Test
     fun cancel_disarms() = runTest {
         val waiter = PromptWaiter()
         val job = launch { waiter.await { } }

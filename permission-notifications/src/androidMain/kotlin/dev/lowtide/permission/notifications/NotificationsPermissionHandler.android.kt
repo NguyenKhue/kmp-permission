@@ -23,7 +23,7 @@ private object AndroidNotificationsPermissionHandler : AndroidPermissionHandler 
     /** The stable key of this permission's "already asked" flag. */
     override val flagKey: String = "notifications"
 
-    override fun requestedPermissions(sdkInt: Int): List<String> =
+    override fun requestedPermissions(context: Context, sdkInt: Int): List<String> =
         if (sdkInt >= Build.VERSION_CODES.TIRAMISU) {
             listOf(Manifest.permission.POST_NOTIFICATIONS)
         } else {

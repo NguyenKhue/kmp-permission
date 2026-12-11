@@ -104,7 +104,9 @@ rồi commit theo nhóm. Các task opencode chạy **tuần tự** vì cùng s�
 - [ ] **Step 2: Test iOS** — `locationAlwaysStatusOf`: notDetermined → NotDetermined, whenInUse →
   `Limited(ForegroundLocationOnly)`, always → Granted, denied → PermanentlyDenied, restricted → Restricted, 99 →
   PermanentlyDenied; `can_prompt_foreground_only_once_per_process` (true trước khi gọi bước 2, false sau);
-  `step_two_returns_after_timeout` (nhánh 2, dispatcher test, delegate không bắn → trả sau 10 s ảo) hoặc tương đương nhánh 1.
+  (Step 0 đã đo: nhánh 1.) Waiter bước 2: `no_resign_within_2s_finishes` (không sự kiện nào → xong ở 2 s ảo),
+  `resign_then_active_finishes`, `resign_cancels_the_2s_limit` (resign ở 1 s, không active → vẫn chờ ở 10 s ảo),
+  `delegate_change_finishes`. Có thể mở rộng `PromptWaiter` bằng tham số `noPromptLimit: Duration?` (null cho bước 1).
 - [ ] **Step 3: Implement.** iOS keys `NSLocationWhenInUseUsageDescription`, `NSLocationAlwaysAndWhenInUseUsageDescription`.
   Một `CLLocationManager` + delegate dùng chung cho hai handler trong module (delegate báo cho cả hai waiter).
   `prompt()`: `NotDetermined` → `requestWhenInUseAuthorization` (y như `LocationIosHandler`);

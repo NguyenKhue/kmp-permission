@@ -33,7 +33,7 @@ class MicrophonePermissionHandlerTest {
 
     @Test
     fun requests_record_audio() {
-        assertEquals(listOf(Manifest.permission.RECORD_AUDIO), handler.requestedPermissions(35))
+        assertEquals(listOf(Manifest.permission.RECORD_AUDIO), handler.requestedPermissions(application, 35))
     }
 
     @Test

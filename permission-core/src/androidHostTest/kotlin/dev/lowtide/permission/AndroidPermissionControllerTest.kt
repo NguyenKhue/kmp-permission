@@ -60,6 +60,7 @@ class AndroidPermissionControllerTest {
         controller = AndroidPermissionController(application, tracker, requester, flags)
         scope = CoroutineScope(Dispatchers.Main)
         TestHandler.reset()
+        resetDeclaredPermissionsCache()
     }
 
     @AfterTest
@@ -106,6 +107,7 @@ class AndroidPermissionControllerTest {
 
     @Test
     fun rationale_reads_denied() {
+        declareCamera()
         // The rationale is read through the started Activity, as on a device.
         startActivity()
         setRationale(true)
@@ -115,6 +117,7 @@ class AndroidPermissionControllerTest {
 
     @Test
     fun flag_without_rationale_reads_permanently_denied() {
+        declareCamera()
         flags.set(TestHandler.flagKey)
 
         assertEquals(PermissionStatus.PermanentlyDenied, status())
@@ -122,6 +125,8 @@ class AndroidPermissionControllerTest {
 
     @Test
     fun fresh_reads_not_determined() {
+        declareCamera()
+
         assertEquals(PermissionStatus.NotDetermined, status())
     }
 
@@ -250,6 +255,7 @@ class AndroidPermissionControllerTest {
 
     @Test
     fun status_without_activity_reads_rationale_as_false() {
+        declareCamera()
         flags.set(TestHandler.flagKey)
 
         // No started Activity: the rationale is unreadable, so it reads as false and the flag
@@ -257,15 +263,114 @@ class AndroidPermissionControllerTest {
         assertEquals(PermissionStatus.PermanentlyDenied, status())
     }
 
+    @Test
+    fun optional_undeclared_permission_is_not_requested() {
+        TestHandler.requests = listOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
+        TestHandler.required = listOf(Manifest.permission.CAMERA)
+        // The manifest declares only the required half: RECORD_AUDIO is optional.
+        declare(Manifest.permission.CAMERA)
+        val activity = startActivity()
+
+        val deferred = request()
+        idle()
+        val launched = assertNotNull(shadowOf(activity).lastRequestedPermission)
+
+        assertEquals(
+            listOf(Manifest.permission.CAMERA),
+            launched.requestedPermissions.toList(),
+            "the dialog must not ask for a permission the app does not declare",
+        )
+
+        // The undeclared optional permission does not keep the declared half from reading Granted.
+        shadowOf(application).grantPermissions(Manifest.permission.CAMERA)
+        deliver(activity, launched, granted = true)
+
+        assertEquals(PermissionStatus.Granted, completed(deferred))
+    }
+
+    @Test
+    fun required_undeclared_permission_throws() {
+        TestHandler.requests = listOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
+        TestHandler.required = listOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
+        declare(Manifest.permission.CAMERA)
+
+        val error = assertFailsWith<IllegalStateException> {
+            runBlocking { controller.request(TestPermission) }
+        }
+
+        assertTrue(
+            "android.permission.RECORD_AUDIO" in error.message.orEmpty(),
+            "the message must name the missing required permission, was: ${error.message}",
+        )
+    }
+
+    @Test
+    fun prerequisite_blocks_status() {
+        TestHandler.prerequisitePermission = PrerequisitePermission
+        // The prerequisite was asked and refused for good; the permission itself was never asked.
+        declare(Manifest.permission.ACCESS_FINE_LOCATION)
+        flags.set(PrerequisiteHandler.flagKey)
+
+        assertEquals(PermissionStatus.PermanentlyDenied, status())
+    }
+
+    @Test
+    fun prerequisite_is_requested_first() {
+        TestHandler.prerequisitePermission = PrerequisitePermission
+        declare(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.CAMERA)
+        val activity = startActivity()
+
+        val deferred = request()
+        idle()
+        val launched = assertNotNull(shadowOf(activity).lastRequestedPermission)
+
+        assertEquals(
+            listOf(Manifest.permission.ACCESS_FINE_LOCATION),
+            launched.requestedPermissions.toList(),
+            "the prerequisite has to be asked before this permission",
+        )
+
+        // The prerequisite's dialog answers; this permission's own dialog never opens.
+        shadowOf(application).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        deliver(activity, launched, granted = true)
+
+        // Asking only the prerequisite reports where the original permission now stands.
+        val result = completed(deferred)
+        assertEquals(status(), result)
+        assertEquals(PermissionStatus.NotDetermined, result)
+    }
+
+    @Test
+    fun granted_prerequisite_requests_own_permissions() {
+        TestHandler.prerequisitePermission = PrerequisitePermission
+        declare(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.CAMERA)
+        shadowOf(application).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        val activity = startActivity()
+
+        val deferred = request()
+        idle()
+        val launched = assertNotNull(shadowOf(activity).lastRequestedPermission)
+
+        assertEquals(listOf(Manifest.permission.CAMERA), launched.requestedPermissions.toList())
+
+        shadowOf(application).grantPermissions(Manifest.permission.CAMERA)
+        deliver(activity, launched, granted = true)
+
+        assertEquals(PermissionStatus.Granted, completed(deferred))
+    }
+
     private fun status(): PermissionStatus = runBlocking { controller.status(TestPermission) }
 
     private fun request(): Deferred<PermissionStatus> = scope.async { controller.request(TestPermission) }
 
     /** Declares CAMERA in the app's manifest as Robolectric reports it. */
-    private fun declareCamera() {
+    private fun declareCamera() = declare(Manifest.permission.CAMERA)
+
+    /** Declares [permissions] in the app's manifest as Robolectric reports it. */
+    private fun declare(vararg permissions: String) {
         shadowOf(application.packageManager)
             .getInternalMutablePackageInfo(application.packageName)
-            .requestedPermissions = arrayOf(Manifest.permission.CAMERA)
+            .requestedPermissions = arrayOf(*permissions)
     }
 
     private fun setRationale(show: Boolean) {
@@ -332,7 +437,15 @@ private object TestHandler : AndroidPermissionHandler {
     var restricted: Boolean = false
     var requests: List<String> = listOf(Manifest.permission.CAMERA)
 
-    override fun requestedPermissions(sdkInt: Int): List<String> = requests
+    /** Null keeps the interface default: every requested permission is required. */
+    var required: List<String>? = null
+    var prerequisitePermission: Permission? = null
+
+    override fun requestedPermissions(context: Context, sdkInt: Int): List<String> = requests
+
+    override fun requiredPermissions(context: Context, sdkInt: Int): List<String> = required ?: requests
+
+    override val prerequisite: Permission? get() = prerequisitePermission
 
     override fun isAvailable(context: Context): Boolean = available
 
@@ -349,11 +462,38 @@ private object TestHandler : AndroidPermissionHandler {
         available = true
         restricted = false
         requests = listOf(Manifest.permission.CAMERA)
+        required = null
+        prerequisitePermission = null
     }
 }
 
 private object TestPermission : Permission {
     override val handler: PermissionHandler = TestHandler
+}
+
+/**
+ * The second fake, for the [TestHandler.prerequisitePermission] slot: one manifest permission,
+ * granted exactly when the app holds it.
+ */
+private object PrerequisiteHandler : AndroidPermissionHandler {
+
+    override val flagKey: String = "prerequisite"
+
+    override fun requestedPermissions(context: Context, sdkInt: Int): List<String> =
+        listOf(Manifest.permission.ACCESS_FINE_LOCATION)
+
+    override fun grantedStatus(context: Context): PermissionStatus? =
+        if (context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            PermissionStatus.Granted
+        } else {
+            null
+        }
+}
+
+private object PrerequisitePermission : Permission {
+    override val handler: PermissionHandler = PrerequisiteHandler
 }
 
 /** A permission whose handler was never implemented for Android. */

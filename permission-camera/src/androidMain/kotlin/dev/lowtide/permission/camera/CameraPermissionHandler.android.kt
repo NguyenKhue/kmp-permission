@@ -22,7 +22,8 @@ private object AndroidCameraPermissionHandler : AndroidPermissionHandler {
     /** The stable key of this permission's "already asked" flag. */
     override val flagKey: String = "camera"
 
-    override fun requestedPermissions(sdkInt: Int): List<String> = listOf(Manifest.permission.CAMERA)
+    override fun requestedPermissions(context: Context, sdkInt: Int): List<String> =
+        listOf(Manifest.permission.CAMERA)
 
     override fun isAvailable(context: Context): Boolean =
         context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)

@@ -36,7 +36,7 @@ class LocationPermissionHandlerTest {
     fun requests_fine_and_coarse() {
         assertEquals(
             listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
-            handler.requestedPermissions(35),
+            handler.requestedPermissions(application, 35),
         )
     }
 

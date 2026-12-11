@@ -33,7 +33,7 @@ class CameraPermissionHandlerTest {
 
     @Test
     fun requests_camera() {
-        assertEquals(listOf(Manifest.permission.CAMERA), handler.requestedPermissions(35))
+        assertEquals(listOf(Manifest.permission.CAMERA), handler.requestedPermissions(application, 35))
     }
 
     @Test
