@@ -146,8 +146,21 @@ the Gradle dependency and nothing else: no Swift package, CocoaPods or Xcode pro
 - WiFiInfrastructure network sharing: authorization is per accessory and has no status API, so
   `WifiNetworkSharingPermission` reads `Unavailable` instead of pretending.
 
-Published to GitHub Packages (`lowtide-club/kmp-permission`) by pushing a tag
-`v<version>` matching `version` in `build.gradle.kts`.
+Published to GitHub Packages (`NguyenKhue/kmp-permission`) by pushing a tag
+`v<version>` matching `version` in `build.gradle.kts`. GitHub Packages asks for a token even for a
+public repository: a consumer adds the repository with a personal access token that has
+`read:packages`:
+
+```kotlin
+repositories {
+    maven("https://maven.pkg.github.com/NguyenKhue/kmp-permission") {
+        credentials {
+            username = providers.gradleProperty("gpr.user").orNull
+            password = providers.gradleProperty("gpr.key").orNull
+        }
+    }
+}
+```
 
 ## Use it
 
