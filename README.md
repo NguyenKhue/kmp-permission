@@ -378,3 +378,7 @@ purpose string in `sample/iosApp/iosApp/Info.plist`.
 | `sample/shared` | The Compose screen (commonMain) and the iOS entry point `MainViewController()`. |
 | `sample/androidApp` | Android host: `./gradlew :sample:androidApp:installDebug`. |
 | `sample/iosApp` | Xcode project hosting it on iOS; its build phase runs `:sample:shared:embedAndSignAppleFrameworkForXcode`. |
+
+## License
+
+[MIT](LICENSE)
