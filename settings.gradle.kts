@@ -34,6 +34,8 @@ dependencyResolutionManagement {
 
 include(":permission-core")
 include(":permission-ui-compose")
+include(":permission-test")
+include(":permission-bom")
 include(":permission-camera")
 include(":permission-microphone")
 include(":permission-notifications")

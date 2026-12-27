@@ -1,0 +1,47 @@
+public abstract interface class dev/lowtide/permission/test/FakeAnswer {
+}
+
+public final class dev/lowtide/permission/test/FakeAnswer$Allow : dev/lowtide/permission/test/FakeAnswer {
+	public static final field INSTANCE Ldev/lowtide/permission/test/FakeAnswer$Allow;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/lowtide/permission/test/FakeAnswer$AllowPart : dev/lowtide/permission/test/FakeAnswer {
+	public fun <init> (Ldev/lowtide/permission/LimitedReason;)V
+	public final fun getReason ()Ldev/lowtide/permission/LimitedReason;
+}
+
+public final class dev/lowtide/permission/test/FakeAnswer$Close : dev/lowtide/permission/test/FakeAnswer {
+	public static final field INSTANCE Ldev/lowtide/permission/test/FakeAnswer$Close;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/lowtide/permission/test/FakeAnswer$Refuse : dev/lowtide/permission/test/FakeAnswer {
+	public static final field INSTANCE Ldev/lowtide/permission/test/FakeAnswer$Refuse;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/lowtide/permission/test/FakePermissionController : dev/lowtide/permission/PermissionController {
+	public fun <init> ([Lkotlin/Pair;Z)V
+	public synthetic fun <init> ([Lkotlin/Pair;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun ask (Ldev/lowtide/permission/Permission;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getPrompted ()Ljava/util/List;
+	public final fun getSettingsOpened ()Ljava/util/List;
+	public final fun getUser ()Lkotlin/jvm/functions/Function1;
+	public fun openAppSettings ()V
+	public fun openSettings (Ldev/lowtide/permission/Permission;)V
+	public fun openSettings (Ljava/util/List;)V
+	public fun request (Ldev/lowtide/permission/Permission;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun request (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun set (Ldev/lowtide/permission/Permission;Ldev/lowtide/permission/PermissionStatus;)V
+	public final fun setUser (Lkotlin/jvm/functions/Function1;)V
+	public fun status (Ldev/lowtide/permission/Permission;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun statusNow (Ldev/lowtide/permission/Permission;)Ldev/lowtide/permission/PermissionStatus;
+}
+

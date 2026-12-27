@@ -78,12 +78,14 @@ below are short for `android.permission.*`.
 | `permission-trust-insights` | `TrustInsightsPermission` | none | none; Trust Insights entitlement | Android: `Unavailable` |
 | `permission-wifi-sharing` | `WifiNetworkSharingPermission` | none | none; Wi-Fi Infrastructure entitlement | both: `Unavailable` |
 
-Two modules sit under the permissions:
+These modules are not a permission of their own:
 
 | Module | What it is |
 |---|---|
 | `dev.lowtide.permission:permission-core` | `Permission`, `PermissionStatus`, `PermissionController`: reading and requesting permissions. `PermissionFlow`: when an app has to explain something; the popup is left to the app. No Compose. |
 | `dev.lowtide.permission:permission-ui-compose` | The Compose side: providing the controller to screens, and `rememberPermissionFlow`, a `PermissionFlow` that lives with a screen. |
+| `dev.lowtide.permission:permission-test` | `FakePermissionController`, for the tests of an app. |
+| `dev.lowtide.permission:permission-bom` | The version of all modules, to write down once. |
 
 **Declare only the half the app uses.** An object asks for every permission of its pair that the
 manifest declares, and a missing optional declaration simply means that half is never asked and
@@ -120,7 +122,8 @@ where the app should install without a radio; the phone and SMS objects then rea
 
 `permission-alarm`, `permission-workout`, `permission-finance`, `permission-screen-time`,
 `permission-critical-messaging` and `permission-trust-insights` call Apple frameworks that exist
-only in Swift. Each keeps a small `@objc` bridge in its own Swift package under `<module>/swift`.
+only in Swift. `permission-cellular-plan` and `permission-sensorkit` do it for a few names of iOS 27
+that Kotlin 2.4 has no bindings for. Each keeps a small `@objc` bridge in its own Swift package under `<module>/swift`.
 The `kmp-permission.swift-bridge` convention plugin (`build-logic/`) compiles it with `swiftc` for
 every iOS target, and cinterop embeds the static library in the module's klib — the approach of
 [RevenueCat's KMP SDK 3](https://www.revenuecat.com/blog/engineering/kmp-swift-gradle). An app adds
@@ -132,9 +135,9 @@ the Gradle dependency and nothing else: no Swift package, CocoaPods or Xcode pro
   at least one Swift file (the KMP template's `iOSApp.swift` is enough) so Xcode links the Swift
   runtime.
 - To edit a bridge, open `<module>/swift` in Xcode, or the sample's `iosApp.xcodeproj`, which lists
-  all six as local packages (referenced, not linked: the code already comes with the Kotlin
+  the first six as local packages (referenced, not linked: the code already comes with the Kotlin
   framework). Running the app rebuilds the bridge through Gradle.
-- Publishing needs Xcode on the publishing machine, like any iOS build.
+- Publishing needs Xcode with the iOS 27 SDK on the publishing machine.
 
 ### Not covered
 
@@ -166,15 +169,19 @@ repositories {
 
 ```kotlin
 dependencies {
-    implementation("dev.lowtide.permission:permission-core:<version>")
-    implementation("dev.lowtide.permission:permission-ui-compose:<version>")
+    // The one version of all of them. In a multiplatform module: project.dependencies.platform(…)
+    implementation(platform("dev.lowtide.permission:permission-bom:<version>"))
+    implementation("dev.lowtide.permission:permission-core")
+    implementation("dev.lowtide.permission:permission-ui-compose")
     // One per permission the app asks for, each its own module:
-    implementation("dev.lowtide.permission:permission-camera:<version>")
-    implementation("dev.lowtide.permission:permission-notifications:<version>")
-    implementation("dev.lowtide.permission:permission-photos:<version>")
-    implementation("dev.lowtide.permission:permission-location:<version>")
+    implementation("dev.lowtide.permission:permission-camera")
+    implementation("dev.lowtide.permission:permission-notifications")
+    implementation("dev.lowtide.permission:permission-photos")
+    implementation("dev.lowtide.permission:permission-location")
 }
 ```
+
+An app needs Kotlin 2.4 or newer, and `compileSdk` 36 or newer on Android.
 
 The app puts its own `<uses-permission>` entries in `AndroidManifest.xml` (see the table above). A
 missing required entry makes `PermissionController.request` throw an `IllegalStateException` naming
@@ -231,12 +238,12 @@ Button(onClick = flow::start) { Text("Where am I?") }
 
 shown?.let { prompt ->
     MyAppSheet(                                  // any dialog, sheet or banner
-        text = when (prompt) {
-            PermissionPrompt.Rationale -> "To tell you when to turn."
-            PermissionPrompt.Upgrade -> "The approximate place is not enough for turns."
-            PermissionPrompt.UpgradeInSettings -> "Turn on the precise location in Settings."
-            PermissionPrompt.Settings -> "Location is off. Turn it on in Settings."
-            PermissionPrompt.Restricted -> "Whoever manages this phone has blocked location."
+        text = when (prompt.kind) {
+            PermissionPrompt.Kind.Rationale -> "To tell you when to turn."
+            PermissionPrompt.Kind.Upgrade -> "The approximate place is not enough for turns."
+            PermissionPrompt.Kind.UpgradeInSettings -> "Turn on the precise location in Settings."
+            PermissionPrompt.Kind.Settings -> "Location is off. Turn it on in Settings."
+            PermissionPrompt.Kind.Restricted -> "Whoever manages this phone has blocked location."
         },
         button = when (prompt.action) {
             PermissionPrompt.Action.Ask -> "Continue"
@@ -275,6 +282,21 @@ val flow = rememberPermissionFlow(NotificationsPermission, explainFirst = true) 
 | `Answered` | The system has its answer, a new one or the one it already had. |
 | `Dismissed` | The user closed the app's popup. |
 | `OpenedSettings` | The user went to Settings from the app's popup; read the status again on return. |
+
+**Several permissions for one feature.** A video needs the camera and the microphone. Give the flow
+both: one popup explains them, the system asks for one after the other, and there is one result.
+
+```kotlin
+val flow = rememberPermissionFlow(listOf(CameraPermission, MicrophonePermission), explainFirst = true) { result ->
+    if (result.status.isGranted) model.record()                                    // both are there
+    else if (result.statuses[CameraPermission]?.isGranted == true) model.recordWithoutSound()
+}
+```
+
+`prompt.permissions` says which of them the popup is about, because the user may refuse only one.
+After a refusal the system still asks for the other. Do not ask for permissions together that belong
+to different features; each has its own moment. Without a flow,
+`controller.request(listOf(CameraPermission, MicrophonePermission))` returns the status of each.
 
 **Without Compose, or beyond one screen**, make the flow yourself, for example in a ViewModel. Its
 `prompt` is a `StateFlow`, so anything that can collect one can show the popup:
@@ -316,6 +338,23 @@ if (controller.statusNow(LocationPermission)?.isGranted == true) startRide()
 was refused for good before the library was there: the first request shows no dialog and reads
 `NotDetermined`, the second one in a row reads `PermanentlyDenied`. `PermissionFlow` leads such a
 user from `Rationale` to `Settings`, so no tap is without effect.
+
+### Test it
+
+`permission-test` has a `FakePermissionController` with a pretended system and user behind it, so the
+test of a screen or a ViewModel needs no device:
+
+```kotlin
+val permissions = FakePermissionController(CameraPermission to PermissionStatus.Denied)
+permissions.user = { FakeAnswer.Refuse }
+
+screen.tapRecord()
+
+assertEquals(listOf(CameraPermission), permissions.prompted)
+```
+
+It asks as Android does, where the second refusal is the last one; `asksOnlyOnce = true` makes it ask
+as iOS does.
 
 ## Build
 

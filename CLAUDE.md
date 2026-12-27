@@ -34,8 +34,12 @@ module on top (`rememberPermissionFlow`).
 - Compose UI tests live in `commonTest` as `abstract …TestCases`, with a concrete
   subclass in `iosTest` and a Robolectric (`@Config(sdk = [35])`) one in
   `androidHostTest` — the same convention as kmp-app-template.
-- Versions follow kmp-app-template's catalog (Kotlin, CMP, AGP, compileSdk) so a
-  consumer compiles everything against one SDK.
+- Versions follow kmp-app-template's catalog (CMP, AGP, compileSdk) so a consumer compiles everything
+  against one SDK. Kotlin does not: it stays at the oldest minor version that Compose allows (2.4),
+  because an iOS app cannot use a library that a newer minor version of Kotlin has compiled.
+  `languageVersion` does not change that; the klib keeps the ABI version of its compiler. An Apple
+  API that Kotlin has no binding for yet goes through a Swift bridge (`permission-sensorkit`).
+- A new module is in `permission-bom` by itself, by its name `permission-…`.
 - What a consumer must compile against is `android-minCompileSdk`, written into every AAR by the
   root `build.gradle.kts`. It follows the dependencies (activity, core), not our own compileSdk;
   raise it only when one of them does.

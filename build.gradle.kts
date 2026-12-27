@@ -29,10 +29,13 @@ subprojects {
         extensions.configure<Lint> { checkOnly += "NewApi" }
     }
     plugins.withId("maven-publish") {
-        // `./gradlew checkKotlinAbi`: a public declaration that changed or went away fails the build.
-        // `updateKotlinAbi` writes the new surface into the module's `api` folder, for the review.
-        @OptIn(ExperimentalAbiValidation::class)
-        extensions.configure<KotlinMultiplatformExtension> { abiValidation() }
+        // Not in permission-bom, which has no code.
+        plugins.withId("org.jetbrains.kotlin.multiplatform") {
+            // `./gradlew checkKotlinAbi`: a public declaration that changed or went away fails the build.
+            // `updateKotlinAbi` writes the new surface into the module's `api` folder, for the review.
+            @OptIn(ExperimentalAbiValidation::class)
+            extensions.configure<KotlinMultiplatformExtension> { abiValidation() }
+        }
         extensions.configure<PublishingExtension> {
             repositories {
                 maven("https://maven.pkg.github.com/NguyenKhue/kmp-permission") {

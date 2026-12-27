@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/gradle-setup
-      - run: ./gradlew :permission-core:testAndroidHostTest :permission-ui-compose:testAndroidHostTest :sample:shared:testAndroidHostTest lint :sample:androidApp:assembleDebug
+      - run: ./gradlew :permission-core:testAndroidHostTest :permission-ui-compose:testAndroidHostTest :permission-test:testAndroidHostTest :sample:shared:testAndroidHostTest lint :sample:androidApp:assembleDebug
 
   ios:
     name: iOS simulator tests
@@ -34,4 +34,4 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/gradle-setup
       # The ABI check needs a Mac: only there do both the Android and the iOS side compile.
-      - run: ./gradlew :permission-core:iosSimulatorArm64Test :permission-ui-compose:iosSimulatorArm64Test :permission-core:checkKotlinAbi :permission-ui-compose:checkKotlinAbi
+      - run: ./gradlew :permission-core:iosSimulatorArm64Test :permission-ui-compose:iosSimulatorArm64Test :permission-test:iosSimulatorArm64Test :permission-core:checkKotlinAbi :permission-ui-compose:checkKotlinAbi :permission-test:checkKotlinAbi

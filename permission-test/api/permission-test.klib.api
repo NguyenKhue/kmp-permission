@@ -1,0 +1,55 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-test>
+sealed interface dev.lowtide.permission.test/FakeAnswer { // dev.lowtide.permission.test/FakeAnswer|null[0]
+    final class AllowPart : dev.lowtide.permission.test/FakeAnswer { // dev.lowtide.permission.test/FakeAnswer.AllowPart|null[0]
+        constructor <init>(dev.lowtide.permission/LimitedReason) // dev.lowtide.permission.test/FakeAnswer.AllowPart.<init>|<init>(dev.lowtide.permission.LimitedReason){}[0]
+
+        final val reason // dev.lowtide.permission.test/FakeAnswer.AllowPart.reason|{}reason[0]
+            final fun <get-reason>(): dev.lowtide.permission/LimitedReason // dev.lowtide.permission.test/FakeAnswer.AllowPart.reason.<get-reason>|<get-reason>(){}[0]
+    }
+
+    final object Allow : dev.lowtide.permission.test/FakeAnswer { // dev.lowtide.permission.test/FakeAnswer.Allow|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission.test/FakeAnswer.Allow.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.lowtide.permission.test/FakeAnswer.Allow.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.lowtide.permission.test/FakeAnswer.Allow.toString|toString(){}[0]
+    }
+
+    final object Close : dev.lowtide.permission.test/FakeAnswer { // dev.lowtide.permission.test/FakeAnswer.Close|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission.test/FakeAnswer.Close.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.lowtide.permission.test/FakeAnswer.Close.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.lowtide.permission.test/FakeAnswer.Close.toString|toString(){}[0]
+    }
+
+    final object Refuse : dev.lowtide.permission.test/FakeAnswer { // dev.lowtide.permission.test/FakeAnswer.Refuse|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission.test/FakeAnswer.Refuse.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.lowtide.permission.test/FakeAnswer.Refuse.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.lowtide.permission.test/FakeAnswer.Refuse.toString|toString(){}[0]
+    }
+}
+
+final class dev.lowtide.permission.test/FakePermissionController : dev.lowtide.permission/PermissionController { // dev.lowtide.permission.test/FakePermissionController|null[0]
+    constructor <init>(kotlin/Array<out kotlin/Pair<dev.lowtide.permission/Permission, dev.lowtide.permission/PermissionStatus>>..., kotlin/Boolean = ...) // dev.lowtide.permission.test/FakePermissionController.<init>|<init>(kotlin.Array<out|kotlin.Pair<dev.lowtide.permission.Permission,dev.lowtide.permission.PermissionStatus>>...;kotlin.Boolean){}[0]
+
+    final val prompted // dev.lowtide.permission.test/FakePermissionController.prompted|{}prompted[0]
+        final fun <get-prompted>(): kotlin.collections/List<dev.lowtide.permission/Permission> // dev.lowtide.permission.test/FakePermissionController.prompted.<get-prompted>|<get-prompted>(){}[0]
+    final val settingsOpened // dev.lowtide.permission.test/FakePermissionController.settingsOpened|{}settingsOpened[0]
+        final fun <get-settingsOpened>(): kotlin.collections/List<dev.lowtide.permission/Permission?> // dev.lowtide.permission.test/FakePermissionController.settingsOpened.<get-settingsOpened>|<get-settingsOpened>(){}[0]
+
+    final var user // dev.lowtide.permission.test/FakePermissionController.user|{}user[0]
+        final fun <get-user>(): kotlin/Function1<dev.lowtide.permission/Permission, dev.lowtide.permission.test/FakeAnswer> // dev.lowtide.permission.test/FakePermissionController.user.<get-user>|<get-user>(){}[0]
+        final fun <set-user>(kotlin/Function1<dev.lowtide.permission/Permission, dev.lowtide.permission.test/FakeAnswer>) // dev.lowtide.permission.test/FakePermissionController.user.<set-user>|<set-user>(kotlin.Function1<dev.lowtide.permission.Permission,dev.lowtide.permission.test.FakeAnswer>){}[0]
+
+    final fun openAppSettings() // dev.lowtide.permission.test/FakePermissionController.openAppSettings|openAppSettings(){}[0]
+    final fun openSettings(dev.lowtide.permission/Permission) // dev.lowtide.permission.test/FakePermissionController.openSettings|openSettings(dev.lowtide.permission.Permission){}[0]
+    final fun set(dev.lowtide.permission/Permission, dev.lowtide.permission/PermissionStatus) // dev.lowtide.permission.test/FakePermissionController.set|set(dev.lowtide.permission.Permission;dev.lowtide.permission.PermissionStatus){}[0]
+    final fun statusNow(dev.lowtide.permission/Permission): dev.lowtide.permission/PermissionStatus // dev.lowtide.permission.test/FakePermissionController.statusNow|statusNow(dev.lowtide.permission.Permission){}[0]
+    final suspend fun ask(dev.lowtide.permission/Permission): dev.lowtide.permission/PermissionAnswer // dev.lowtide.permission.test/FakePermissionController.ask|ask(dev.lowtide.permission.Permission){}[0]
+    final suspend fun request(dev.lowtide.permission/Permission): dev.lowtide.permission/PermissionStatus // dev.lowtide.permission.test/FakePermissionController.request|request(dev.lowtide.permission.Permission){}[0]
+    final suspend fun status(dev.lowtide.permission/Permission): dev.lowtide.permission/PermissionStatus // dev.lowtide.permission.test/FakePermissionController.status|status(dev.lowtide.permission.Permission){}[0]
+}
