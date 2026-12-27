@@ -14,7 +14,15 @@ public class PermissionPrompt(
     public val kind: Kind,
     /** What it is about. For a flow of several permissions, only those that [kind] applies to. */
     public val permissions: List<Permission>,
+    /**
+     * The other permissions of the flow that it still has to see to after this popup, which need not
+     * mention them. An app that saves an open popup itself saves them too, or their turn is lost.
+     */
+    public val waiting: List<Permission>,
 ) {
+
+    /** A popup with nothing [waiting] after it. */
+    public constructor(kind: Kind, permissions: List<Permission>) : this(kind, permissions, emptyList())
 
     /** What the main button of the popup does. */
     public val action: Action get() = kind.action
@@ -29,7 +37,10 @@ public class PermissionPrompt(
          */
         Rationale(Action.Ask),
 
-        /** The user has just given a part, such as the approximate location; the rest can be asked for. */
+        /**
+         * The user has just given a part, such as the approximate location, and the system can ask
+         * for the rest. Where it cannot, as for photos on iOS, there is no popup now.
+         */
         Upgrade(Action.Ask),
 
         /** Refused, and the system no longer asks: only its Settings can change it. */
@@ -55,9 +66,9 @@ public class PermissionPrompt(
     }
 
     override fun equals(other: Any?): Boolean =
-        other is PermissionPrompt && other.kind == kind && other.permissions == permissions
+        other is PermissionPrompt && other.kind == kind && other.permissions == permissions && other.waiting == waiting
 
-    override fun hashCode(): Int = 31 * kind.hashCode() + permissions.hashCode()
+    override fun hashCode(): Int = 31 * (31 * kind.hashCode() + permissions.hashCode()) + waiting.hashCode()
 
-    override fun toString(): String = "PermissionPrompt(kind=$kind, permissions=$permissions)"
+    override fun toString(): String = "PermissionPrompt(kind=$kind, permissions=$permissions, waiting=$waiting)"
 }

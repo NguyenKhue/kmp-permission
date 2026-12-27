@@ -33,6 +33,7 @@ private object TestPermission : Permission {
 }
 
 private object GrantedPermission : Permission by TestPermission
+private object BlockedPermission : Permission by TestPermission
 
 /** A system that gives [answer] when it is asked. */
 private class FakeSystem(
@@ -42,7 +43,11 @@ private class FakeSystem(
     var asked = 0
 
     override suspend fun status(permission: Permission): PermissionStatus =
-        if (permission == GrantedPermission) PermissionStatus.Granted else status
+        when (permission) {
+            GrantedPermission -> PermissionStatus.Granted
+            BlockedPermission -> PermissionStatus.PermanentlyDenied
+            else -> status
+        }
 
     override suspend fun request(permission: Permission): PermissionStatus = ask(permission).status
 
@@ -103,7 +108,7 @@ abstract class RememberPermissionFlowTestCases {
         val results = mutableListOf<PermissionResult>()
         setContent {
             CompositionLocalProvider(LocalSaveableStateRegistry provides registry) {
-                if (isShown) flow = rememberPermissionFlow(listOf(GrantedPermission, TestPermission), system) { results += it }
+                if (isShown) flow = rememberPermissionFlow(listOf(GrantedPermission, BlockedPermission, TestPermission), system) { results += it }
             }
         }
         waitForIdle()
@@ -118,12 +123,16 @@ abstract class RememberPermissionFlowTestCases {
         isShown = true
         waitForIdle()
 
-        assertEquals(PermissionPrompt(PermissionPrompt.Kind.Rationale, listOf(TestPermission)), flow.prompt.value)
+        assertEquals(PermissionPrompt(PermissionPrompt.Kind.Rationale, listOf(TestPermission), waiting = listOf(BlockedPermission)), flow.prompt.value)
         flow.dismiss()
         assertNull(flow.prompt.value)
         assertEquals(PermissionPrompt.Kind.Rationale, first.prompt.value?.kind, "it is a new flow, not the old one")
         waitForIdle()
-        val statuses = mapOf(GrantedPermission to PermissionStatus.Granted, TestPermission to PermissionStatus.Denied)
+        val statuses = mapOf(
+            GrantedPermission to PermissionStatus.Granted,
+            BlockedPermission to PermissionStatus.PermanentlyDenied,
+            TestPermission to PermissionStatus.Denied,
+        )
         assertEquals(listOf(PermissionResult(statuses, PermissionResult.End.Dismissed)), results)
     }
 }

@@ -63,6 +63,15 @@ class FakePermissionControllerTest {
     }
 
     @Test
+    fun as_ios_the_rest_of_a_part_is_not_asked_for() = runTest {
+        val part = PermissionStatus.Limited(LimitedReason.SelectedPhotos)
+        val fake = FakePermissionController(asksOnlyOnce = true).apply { user = { FakeAnswer.AllowPart(LimitedReason.SelectedPhotos) } }
+
+        assertEquals(PermissionAnswer(part, isAnswered = true), fake.ask(Camera))
+        assertEquals(PermissionAnswer(part, isAnswered = false), fake.ask(Camera))
+    }
+
+    @Test
     fun what_the_user_turns_on_in_settings_is_there() = runTest {
         val fake = FakePermissionController(Camera to PermanentlyDenied)
         fake.openSettings(Camera)

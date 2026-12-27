@@ -31,6 +31,7 @@ public final class dev/lowtide/permission/test/FakePermissionController : dev/lo
 	public fun <init> ([Lkotlin/Pair;Z)V
 	public synthetic fun <init> ([Lkotlin/Pair;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun ask (Ldev/lowtide/permission/Permission;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun canAsk (Ldev/lowtide/permission/Permission;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getPrompted ()Ljava/util/List;
 	public final fun getSettingsOpened ()Ljava/util/List;
 	public final fun getUser ()Lkotlin/jvm/functions/Function1;

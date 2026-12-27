@@ -3,6 +3,7 @@ package dev.lowtide.permission
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
@@ -150,6 +151,15 @@ class IosPermissionControllerTest {
     }
 
     @Test
+    fun the_framework_says_whether_it_can_still_ask() = runTest {
+        val photos = PermissionStatus.Limited(LimitedReason.SelectedPhotos)
+
+        assertTrue(iosController().canAsk(FakePermission(FakeHandler())))
+        assertFalse(iosController().canAsk(FakePermission(FakeHandler(current = photos))))
+        assertTrue(iosController().canAsk(FakePermission(FakeHandler(current = photos, asksFor = photos))))
+    }
+
+    @Test
     fun foreign_handler_throws() = runTest {
         val error = assertFailsWith<IllegalStateException> {
             iosController().status(FakePermission(object : PermissionHandler {}))
@@ -222,6 +232,7 @@ private class FakeHandler(
     override val usageDescriptionKeys: List<String> = emptyList(),
     var current: PermissionStatus = PermissionStatus.NotDetermined,
     override val settingsUrl: String? = null,
+    private val asksFor: PermissionStatus = PermissionStatus.NotDetermined,
 ) : IosPermissionHandler {
 
     var prompts: Int = 0
@@ -233,6 +244,8 @@ private class FakeHandler(
         statusReads++
         return current
     }
+
+    override fun canPrompt(current: PermissionStatus): Boolean = current == asksFor
 
     override suspend fun prompt() {
         prompts++

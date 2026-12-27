@@ -65,7 +65,10 @@ public class PermissionFlow(
     private var isRunning = initialPrompt != null
 
     /** Those of [permissions] that this run is not through with. */
-    private var left = initialPrompt?.permissions ?: permissions
+    private var left = when (initialPrompt) {
+        null -> permissions
+        else -> permissions.filter { it in initialPrompt.permissions || it in initialPrompt.waiting }
+    }
 
     /**
      * The user wants what needs the permissions.
@@ -84,7 +87,8 @@ public class PermissionFlow(
             val fresh = permissions.filter { statuses[it] == PermissionStatus.NotDetermined }
             if (refused.isNotEmpty() || explainFirst && fresh.isNotEmpty()) {
                 // The system asks for all of them next, so the popup speaks of all of them.
-                shown.value = PermissionPrompt(PermissionPrompt.Kind.Rationale, permissions.filter { it in refused || it in fresh })
+                val (due, rest) = permissions.partition { it in refused || it in fresh }
+                shown.value = PermissionPrompt(PermissionPrompt.Kind.Rationale, due, waiting = rest.filterNot { statuses.getValue(it).isGranted })
             } else {
                 ask()
             }
@@ -118,11 +122,14 @@ public class PermissionFlow(
         val due = left.associateWith {
             val before = controller.status(it)
             promptAfter(before, controller.ask(it))
+                // A button that asks for the rest must not lead to a system that shows nothing.
+                .takeUnless { kind -> kind == PermissionPrompt.Kind.Upgrade && !controller.canAsk(it) }
         }
         left = left.filter { due[it] != null }
         val next = PermissionPrompt.Kind.entries.firstOrNull { it in due.values }
         if (next != null) {
-            shown.value = PermissionPrompt(next, left.filter { due[it] == next })
+            val (now, later) = left.partition { due[it] == next }
+            shown.value = PermissionPrompt(next, now, waiting = later)
         } else {
             end(PermissionResult.End.Answered)
         }

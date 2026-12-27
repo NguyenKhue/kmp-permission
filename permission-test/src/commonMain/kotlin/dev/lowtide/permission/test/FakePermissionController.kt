@@ -36,8 +36,8 @@ public sealed interface FakeAnswer {
  *
  * It asks as Android does: a first refusal reads [PermissionStatus.Denied], the next one
  * [PermissionStatus.PermanentlyDenied], and then there is no prompt any more. With
- * [asksOnlyOnce] it does as iOS, where the first refusal is the last. It is not made for several
- * threads at once.
+ * [asksOnlyOnce] it does as iOS, where the first refusal is the last, and who gave a part (some
+ * photos, some contacts) is not asked for the rest. It is not made for several threads at once.
  */
 public class FakePermissionController(
     vararg statuses: Pair<Permission, PermissionStatus>,
@@ -74,17 +74,18 @@ public class FakePermissionController(
 
     override suspend fun request(permission: Permission): PermissionStatus = ask(permission).status
 
+    override suspend fun canAsk(permission: Permission): Boolean = when (statusNow(permission)) {
+        PermissionStatus.NotDetermined, PermissionStatus.Denied -> true
+        is PermissionStatus.Limited -> !asksOnlyOnce && permission !in settled
+        PermissionStatus.Granted,
+        PermissionStatus.PermanentlyDenied,
+        PermissionStatus.Restricted,
+        PermissionStatus.Unavailable -> false
+    }
+
     override suspend fun ask(permission: Permission): PermissionAnswer {
         val before = statusNow(permission)
-        val canAsk = when (before) {
-            PermissionStatus.NotDetermined, PermissionStatus.Denied -> true
-            is PermissionStatus.Limited -> permission !in settled
-            PermissionStatus.Granted,
-            PermissionStatus.PermanentlyDenied,
-            PermissionStatus.Restricted,
-            PermissionStatus.Unavailable -> false
-        }
-        if (!canAsk) return PermissionAnswer(before, isAnswered = false)
+        if (!canAsk(permission)) return PermissionAnswer(before, isAnswered = false)
 
         shownPrompts += permission
         val answer = user(permission)

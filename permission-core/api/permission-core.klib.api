@@ -35,6 +35,7 @@ abstract interface dev.lowtide.permission/PermissionController { // dev.lowtide.
     open fun openSettings(kotlin.collections/List<dev.lowtide.permission/Permission>) // dev.lowtide.permission/PermissionController.openSettings|openSettings(kotlin.collections.List<dev.lowtide.permission.Permission>){}[0]
     open fun statusNow(dev.lowtide.permission/Permission): dev.lowtide.permission/PermissionStatus? // dev.lowtide.permission/PermissionController.statusNow|statusNow(dev.lowtide.permission.Permission){}[0]
     open suspend fun ask(dev.lowtide.permission/Permission): dev.lowtide.permission/PermissionAnswer // dev.lowtide.permission/PermissionController.ask|ask(dev.lowtide.permission.Permission){}[0]
+    open suspend fun canAsk(dev.lowtide.permission/Permission): kotlin/Boolean // dev.lowtide.permission/PermissionController.canAsk|canAsk(dev.lowtide.permission.Permission){}[0]
     open suspend fun request(kotlin.collections/List<dev.lowtide.permission/Permission>): kotlin.collections/Map<dev.lowtide.permission/Permission, dev.lowtide.permission/PermissionStatus> // dev.lowtide.permission/PermissionController.request|request(kotlin.collections.List<dev.lowtide.permission.Permission>){}[0]
 }
 
@@ -168,6 +169,7 @@ final class dev.lowtide.permission/PermissionFlow { // dev.lowtide.permission/Pe
 
 final class dev.lowtide.permission/PermissionPrompt { // dev.lowtide.permission/PermissionPrompt|null[0]
     constructor <init>(dev.lowtide.permission/PermissionPrompt.Kind, kotlin.collections/List<dev.lowtide.permission/Permission>) // dev.lowtide.permission/PermissionPrompt.<init>|<init>(dev.lowtide.permission.PermissionPrompt.Kind;kotlin.collections.List<dev.lowtide.permission.Permission>){}[0]
+    constructor <init>(dev.lowtide.permission/PermissionPrompt.Kind, kotlin.collections/List<dev.lowtide.permission/Permission>, kotlin.collections/List<dev.lowtide.permission/Permission>) // dev.lowtide.permission/PermissionPrompt.<init>|<init>(dev.lowtide.permission.PermissionPrompt.Kind;kotlin.collections.List<dev.lowtide.permission.Permission>;kotlin.collections.List<dev.lowtide.permission.Permission>){}[0]
 
     final val action // dev.lowtide.permission/PermissionPrompt.action|{}action[0]
         final fun <get-action>(): dev.lowtide.permission/PermissionPrompt.Action // dev.lowtide.permission/PermissionPrompt.action.<get-action>|<get-action>(){}[0]
@@ -175,6 +177,8 @@ final class dev.lowtide.permission/PermissionPrompt { // dev.lowtide.permission/
         final fun <get-kind>(): dev.lowtide.permission/PermissionPrompt.Kind // dev.lowtide.permission/PermissionPrompt.kind.<get-kind>|<get-kind>(){}[0]
     final val permissions // dev.lowtide.permission/PermissionPrompt.permissions|{}permissions[0]
         final fun <get-permissions>(): kotlin.collections/List<dev.lowtide.permission/Permission> // dev.lowtide.permission/PermissionPrompt.permissions.<get-permissions>|<get-permissions>(){}[0]
+    final val waiting // dev.lowtide.permission/PermissionPrompt.waiting|{}waiting[0]
+        final fun <get-waiting>(): kotlin.collections/List<dev.lowtide.permission/Permission> // dev.lowtide.permission/PermissionPrompt.waiting.<get-waiting>|<get-waiting>(){}[0]
 
     final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission/PermissionPrompt.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // dev.lowtide.permission/PermissionPrompt.hashCode|hashCode(){}[0]

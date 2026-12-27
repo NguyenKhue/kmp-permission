@@ -262,7 +262,8 @@ shown?.let { prompt ->
 | Never asked, with `explainFirst = true` | `Rationale`, then the system prompt. Closing the popup asks nothing. |
 | Refused once (Android) | `Rationale`, then the system prompt. |
 | Closed the prompt without choosing | `Rationale`, which can ask again. |
-| Gave a part (approximate location) | `Upgrade` once; keeping the part is respected. Then `UpgradeInSettings`. |
+| Gave a part the system can still extend (approximate location on Android) | `Upgrade` once; keeping the part is respected. Then `UpgradeInSettings`. |
+| Gave a part the system does not ask about again (some photos or contacts, approximate location with `LocationPermission` on iOS) | Nothing right after the choice. On the next tap `UpgradeInSettings`. |
 | Refused for good | `Settings`. |
 | Blocked by a parent or an administrator | `Restricted`, without a Settings button. |
 
@@ -354,7 +355,7 @@ assertEquals(listOf(CameraPermission), permissions.prompted)
 ```
 
 It asks as Android does, where the second refusal is the last one; `asksOnlyOnce = true` makes it ask
-as iOS does.
+as iOS does, where the first one is, and a part once given is not asked about again.
 
 ## Build
 

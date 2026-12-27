@@ -33,12 +33,15 @@ private class FakeSystem(
     var settingsOpened = 0
     var gate: CompletableDeferred<Unit>? = null
     var failure: Throwable? = null
+    var asksForTheRest = true
 
     override fun statusNow(permission: Permission): PermissionStatus = status
 
     override suspend fun status(permission: Permission): PermissionStatus = status
 
     override suspend fun request(permission: Permission): PermissionStatus = ask(permission).status
+
+    override suspend fun canAsk(permission: Permission): Boolean = asksForTheRest
 
     override suspend fun ask(permission: Permission): PermissionAnswer {
         asked++
@@ -188,6 +191,20 @@ class PermissionFlowTest {
         assertEquals(Kind.Upgrade, flow.prompt.value?.kind)
         flow.confirm()
         assertNull(flow.prompt.value, "the user chose to keep the part")
+
+        flow.start()
+        assertEquals(Kind.UpgradeInSettings, flow.prompt.value?.kind)
+    }
+
+    @Test
+    fun a_part_the_system_never_asks_to_extend_is_left_alone_until_the_next_tap() {
+        val photos = Limited(LimitedReason.SelectedPhotos)
+        val system = FakeSystem(NotDetermined, answered(photos), silent(photos)).also { it.asksForTheRest = false }
+        val flow = flow(system)
+
+        flow.start()
+        assertNull(flow.prompt.value, "a button to ask again would do nothing")
+        assertEquals(listOf(result(photos, End.Answered)), results)
 
         flow.start()
         assertEquals(Kind.UpgradeInSettings, flow.prompt.value?.kind)
@@ -409,6 +426,33 @@ class PermissionFlowTest {
     }
 
     @Test
+    fun a_popup_from_a_saved_state_does_not_lose_the_permission_that_waits_after_it() {
+        val system = Systems(
+            FakeSystem(NotDetermined, silent(NotDetermined), answered(Granted)),
+            FakeSystem(PermanentlyDenied, silent(PermanentlyDenied), silent(PermanentlyDenied)),
+        )
+        val old = flow(system)
+        old.start()
+        val open = old.prompt.value
+        assertEquals(PermissionPrompt(Kind.Rationale, listOf(Camera), waiting = listOf(Microphone)), open)
+
+        val flow = flow(system, initialPrompt = open)
+        flow.confirm()
+
+        assertEquals(PermissionPrompt(Kind.Settings, listOf(Microphone)), flow.prompt.value)
+        assertEquals(emptyList(), results)
+    }
+
+    @Test
+    fun what_is_granted_does_not_wait_after_a_popup() {
+        val flow = flow(Systems(FakeSystem(Granted), FakeSystem(Denied)))
+
+        flow.start()
+
+        assertEquals(PermissionPrompt(Kind.Rationale, listOf(Microphone)), flow.prompt.value)
+    }
+
+    @Test
     fun the_status_of_several_is_the_one_furthest_from_granted() {
         assertEquals(PermanentlyDenied, bothResult(approximate, PermanentlyDenied, End.Answered).status)
         assertEquals(approximate, bothResult(Granted, approximate, End.Answered).status)
@@ -418,7 +462,7 @@ class PermissionFlowTest {
     private fun bothResult(camera: PermissionStatus, microphone: PermissionStatus, end: End) =
         PermissionResult(mapOf(Camera to camera, Microphone to microphone), end)
 
-    private fun flow(systems: Systems, explainFirst: Boolean = false) = PermissionFlow(
-        systems, listOf(Camera, Microphone), CoroutineScope(Dispatchers.Unconfined), explainFirst,
+    private fun flow(systems: Systems, explainFirst: Boolean = false, initialPrompt: PermissionPrompt? = null) = PermissionFlow(
+        systems, listOf(Camera, Microphone), CoroutineScope(Dispatchers.Unconfined), explainFirst, initialPrompt,
     ) { results += it }
 }

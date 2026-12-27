@@ -59,6 +59,21 @@ public interface PermissionController {
     }
 
     /**
+     * Whether [ask] can still bring up a system prompt from where [permission] stands now.
+     *
+     * It matters for a [PermissionStatus.Limited] one: the system asks once more for the precise
+     * location, but never for the rest of the photos. This default, also Android's, says yes
+     * wherever it is not certain that nothing would show.
+     */
+    public suspend fun canAsk(permission: Permission): Boolean = when (status(permission)) {
+        PermissionStatus.NotDetermined, PermissionStatus.Denied, is PermissionStatus.Limited -> true
+        PermissionStatus.Granted,
+        PermissionStatus.PermanentlyDenied,
+        PermissionStatus.Restricted,
+        PermissionStatus.Unavailable -> false
+    }
+
+    /**
      * Opens the page of the system Settings app where [permission] can be changed.
      *
      * That is the permission's own page where the system has one (notifications), and otherwise

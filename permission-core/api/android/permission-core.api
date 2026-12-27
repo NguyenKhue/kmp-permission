@@ -92,6 +92,7 @@ public final class dev/lowtide/permission/PermissionAnswer {
 
 public abstract interface class dev/lowtide/permission/PermissionController {
 	public fun ask (Ldev/lowtide/permission/Permission;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun canAsk (Ldev/lowtide/permission/Permission;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun openAppSettings ()V
 	public fun openSettings (Ldev/lowtide/permission/Permission;)V
 	public fun openSettings (Ljava/util/List;)V
@@ -103,6 +104,7 @@ public abstract interface class dev/lowtide/permission/PermissionController {
 
 public final class dev/lowtide/permission/PermissionController$DefaultImpls {
 	public static fun ask (Ldev/lowtide/permission/PermissionController;Ldev/lowtide/permission/Permission;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun canAsk (Ldev/lowtide/permission/PermissionController;Ldev/lowtide/permission/Permission;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun openSettings (Ldev/lowtide/permission/PermissionController;Ldev/lowtide/permission/Permission;)V
 	public static fun openSettings (Ldev/lowtide/permission/PermissionController;Ljava/util/List;)V
 	public static fun request (Ldev/lowtide/permission/PermissionController;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -128,10 +130,12 @@ public abstract interface annotation class dev/lowtide/permission/PermissionModu
 
 public final class dev/lowtide/permission/PermissionPrompt {
 	public fun <init> (Ldev/lowtide/permission/PermissionPrompt$Kind;Ljava/util/List;)V
+	public fun <init> (Ldev/lowtide/permission/PermissionPrompt$Kind;Ljava/util/List;Ljava/util/List;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAction ()Ldev/lowtide/permission/PermissionPrompt$Action;
 	public final fun getKind ()Ldev/lowtide/permission/PermissionPrompt$Kind;
 	public final fun getPermissions ()Ljava/util/List;
+	public final fun getWaiting ()Ljava/util/List;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

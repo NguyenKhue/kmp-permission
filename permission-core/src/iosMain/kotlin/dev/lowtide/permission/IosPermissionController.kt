@@ -116,6 +116,11 @@ internal class IosPermissionController(
         }
     }
 
+    override suspend fun canAsk(permission: Permission): Boolean = withContext(mainDispatcher) {
+        val handler = handlerOf(permission)
+        handler.canPrompt(handler.status())
+    }
+
     override fun openSettings(permission: Permission) {
         settings.open(handlerOf(permission).settingsUrl)
     }

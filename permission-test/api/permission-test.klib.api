@@ -50,6 +50,7 @@ final class dev.lowtide.permission.test/FakePermissionController : dev.lowtide.p
     final fun set(dev.lowtide.permission/Permission, dev.lowtide.permission/PermissionStatus) // dev.lowtide.permission.test/FakePermissionController.set|set(dev.lowtide.permission.Permission;dev.lowtide.permission.PermissionStatus){}[0]
     final fun statusNow(dev.lowtide.permission/Permission): dev.lowtide.permission/PermissionStatus // dev.lowtide.permission.test/FakePermissionController.statusNow|statusNow(dev.lowtide.permission.Permission){}[0]
     final suspend fun ask(dev.lowtide.permission/Permission): dev.lowtide.permission/PermissionAnswer // dev.lowtide.permission.test/FakePermissionController.ask|ask(dev.lowtide.permission.Permission){}[0]
+    final suspend fun canAsk(dev.lowtide.permission/Permission): kotlin/Boolean // dev.lowtide.permission.test/FakePermissionController.canAsk|canAsk(dev.lowtide.permission.Permission){}[0]
     final suspend fun request(dev.lowtide.permission/Permission): dev.lowtide.permission/PermissionStatus // dev.lowtide.permission.test/FakePermissionController.request|request(dev.lowtide.permission.Permission){}[0]
     final suspend fun status(dev.lowtide.permission/Permission): dev.lowtide.permission/PermissionStatus // dev.lowtide.permission.test/FakePermissionController.status|status(dev.lowtide.permission.Permission){}[0]
 }

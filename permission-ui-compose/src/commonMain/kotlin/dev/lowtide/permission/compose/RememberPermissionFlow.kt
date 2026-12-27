@@ -71,12 +71,17 @@ private fun localPermissionController(): PermissionController =
         "No PermissionController: provide one through LocalPermissionController, or pass it."
     }
 
-/** The kind, and the places of its permissions in [all]: a permission itself cannot be saved. */
+/**
+ * The kind, then the places in [all] of its permissions, a bar, and those of the waiting ones: a
+ * permission itself cannot be saved.
+ */
 private fun PermissionPrompt.saved(all: List<Permission>): String =
-    (listOf(kind.name) + permissions.map { all.indexOf(it) }).joinToString(" ")
+    (listOf(kind.name) + permissions.map(all::indexOf) + "|" + waiting.map(all::indexOf)).joinToString(" ")
 
 private fun promptOf(saved: String, all: List<Permission>): PermissionPrompt? {
     val parts = saved.split(" ")
     val kind = PermissionPrompt.Kind.entries.firstOrNull { it.name == parts.first() } ?: return null
-    return PermissionPrompt(kind, parts.drop(1).mapNotNull { all.getOrNull(it.toInt()) })
+    fun at(places: List<String>) = places.mapNotNull { all.getOrNull(it.toInt()) }
+    val places = parts.drop(1)
+    return PermissionPrompt(kind, at(places.takeWhile { it != "|" }), waiting = at(places.dropWhile { it != "|" }.drop(1)))
 }
