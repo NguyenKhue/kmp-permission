@@ -345,21 +345,21 @@ private fun SampleScreen(controller: PermissionController) {
                     SwitchLine("Explain before the first system prompt", explainsFirst) { explainsFirst = it }
                 }
             }
-            items(samplePermissions, key = { it.label() }) { permission ->
+            // One feature that needs two permissions, then each permission by itself.
+            items(listOf(listOf(CameraPermission, MicrophonePermission)) + samplePermissions.map(::listOf), key = { it.label() }) { permissions ->
                 PermissionRow(
-                    permission = permission,
-                    label = permission.label(),
+                    permissions = permissions,
                     controller = provided,
                     readTick = readTick,
                     usesSheet = usesSheet,
                     explainsFirst = explainsFirst,
                     onResult = { result ->
-                        lastResult = "${permission.label()} → ${result.status}, ${result.end}"
+                        lastResult = "${permissions.label()} → ${result.status}, ${result.end}"
                         readTick++
                     },
                     onOpenSettings = {
-                        provided.openSettings(permission)
-                        lastResult = "openSettings(${permission.label()})"
+                        provided.openSettings(it)
+                        lastResult = "openSettings(${it.label()})"
                         // The real controller re-reads on resume; the fake changes at once.
                         readTick++
                     },
@@ -371,37 +371,36 @@ private fun SampleScreen(controller: PermissionController) {
 
 @Composable
 private fun PermissionRow(
-    permission: Permission,
-    label: String,
+    permissions: List<Permission>,
     controller: PermissionController,
     readTick: Int,
     usesSheet: Boolean,
     explainsFirst: Boolean,
     onResult: (PermissionResult) -> Unit,
-    onOpenSettings: () -> Unit,
+    onOpenSettings: (List<Permission>) -> Unit,
 ) {
     // The first frame already has the status; null only where iOS has to be waited for.
-    var status by remember { mutableStateOf(controller.statusNow(permission)) }
-    LaunchedEffect(permission, readTick) { status = controller.status(permission) }
-    val flow = rememberPermissionFlow(permission, controller, explainsFirst, onOpenSettings, onResult)
+    var statuses by remember { mutableStateOf(permissions.map { controller.statusNow(it) }) }
+    LaunchedEffect(permissions, readTick) { statuses = permissions.map { controller.status(it) } }
+    val flow = rememberPermissionFlow(permissions, controller, explainsFirst, onOpenSettings, onResult)
     val shown by flow.prompt.collectAsState()
     shown?.let { prompt ->
         // Each prompt has a popup of its own: a sheet that was hidden would keep the next one hidden.
         key(prompt) {
-            if (usesSheet) PermissionSheet(flow, prompt, label) else PermissionDialog(flow, prompt, label)
+            if (usesSheet) PermissionSheet(flow, prompt) else PermissionDialog(flow, prompt)
         }
     }
 
-    Section(label) {
+    Section(permissions.label()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                StatusLines(status)
+                statuses.forEach { StatusLines(it) }
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Button(onClick = flow::start, enabled = status?.isGranted == false) { Text("Request") }
+                Button(onClick = flow::start, enabled = statuses.any { it?.isGranted == false }) { Text("Request") }
                 // Only Settings can change these: the system no longer shows a prompt for them.
-                if (status.needsSettings()) {
-                    OutlinedButton(onClick = onOpenSettings) { Text("Settings") }
+                if (statuses.any { it.needsSettings() }) {
+                    OutlinedButton(onClick = { onOpenSettings(permissions) }) { Text("Settings") }
                 }
             }
         }
@@ -414,12 +413,14 @@ private fun PermissionRow(
  * style; nothing here comes from the library.
  */
 
-private fun PermissionPrompt.text(label: String): String = when (this) {
-    PermissionPrompt.Rationale -> "The sample needs $label to show what granting it looks like."
-    PermissionPrompt.Upgrade -> "You allowed a part of $label. The sample works better with all of it."
-    PermissionPrompt.UpgradeInSettings -> "You allowed a part of $label. The rest is in Settings."
-    PermissionPrompt.Settings -> "$label is off. Turn it on in Settings."
-    PermissionPrompt.Restricted -> "Whoever manages this device has blocked $label."
+private fun List<Permission>.label(): String = joinToString(" and ") { it.label() }
+
+private fun PermissionPrompt.text(label: String = permissions.label()): String = when (kind) {
+    PermissionPrompt.Kind.Rationale -> "The sample needs $label to show what granting it looks like."
+    PermissionPrompt.Kind.Upgrade -> "You allowed a part of $label. The sample works better with all of it."
+    PermissionPrompt.Kind.UpgradeInSettings -> "You allowed a part of $label. The rest is in Settings."
+    PermissionPrompt.Kind.Settings -> "$label is off. Turn it on in Settings."
+    PermissionPrompt.Kind.Restricted -> "Whoever manages this device has blocked $label."
 }
 
 private fun PermissionPrompt.Action.text(): String = when (this) {
@@ -429,11 +430,11 @@ private fun PermissionPrompt.Action.text(): String = when (this) {
 }
 
 @Composable
-private fun PermissionDialog(flow: PermissionFlow, prompt: PermissionPrompt, label: String) {
+private fun PermissionDialog(flow: PermissionFlow, prompt: PermissionPrompt) {
     AlertDialog(
         onDismissRequest = flow::dismiss,
-        title = { Text("$label access") },
-        text = { Text(prompt.text(label)) },
+        title = { Text("${prompt.permissions.label()} access") },
+        text = { Text(prompt.text()) },
         confirmButton = { TextButton(onClick = flow::confirm) { Text(prompt.action.text()) } },
         dismissButton = {
             if (prompt.action != PermissionPrompt.Action.None) {
@@ -445,7 +446,7 @@ private fun PermissionDialog(flow: PermissionFlow, prompt: PermissionPrompt, lab
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PermissionSheet(flow: PermissionFlow, prompt: PermissionPrompt, label: String) {
+private fun PermissionSheet(flow: PermissionFlow, prompt: PermissionPrompt) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     // The sheet slides away before the system prompt or Settings comes.
@@ -457,8 +458,8 @@ private fun PermissionSheet(flow: PermissionFlow, prompt: PermissionPrompt, labe
             Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("$label access", style = MaterialTheme.typography.headlineSmall)
-            Text(prompt.text(label))
+            Text("${prompt.permissions.label()} access", style = MaterialTheme.typography.headlineSmall)
+            Text(prompt.text())
             Button(onClick = { leave(flow::confirm) }, Modifier.fillMaxWidth()) { Text(prompt.action.text()) }
             if (prompt.action != PermissionPrompt.Action.None) {
                 TextButton(onClick = { leave(flow::dismiss) }, Modifier.fillMaxWidth()) { Text("Not now") }

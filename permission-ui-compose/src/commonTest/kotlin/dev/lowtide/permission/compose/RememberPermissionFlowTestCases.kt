@@ -32,6 +32,8 @@ private object TestPermission : Permission {
     override val handler: PermissionHandler get() = error("the fake controller needs none")
 }
 
+private object GrantedPermission : Permission by TestPermission
+
 /** A system that gives [answer] when it is asked. */
 private class FakeSystem(
     private var status: PermissionStatus,
@@ -39,7 +41,8 @@ private class FakeSystem(
 ) : PermissionController {
     var asked = 0
 
-    override suspend fun status(permission: Permission): PermissionStatus = status
+    override suspend fun status(permission: Permission): PermissionStatus =
+        if (permission == GrantedPermission) PermissionStatus.Granted else status
 
     override suspend fun request(permission: Permission): PermissionStatus = ask(permission).status
 
@@ -64,7 +67,7 @@ abstract class RememberPermissionFlowTestCases {
                 val flow = rememberPermissionFlow(TestPermission) { results += it }
                 BasicText("start", Modifier.clickable(onClick = flow::start))
                 val prompt by flow.prompt.collectAsState()
-                prompt?.let { BasicText("popup $it", Modifier.clickable(onClick = flow::confirm)) }
+                prompt?.let { BasicText("popup ${it.kind}", Modifier.clickable(onClick = flow::confirm)) }
             }
         }
 
@@ -72,7 +75,7 @@ abstract class RememberPermissionFlowTestCases {
         onNodeWithText("popup Rationale").performClick()
 
         onNodeWithText("popup Rationale").assertDoesNotExist()
-        assertEquals(listOf(PermissionResult(PermissionStatus.Granted, PermissionResult.End.Answered)), results)
+        assertEquals(listOf(PermissionResult(mapOf(TestPermission to PermissionStatus.Granted), PermissionResult.End.Answered)), results)
     }
 
     @Test
@@ -82,7 +85,7 @@ abstract class RememberPermissionFlowTestCases {
             val flow = rememberPermissionFlow(TestPermission, system, explainFirst = true)
             BasicText("start", Modifier.clickable(onClick = flow::start))
             val prompt by flow.prompt.collectAsState()
-            prompt?.let { BasicText("popup $it") }
+            prompt?.let { BasicText("popup ${it.kind}") }
         }
 
         onNodeWithText("start").performClick()
@@ -100,7 +103,7 @@ abstract class RememberPermissionFlowTestCases {
         val results = mutableListOf<PermissionResult>()
         setContent {
             CompositionLocalProvider(LocalSaveableStateRegistry provides registry) {
-                if (isShown) flow = rememberPermissionFlow(TestPermission, system) { results += it }
+                if (isShown) flow = rememberPermissionFlow(listOf(GrantedPermission, TestPermission), system) { results += it }
             }
         }
         waitForIdle()
@@ -115,11 +118,12 @@ abstract class RememberPermissionFlowTestCases {
         isShown = true
         waitForIdle()
 
-        assertEquals(PermissionPrompt.Rationale, flow.prompt.value)
+        assertEquals(PermissionPrompt(PermissionPrompt.Kind.Rationale, listOf(TestPermission)), flow.prompt.value)
         flow.dismiss()
         assertNull(flow.prompt.value)
-        assertEquals(PermissionPrompt.Rationale, first.prompt.value, "it is a new flow, not the old one")
+        assertEquals(PermissionPrompt.Kind.Rationale, first.prompt.value?.kind, "it is a new flow, not the old one")
         waitForIdle()
-        assertEquals(listOf(PermissionResult(PermissionStatus.Denied, PermissionResult.End.Dismissed)), results)
+        val statuses = mapOf(GrantedPermission to PermissionStatus.Granted, TestPermission to PermissionStatus.Denied)
+        assertEquals(listOf(PermissionResult(statuses, PermissionResult.End.Dismissed)), results)
     }
 }

@@ -25,31 +25,58 @@ import dev.lowtide.permission.PermissionResult
  * the system asks. Leave it off where the screen itself already gives the reason.
  *
  * [controller] is the one the host provided through [LocalPermissionController]. [onOpenSettings]
- * is only for an app that has to do more than open the page where [permission] can be changed.
+ * is only for an app that has to do more than open the page of the permissions it gets.
  */
 @Composable
 public fun rememberPermissionFlow(
     permission: Permission,
-    controller: PermissionController = checkNotNull(LocalPermissionController.current) {
-        "No PermissionController: provide one through LocalPermissionController, or pass it."
-    },
+    controller: PermissionController = localPermissionController(),
     explainFirst: Boolean = false,
-    onOpenSettings: () -> Unit = { controller.openSettings(permission) },
+    onOpenSettings: (List<Permission>) -> Unit = { controller.openSettings(it) },
+    onResult: (PermissionResult) -> Unit = {},
+): PermissionFlow = rememberPermissionFlow(listOf(permission), controller, explainFirst, onOpenSettings, onResult)
+
+/**
+ * A [PermissionFlow] for the few [permissions] that one feature needs, such as the camera and the
+ * microphone for a video: one popup to explain them, one system prompt after the other, one result.
+ */
+@Composable
+public fun rememberPermissionFlow(
+    permissions: List<Permission>,
+    controller: PermissionController = localPermissionController(),
+    explainFirst: Boolean = false,
+    onOpenSettings: (List<Permission>) -> Unit = { controller.openSettings(it) },
     onResult: (PermissionResult) -> Unit = {},
 ): PermissionFlow {
     val scope = rememberCoroutineScope()
     val currentOnOpenSettings by rememberUpdatedState(onOpenSettings)
     val currentOnResult by rememberUpdatedState(onResult)
     fun flow(prompt: PermissionPrompt?) = PermissionFlow(
-        controller, permission, scope, explainFirst, prompt, { currentOnOpenSettings() }, { currentOnResult(it) },
+        controller, permissions, scope, explainFirst, prompt, { currentOnOpenSettings(it) }, { currentOnResult(it) },
     )
     return rememberSaveable(
-        permission,
+        permissions,
         controller,
         explainFirst,
         saver = Saver(
-            save = { it.prompt.value?.name.orEmpty() },
-            restore = { name -> flow(PermissionPrompt.entries.firstOrNull { it.name == name }) },
+            save = { it.prompt.value?.saved(permissions).orEmpty() },
+            restore = { saved -> flow(promptOf(saved, permissions)) },
         ),
     ) { flow(null) }
+}
+
+@Composable
+private fun localPermissionController(): PermissionController =
+    checkNotNull(LocalPermissionController.current) {
+        "No PermissionController: provide one through LocalPermissionController, or pass it."
+    }
+
+/** The kind, and the places of its permissions in [all]: a permission itself cannot be saved. */
+private fun PermissionPrompt.saved(all: List<Permission>): String =
+    (listOf(kind.name) + permissions.map { all.indexOf(it) }).joinToString(" ")
+
+private fun promptOf(saved: String, all: List<Permission>): PermissionPrompt? {
+    val parts = saved.split(" ")
+    val kind = PermissionPrompt.Kind.entries.firstOrNull { it.name == parts.first() } ?: return null
+    return PermissionPrompt(kind, parts.drop(1).mapNotNull { all.getOrNull(it.toInt()) })
 }

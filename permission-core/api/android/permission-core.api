@@ -94,7 +94,9 @@ public abstract interface class dev/lowtide/permission/PermissionController {
 	public fun ask (Ldev/lowtide/permission/Permission;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun openAppSettings ()V
 	public fun openSettings (Ldev/lowtide/permission/Permission;)V
+	public fun openSettings (Ljava/util/List;)V
 	public abstract fun request (Ldev/lowtide/permission/Permission;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun request (Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun status (Ldev/lowtide/permission/Permission;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun statusNow (Ldev/lowtide/permission/Permission;)Ldev/lowtide/permission/PermissionStatus;
 }
@@ -102,12 +104,16 @@ public abstract interface class dev/lowtide/permission/PermissionController {
 public final class dev/lowtide/permission/PermissionController$DefaultImpls {
 	public static fun ask (Ldev/lowtide/permission/PermissionController;Ldev/lowtide/permission/Permission;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun openSettings (Ldev/lowtide/permission/PermissionController;Ldev/lowtide/permission/Permission;)V
+	public static fun openSettings (Ldev/lowtide/permission/PermissionController;Ljava/util/List;)V
+	public static fun request (Ldev/lowtide/permission/PermissionController;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun statusNow (Ldev/lowtide/permission/PermissionController;Ldev/lowtide/permission/Permission;)Ldev/lowtide/permission/PermissionStatus;
 }
 
 public final class dev/lowtide/permission/PermissionFlow {
-	public fun <init> (Ldev/lowtide/permission/PermissionController;Ldev/lowtide/permission/Permission;Lkotlinx/coroutines/CoroutineScope;ZLdev/lowtide/permission/PermissionPrompt;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V
-	public synthetic fun <init> (Ldev/lowtide/permission/PermissionController;Ldev/lowtide/permission/Permission;Lkotlinx/coroutines/CoroutineScope;ZLdev/lowtide/permission/PermissionPrompt;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ldev/lowtide/permission/PermissionController;Ldev/lowtide/permission/Permission;Lkotlinx/coroutines/CoroutineScope;ZLdev/lowtide/permission/PermissionPrompt;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ldev/lowtide/permission/PermissionController;Ldev/lowtide/permission/Permission;Lkotlinx/coroutines/CoroutineScope;ZLdev/lowtide/permission/PermissionPrompt;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ldev/lowtide/permission/PermissionController;Ljava/util/List;Lkotlinx/coroutines/CoroutineScope;ZLdev/lowtide/permission/PermissionPrompt;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ldev/lowtide/permission/PermissionController;Ljava/util/List;Lkotlinx/coroutines/CoroutineScope;ZLdev/lowtide/permission/PermissionPrompt;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun confirm ()V
 	public final fun dismiss ()V
 	public final fun getPrompt ()Lkotlinx/coroutines/flow/StateFlow;
@@ -120,16 +126,14 @@ public abstract interface class dev/lowtide/permission/PermissionHandler {
 public abstract interface annotation class dev/lowtide/permission/PermissionModuleApi : java/lang/annotation/Annotation {
 }
 
-public final class dev/lowtide/permission/PermissionPrompt : java/lang/Enum {
-	public static final field Rationale Ldev/lowtide/permission/PermissionPrompt;
-	public static final field Restricted Ldev/lowtide/permission/PermissionPrompt;
-	public static final field Settings Ldev/lowtide/permission/PermissionPrompt;
-	public static final field Upgrade Ldev/lowtide/permission/PermissionPrompt;
-	public static final field UpgradeInSettings Ldev/lowtide/permission/PermissionPrompt;
+public final class dev/lowtide/permission/PermissionPrompt {
+	public fun <init> (Ldev/lowtide/permission/PermissionPrompt$Kind;Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAction ()Ldev/lowtide/permission/PermissionPrompt$Action;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Ldev/lowtide/permission/PermissionPrompt;
-	public static fun values ()[Ldev/lowtide/permission/PermissionPrompt;
+	public final fun getKind ()Ldev/lowtide/permission/PermissionPrompt$Kind;
+	public final fun getPermissions ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class dev/lowtide/permission/PermissionPrompt$Action : java/lang/Enum {
@@ -141,11 +145,24 @@ public final class dev/lowtide/permission/PermissionPrompt$Action : java/lang/En
 	public static fun values ()[Ldev/lowtide/permission/PermissionPrompt$Action;
 }
 
+public final class dev/lowtide/permission/PermissionPrompt$Kind : java/lang/Enum {
+	public static final field Rationale Ldev/lowtide/permission/PermissionPrompt$Kind;
+	public static final field Restricted Ldev/lowtide/permission/PermissionPrompt$Kind;
+	public static final field Settings Ldev/lowtide/permission/PermissionPrompt$Kind;
+	public static final field Upgrade Ldev/lowtide/permission/PermissionPrompt$Kind;
+	public static final field UpgradeInSettings Ldev/lowtide/permission/PermissionPrompt$Kind;
+	public final fun getAction ()Ldev/lowtide/permission/PermissionPrompt$Action;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/lowtide/permission/PermissionPrompt$Kind;
+	public static fun values ()[Ldev/lowtide/permission/PermissionPrompt$Kind;
+}
+
 public final class dev/lowtide/permission/PermissionResult {
-	public fun <init> (Ldev/lowtide/permission/PermissionStatus;Ldev/lowtide/permission/PermissionResult$End;)V
+	public fun <init> (Ljava/util/Map;Ldev/lowtide/permission/PermissionResult$End;)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getEnd ()Ldev/lowtide/permission/PermissionResult$End;
 	public final fun getStatus ()Ldev/lowtide/permission/PermissionStatus;
+	public final fun getStatuses ()Ljava/util/Map;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

@@ -38,6 +38,15 @@ public interface PermissionController {
     public suspend fun request(permission: Permission): PermissionStatus
 
     /**
+     * Asks for each of [permissions] in turn, and returns where each one stands.
+     *
+     * One system prompt follows the other, also after a refusal. A screen that has to explain
+     * something in between uses a [PermissionFlow], which takes several permissions too.
+     */
+    public suspend fun request(permissions: List<Permission>): Map<Permission, PermissionStatus> =
+        permissions.associateWith { request(it) }
+
+    /**
      * [request], and whether the user answered the system prompt.
      *
      * This default compares the status before and after, which is exact where every answer changes
@@ -56,6 +65,12 @@ public interface PermissionController {
      * this app's page, as [openAppSettings], which is all that this default opens.
      */
     public fun openSettings(permission: Permission): Unit = openAppSettings()
+
+    /** Opens the page where [permissions] can be changed: that of the only one, or this app's page. */
+    public fun openSettings(permissions: List<Permission>) {
+        val only = permissions.singleOrNull()
+        if (only == null) openAppSettings() else openSettings(only)
+    }
 
     /** Opens this app's page in the system Settings app. */
     public fun openAppSettings()

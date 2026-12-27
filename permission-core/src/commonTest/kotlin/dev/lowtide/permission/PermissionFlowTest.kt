@@ -1,5 +1,6 @@
 package dev.lowtide.permission
 
+import dev.lowtide.permission.PermissionPrompt.Kind
 import dev.lowtide.permission.PermissionResult.End
 import dev.lowtide.permission.PermissionStatus.Denied
 import dev.lowtide.permission.PermissionStatus.Granted
@@ -53,11 +54,28 @@ private class FakeSystem(
     override fun openAppSettings() = error("the flow knows its permission")
 }
 
+private object Camera : Permission by AnyPermission
+private object Microphone : Permission by AnyPermission
+
+private class Systems(val camera: FakeSystem, val microphone: FakeSystem) : PermissionController {
+    var appSettingsOpened = 0
+
+    private fun of(permission: Permission) = if (permission == Camera) camera else microphone
+    override suspend fun status(permission: Permission) = of(permission).status(permission)
+    override suspend fun request(permission: Permission) = of(permission).request(permission)
+    override suspend fun ask(permission: Permission) = of(permission).ask(permission)
+    override fun openSettings(permission: Permission) = of(permission).openSettings(permission)
+    override fun openAppSettings() {
+        appSettingsOpened++
+    }
+}
+
 class PermissionFlowTest {
 
     private val approximate = Limited(LimitedReason.ApproximateLocation)
     private val results = mutableListOf<PermissionResult>()
 
+    private fun result(status: PermissionStatus, end: End) = PermissionResult(mapOf(AnyPermission to status), end)
     private fun answered(status: PermissionStatus) = PermissionAnswer(status, isAnswered = true)
     private fun silent(status: PermissionStatus) = PermissionAnswer(status, isAnswered = false)
     private fun flow(system: FakeSystem, explainFirst: Boolean = false) =
@@ -70,14 +88,14 @@ class PermissionFlowTest {
 
         flow.start()
 
-        assertEquals(PermissionPrompt.Rationale, flow.prompt.value)
+        assertEquals(Kind.Rationale, flow.prompt.value?.kind)
         assertEquals(0, system.asked)
 
         flow.confirm()
 
         assertEquals(1, system.asked)
         assertNull(flow.prompt.value, "a no is left alone")
-        assertEquals(listOf(PermissionResult(Denied, End.Answered)), results)
+        assertEquals(listOf(result(Denied, End.Answered)), results)
     }
 
     @Test
@@ -90,7 +108,7 @@ class PermissionFlowTest {
         assertNull(flow.prompt.value)
         flow.start()
 
-        assertEquals(PermissionPrompt.Rationale, flow.prompt.value)
+        assertEquals(Kind.Rationale, flow.prompt.value?.kind)
         assertEquals(0, system.asked)
     }
 
@@ -104,7 +122,7 @@ class PermissionFlowTest {
         val refused = FakeSystem(PermanentlyDenied, silent(PermanentlyDenied))
         flow(refused, explainFirst = true).run {
             start()
-            assertEquals(PermissionPrompt.Settings, prompt.value)
+            assertEquals(Kind.Settings, prompt.value?.kind)
         }
     }
 
@@ -117,7 +135,7 @@ class PermissionFlowTest {
 
         assertEquals(1, system.asked)
         assertNull(flow.prompt.value)
-        assertEquals(listOf(PermissionResult(Denied, End.Answered)), results)
+        assertEquals(listOf(result(Denied, End.Answered)), results)
     }
 
     @Test
@@ -126,7 +144,7 @@ class PermissionFlowTest {
         val flow = flow(system)
 
         flow.start()
-        assertEquals(PermissionPrompt.Rationale, flow.prompt.value)
+        assertEquals(Kind.Rationale, flow.prompt.value?.kind)
         assertEquals(0, system.asked)
 
         flow.confirm()
@@ -134,7 +152,7 @@ class PermissionFlowTest {
         assertNull(flow.prompt.value, "who has just said no is left alone")
 
         flow.start()
-        assertEquals(PermissionPrompt.Settings, flow.prompt.value)
+        assertEquals(Kind.Settings, flow.prompt.value?.kind)
         flow.confirm()
         assertEquals(1, system.settingsOpened)
         assertNull(flow.prompt.value)
@@ -155,10 +173,10 @@ class PermissionFlowTest {
         val flow = flow(system)
 
         flow.start()
-        assertEquals(PermissionPrompt.Rationale, flow.prompt.value)
+        assertEquals(Kind.Rationale, flow.prompt.value?.kind)
 
         flow.confirm()
-        assertEquals(PermissionPrompt.Settings, flow.prompt.value)
+        assertEquals(Kind.Settings, flow.prompt.value?.kind)
     }
 
     @Test
@@ -167,12 +185,12 @@ class PermissionFlowTest {
         val flow = flow(system)
 
         flow.start()
-        assertEquals(PermissionPrompt.Upgrade, flow.prompt.value)
+        assertEquals(Kind.Upgrade, flow.prompt.value?.kind)
         flow.confirm()
         assertNull(flow.prompt.value, "the user chose to keep the part")
 
         flow.start()
-        assertEquals(PermissionPrompt.UpgradeInSettings, flow.prompt.value)
+        assertEquals(Kind.UpgradeInSettings, flow.prompt.value?.kind)
     }
 
     @Test
@@ -181,7 +199,7 @@ class PermissionFlowTest {
         val flow = flow(system)
 
         flow.start()
-        assertEquals(PermissionPrompt.Restricted, flow.prompt.value)
+        assertEquals(Kind.Restricted, flow.prompt.value?.kind)
         flow.confirm()
 
         assertNull(flow.prompt.value)
@@ -221,7 +239,7 @@ class PermissionFlowTest {
         gate.complete(Unit)
 
         assertEquals(1, system.asked)
-        assertEquals(listOf(PermissionResult(Granted, End.Answered)), results)
+        assertEquals(listOf(result(Granted, End.Answered)), results)
     }
 
     @Test
@@ -234,7 +252,7 @@ class PermissionFlowTest {
         flow.dismiss()
         flow.confirm()
 
-        assertEquals(listOf(PermissionResult(NotDetermined, End.Dismissed)), results)
+        assertEquals(listOf(result(NotDetermined, End.Dismissed)), results)
     }
 
     @Test
@@ -242,11 +260,11 @@ class PermissionFlowTest {
         val flow = flow(FakeSystem(NotDetermined, answered(approximate), answered(Granted)))
 
         flow.start()
-        assertEquals(PermissionPrompt.Upgrade, flow.prompt.value)
+        assertEquals(Kind.Upgrade, flow.prompt.value?.kind)
         assertEquals(emptyList(), results, "the user is not through yet")
         flow.confirm()
 
-        assertEquals(listOf(PermissionResult(Granted, End.Answered)), results)
+        assertEquals(listOf(result(Granted, End.Answered)), results)
     }
 
     @Test
@@ -256,7 +274,7 @@ class PermissionFlowTest {
         flow.start()
         flow.confirm()
 
-        assertEquals(listOf(PermissionResult(PermanentlyDenied, End.OpenedSettings)), results)
+        assertEquals(listOf(result(PermanentlyDenied, End.OpenedSettings)), results)
     }
 
     @Test
@@ -266,7 +284,7 @@ class PermissionFlowTest {
             val flow = flow(FakeSystem(Restricted, silent(Restricted)))
             flow.start()
             close(flow)
-            assertEquals(listOf(PermissionResult(Restricted, End.Dismissed)), results)
+            assertEquals(listOf(result(Restricted, End.Dismissed)), results)
         }
     }
 
@@ -274,14 +292,14 @@ class PermissionFlowTest {
     fun a_popup_from_a_saved_state_goes_on_to_its_result() {
         val system = FakeSystem(Denied, answered(Granted))
         val flow = PermissionFlow(
-            system, AnyPermission, CoroutineScope(Dispatchers.Unconfined), initialPrompt = PermissionPrompt.Rationale,
+            system, AnyPermission, CoroutineScope(Dispatchers.Unconfined), initialPrompt = PermissionPrompt(Kind.Rationale, listOf(AnyPermission)),
         ) { results += it }
 
         flow.start()
         assertEquals(0, system.asked, "it is still the old run")
         flow.confirm()
 
-        assertEquals(listOf(PermissionResult(Granted, End.Answered)), results)
+        assertEquals(listOf(result(Granted, End.Answered)), results)
     }
 
     @Test
@@ -296,7 +314,7 @@ class PermissionFlowTest {
         flow.start()
 
         assertEquals(1, results.size)
-        assertEquals(PermissionPrompt.Rationale, flow.prompt.value)
+        assertEquals(Kind.Rationale, flow.prompt.value?.kind)
     }
 
     @Test
@@ -312,6 +330,95 @@ class PermissionFlowTest {
         system.failure = null
         flow.start()
 
-        assertEquals(listOf(PermissionResult(Granted, End.Answered)), results)
+        assertEquals(listOf(result(Granted, End.Answered)), results)
     }
+
+    @Test
+    fun several_permissions_have_one_popup_and_one_result() {
+        val system = Systems(FakeSystem(NotDetermined, answered(Granted)), FakeSystem(NotDetermined, answered(Granted)))
+        val flow = flow(system, explainFirst = true)
+
+        flow.start()
+        assertEquals(PermissionPrompt(Kind.Rationale, listOf(Camera, Microphone)), flow.prompt.value)
+        flow.confirm()
+
+        assertNull(flow.prompt.value)
+        assertEquals(listOf(bothResult(Granted, Granted, End.Answered)), results)
+        assertEquals(Granted, results.single().status)
+    }
+
+    @Test
+    fun one_refusal_does_not_hold_back_the_other_permission() {
+        val system = Systems(FakeSystem(NotDetermined, answered(Denied)), FakeSystem(NotDetermined, answered(Granted)))
+        val flow = flow(system)
+
+        flow.start()
+
+        assertNull(flow.prompt.value, "a no is left alone")
+        assertEquals(listOf(bothResult(Denied, Granted, End.Answered)), results)
+        assertEquals(Denied, results.single().status)
+    }
+
+    @Test
+    fun a_popup_speaks_only_of_the_permission_it_is_for() {
+        val system = Systems(FakeSystem(PermanentlyDenied, silent(PermanentlyDenied)), FakeSystem(NotDetermined, answered(Granted)))
+        val flow = flow(system)
+
+        flow.start()
+        assertEquals(PermissionPrompt(Kind.Settings, listOf(Camera)), flow.prompt.value)
+        flow.confirm()
+
+        assertEquals(1, system.camera.settingsOpened)
+        assertEquals(listOf(bothResult(PermanentlyDenied, Granted, End.OpenedSettings)), results)
+    }
+
+    @Test
+    fun two_that_only_settings_can_change_open_the_page_of_the_app() {
+        val system = Systems(FakeSystem(PermanentlyDenied, silent(PermanentlyDenied)), FakeSystem(PermanentlyDenied, silent(PermanentlyDenied)))
+        val flow = flow(system)
+
+        flow.start()
+        assertEquals(PermissionPrompt(Kind.Settings, listOf(Camera, Microphone)), flow.prompt.value)
+        flow.confirm()
+
+        assertEquals(1, system.appSettingsOpened)
+    }
+
+    @Test
+    fun asking_once_more_leaves_the_one_alone_that_was_just_refused() {
+        val system = Systems(FakeSystem(NotDetermined, answered(Denied)), FakeSystem(NotDetermined, silent(NotDetermined), answered(Granted)))
+        val flow = flow(system)
+
+        flow.start()
+        assertEquals(PermissionPrompt(Kind.Rationale, listOf(Microphone)), flow.prompt.value)
+        flow.confirm()
+
+        assertEquals(1, system.camera.asked)
+        assertEquals(2, system.microphone.asked)
+        assertEquals(listOf(bothResult(Denied, Granted, End.Answered)), results)
+    }
+
+    @Test
+    fun after_one_refusal_the_popup_speaks_of_all_that_the_system_asks_next() {
+        val system = Systems(FakeSystem(Denied, answered(Granted)), FakeSystem(NotDetermined, answered(Granted)))
+        val flow = flow(system)
+
+        flow.start()
+
+        assertEquals(PermissionPrompt(Kind.Rationale, listOf(Camera, Microphone)), flow.prompt.value)
+    }
+
+    @Test
+    fun the_status_of_several_is_the_one_furthest_from_granted() {
+        assertEquals(PermanentlyDenied, bothResult(approximate, PermanentlyDenied, End.Answered).status)
+        assertEquals(approximate, bothResult(Granted, approximate, End.Answered).status)
+        assertEquals(Granted, bothResult(Granted, Granted, End.Answered).status)
+    }
+
+    private fun bothResult(camera: PermissionStatus, microphone: PermissionStatus, end: End) =
+        PermissionResult(mapOf(Camera to camera, Microphone to microphone), end)
+
+    private fun flow(systems: Systems, explainFirst: Boolean = false) = PermissionFlow(
+        systems, listOf(Camera, Microphone), CoroutineScope(Dispatchers.Unconfined), explainFirst,
+    ) { results += it }
 }
