@@ -63,7 +63,7 @@ internal class PersonalVoiceIosHandler : IosPermissionHandler {
 
     override val usageDescriptionKeys: List<String> = emptyList()
 
-    override suspend fun status(): PermissionStatus =
+    override fun statusNow(): PermissionStatus =
         if (!isSupported()) {
             PermissionStatus.Unavailable
         } else {

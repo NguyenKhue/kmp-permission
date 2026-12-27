@@ -7,6 +7,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import platform.Foundation.NSBundle
+import platform.Foundation.NSThread
 import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationOpenSettingsURLString
@@ -34,15 +35,15 @@ internal fun interface InfoPlist {
 }
 
 /**
- * Opens this app's page in the system Settings app.
+ * Opens a page of the system Settings app: that of one permission, or this app's for null.
  *
  * The same one-method seam as [InfoPlist]: driving the real Settings app is not something a unit
  * test can assert on, but a fake can count that the controller asked for it.
  */
 internal fun interface SettingsOpener {
 
-    /** Opens the app's Settings page; returns before the switch happens. */
-    fun open()
+    /** Opens [page], or the app's Settings page for null; returns before the switch happens. */
+    fun open(page: String?)
 
     companion object {
 
@@ -54,9 +55,9 @@ internal fun interface SettingsOpener {
          * overload and lets it fail silently when Settings cannot present it.
          */
         @OptIn(ExperimentalForeignApi::class)
-        val System: SettingsOpener = SettingsOpener {
+        val System: SettingsOpener = SettingsOpener { page ->
             dispatch_async(dispatch_get_main_queue()) {
-                val url = NSURL.URLWithString(UIApplicationOpenSettingsURLString)
+                val url = NSURL.URLWithString(page ?: UIApplicationOpenSettingsURLString)
                 if (url != null) {
                     UIApplication.sharedApplication.openURL(
                         url,
@@ -91,6 +92,12 @@ internal class IosPermissionController(
 
     private val mutex = Mutex()
 
+    // The handlers read their frameworks on the main thread only; elsewhere the caller has to wait.
+    override fun statusNow(permission: Permission): PermissionStatus? {
+        val handler = handlerOf(permission)
+        return if (NSThread.isMainThread) handler.statusNow() else null
+    }
+
     override suspend fun status(permission: Permission): PermissionStatus =
         withContext(mainDispatcher) { handlerOf(permission).status() }
 
@@ -109,8 +116,12 @@ internal class IosPermissionController(
         }
     }
 
+    override fun openSettings(permission: Permission) {
+        settings.open(handlerOf(permission).settingsUrl)
+    }
+
     override fun openAppSettings() {
-        settings.open()
+        settings.open(page = null)
     }
 
     /**

@@ -60,7 +60,7 @@ internal class BluetoothIosHandler : IosPermissionHandler {
     private var manager: CBCentralManager? = null
     private var delegate: BluetoothDelegate? = null
 
-    override suspend fun status(): PermissionStatus = bluetoothStatusOf(CBManager.authorization)
+    override fun statusNow(): PermissionStatus = bluetoothStatusOf(CBManager.authorization)
 
     override suspend fun prompt() {
         try {

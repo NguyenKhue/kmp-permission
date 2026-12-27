@@ -48,7 +48,7 @@ internal class CameraIosHandler : IosPermissionHandler {
 
     override val usageDescriptionKeys: List<String> = listOf("NSCameraUsageDescription")
 
-    override suspend fun status(): PermissionStatus =
+    override fun statusNow(): PermissionStatus =
         cameraStatusOf(
             AVCaptureDevice.authorizationStatusForMediaType(AVMediaTypeVideo),
         )

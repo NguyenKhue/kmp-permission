@@ -48,7 +48,7 @@ internal class ScreenTimeIosHandler(
 
     override val usageDescriptionKeys: List<String> = emptyList()
 
-    override suspend fun status(): PermissionStatus = screenTimeStatusOf(KPScreenTimeBridge.status())
+    override fun statusNow(): PermissionStatus = screenTimeStatusOf(KPScreenTimeBridge.status())
 
     override suspend fun prompt() {
         // FamilyControls reports on an arbitrary queue and may report twice; the callback hops to

@@ -3,11 +3,13 @@ package dev.lowtide.permission.notifications
 import android.Manifest
 import android.app.Application
 import android.app.NotificationManager
+import android.provider.Settings
 import dev.lowtide.permission.AndroidPermissionHandler
 import dev.lowtide.permission.PermissionStatus
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -56,5 +58,13 @@ class NotificationsPermissionHandlerTest {
         shadowOf(notificationManager).setNotificationsEnabled(false)
 
         assertNull(handler.grantedStatus(application))
+    }
+
+    @Test
+    fun settings_open_at_the_notifications_of_this_app() {
+        val page = assertNotNull(handler.settingsIntent(application))
+
+        assertEquals(Settings.ACTION_APP_NOTIFICATION_SETTINGS, page.action)
+        assertEquals(application.packageName, page.getStringExtra(Settings.EXTRA_APP_PACKAGE))
     }
 }

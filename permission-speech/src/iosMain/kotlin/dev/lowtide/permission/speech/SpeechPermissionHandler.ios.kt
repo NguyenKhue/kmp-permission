@@ -50,7 +50,7 @@ internal class SpeechIosHandler : IosPermissionHandler {
 
     override val usageDescriptionKeys: List<String> = listOf("NSSpeechRecognitionUsageDescription")
 
-    override suspend fun status(): PermissionStatus = runCatching {
+    override fun statusNow(): PermissionStatus = runCatching {
         speechStatusOf(SFSpeechRecognizer.authorizationStatus())
     }.getOrElse { error ->
         NSLog(

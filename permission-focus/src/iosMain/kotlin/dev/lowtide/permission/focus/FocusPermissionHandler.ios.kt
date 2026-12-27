@@ -61,7 +61,7 @@ internal class FocusIosHandler : IosPermissionHandler {
 
     override val usageDescriptionKeys: List<String> = listOf("NSFocusStatusUsageDescription")
 
-    override suspend fun status(): PermissionStatus =
+    override fun statusNow(): PermissionStatus =
         if (!isSupported()) {
             PermissionStatus.Unavailable
         } else {

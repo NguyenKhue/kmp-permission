@@ -47,7 +47,7 @@ internal class AlarmIosHandler : IosPermissionHandler {
 
     override val usageDescriptionKeys: List<String> = listOf("NSAlarmKitUsageDescription")
 
-    override suspend fun status(): PermissionStatus = alarmStatusOf(KPAlarmBridge.status())
+    override fun statusNow(): PermissionStatus = alarmStatusOf(KPAlarmBridge.status())
 
     override suspend fun prompt() {
         // AlarmKit answers on an arbitrary queue and may call back twice; the completion hops to

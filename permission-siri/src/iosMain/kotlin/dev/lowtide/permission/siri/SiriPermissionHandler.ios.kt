@@ -54,7 +54,7 @@ internal class SiriIosHandler : IosPermissionHandler {
 
     override val usageDescriptionKeys: List<String> = listOf("NSSiriUsageDescription")
 
-    override suspend fun status(): PermissionStatus = runCatching {
+    override fun statusNow(): PermissionStatus = runCatching {
         siriStatusOf(INPreferences.siriAuthorizationStatus())
     }.getOrElse { error ->
         NSLog(

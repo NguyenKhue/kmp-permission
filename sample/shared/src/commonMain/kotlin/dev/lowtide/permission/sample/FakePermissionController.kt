@@ -19,8 +19,8 @@ import kotlinx.coroutines.flow.update
  * - Granted, PermanentlyDenied, Limited, Restricted and Unavailable do not change: no prompt
  *   is shown
  *
- * Statuses are keyed by [samplePermissions], the same list the screen lists. [openAppSettings] plays
- * the user turning every permission on in the Settings app.
+ * Statuses are keyed by [samplePermissions], the same list the screen lists. [openSettings] plays
+ * the user turning that permission on in the Settings app, and [openAppSettings] all of them.
  */
 public class FakePermissionController : PermissionController {
 
@@ -32,8 +32,10 @@ public class FakePermissionController : PermissionController {
     /** Every status at once, for the screen to observe. */
     public val all: StateFlow<Map<Permission, PermissionStatus>> = statuses.asStateFlow()
 
-    override suspend fun status(permission: Permission): PermissionStatus =
+    override fun statusNow(permission: Permission): PermissionStatus =
         statuses.value[permission] ?: PermissionStatus.NotDetermined
+
+    override suspend fun status(permission: Permission): PermissionStatus = statusNow(permission)
 
     override suspend fun request(permission: Permission): PermissionStatus {
         delay(PROMPT_MILLIS) // the time a real prompt is on screen
@@ -54,6 +56,10 @@ public class FakePermissionController : PermissionController {
             current + (permission to next)
         }
         return status(permission)
+    }
+
+    override fun openSettings(permission: Permission) {
+        statuses.update { current -> current + (permission to PermissionStatus.Granted) }
     }
 
     override fun openAppSettings() {

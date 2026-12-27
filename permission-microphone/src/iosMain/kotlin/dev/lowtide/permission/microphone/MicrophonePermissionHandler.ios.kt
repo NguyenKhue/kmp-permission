@@ -45,7 +45,7 @@ internal class MicrophoneIosHandler : IosPermissionHandler {
 
     override val usageDescriptionKeys: List<String> = listOf("NSMicrophoneUsageDescription")
 
-    override suspend fun status(): PermissionStatus =
+    override fun statusNow(): PermissionStatus =
         microphoneStatusOf(AVAudioApplication.sharedInstance.recordPermission)
 
     override suspend fun prompt() {

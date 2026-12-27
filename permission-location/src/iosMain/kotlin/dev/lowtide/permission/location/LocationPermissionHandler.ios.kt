@@ -106,7 +106,7 @@ internal class LocationIosHandler : IosPermissionHandler {
 
     private val waiter = PromptWaiter()
 
-    override suspend fun status(): PermissionStatus {
+    override fun statusNow(): PermissionStatus {
         // CLAccuracyAuthorization is a Kotlin enum, so a case from a newer iOS throws at the
         // interop boundary instead of arriving as an unknown number. Full accuracy is the safe
         // fold: it never claims more access than the app really has.
@@ -159,7 +159,7 @@ internal class LocationAlwaysIosHandler : IosPermissionHandler {
 
     private val waiter = PromptWaiter()
 
-    override suspend fun status(): PermissionStatus =
+    override fun statusNow(): PermissionStatus =
         locationAlwaysStatusOf(SharedLocationManager.manager.authorizationStatus)
 
     override fun canPrompt(current: PermissionStatus): Boolean = when {
@@ -231,7 +231,7 @@ internal class PreciseLocationIosHandler(
 
     private val waiter = PromptWaiter()
 
-    override suspend fun status(): PermissionStatus {
+    override fun statusNow(): PermissionStatus {
         if (!isPreciseLocationSupported()) return PermissionStatus.Unavailable
         val reduced = runCatching {
             SharedLocationManager.manager.accuracyAuthorization ==

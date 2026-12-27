@@ -4,6 +4,9 @@ android-compileSdk = "37"
 # Compose 1.13 needs android-37.1+ to compile against; kept in step with kmp-app-template.
 android-compileSdkMinor = "2"
 android-minSdk = "24"
+# What an app has to compile against to use the library: what activity and core ask for, not what
+# this build uses. The Android Gradle plugin would otherwise write our own compileSdk into the AARs.
+android-minCompileSdk = "36"
 android-targetSdk = "37"
 
 kotlin = "2.5.0"

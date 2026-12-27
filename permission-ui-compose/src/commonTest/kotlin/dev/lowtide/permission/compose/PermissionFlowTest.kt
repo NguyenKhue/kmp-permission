@@ -36,6 +36,8 @@ internal class FakeSystem(
     var settingsOpened = 0
     var gate: CompletableDeferred<Unit>? = null
 
+    override fun statusNow(permission: Permission): PermissionStatus = status
+
     override suspend fun status(permission: Permission): PermissionStatus = status
 
     override suspend fun request(permission: Permission): PermissionStatus = ask(permission).status
@@ -46,9 +48,11 @@ internal class FakeSystem(
         return left.removeAt(0).also { status = it.status }
     }
 
-    override fun openAppSettings() {
+    override fun openSettings(permission: Permission) {
         settingsOpened++
     }
+
+    override fun openAppSettings() = error("the flow knows its permission")
 }
 
 class PermissionFlowTest {

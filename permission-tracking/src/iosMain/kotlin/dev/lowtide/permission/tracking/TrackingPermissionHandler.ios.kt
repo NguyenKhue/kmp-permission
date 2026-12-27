@@ -52,7 +52,7 @@ internal class TrackingIosHandler : IosPermissionHandler {
 
     override val usageDescriptionKeys: List<String> = listOf("NSUserTrackingUsageDescription")
 
-    override suspend fun status(): PermissionStatus =
+    override fun statusNow(): PermissionStatus =
         trackingStatusOf(ATTrackingManager.trackingAuthorizationStatus)
 
     override suspend fun prompt() {

@@ -260,12 +260,26 @@ flow.prompt?.let { prompt ->
 
 - `explainFirst` is for a button that does not say itself why it needs the permission. It is one tap
   more, but a "not now" in the app's popup costs none of the few times the system asks.
-- `onOpenSettings` replaces the app's Settings page with a closer one, such as Android's
-  notification page.
+- "Open Settings" goes to the page where that permission can be changed: the app's notifications
+  for `NotificationsPermission`, the app's own page for the rest. `onOpenSettings` is for an app
+  that has to do more than that.
 - The flow of `rememberPermissionFlow` ends with its screen. An open popup survives a rotation; a
   request that has to outlive the screen belongs to a `PermissionFlow` in a ViewModel's scope.
 - Without Compose, `PermissionController.ask` returns the status together with `isAnswered`, which
   tells a refusal from a system that showed nothing.
+
+**The status without waiting.** `status()` suspends, because some iOS frameworks answer through a
+callback. `statusNow()` does not, for the first frame of a screen or a service that has to decide
+before it starts. It is null when the system does not say it at once:
+
+```kotlin
+if (controller.statusNow(LocationPermission)?.isGranted == true) startRide()
+```
+
+| `statusNow()` | Android | iOS |
+|---|---|---|
+| On the main thread | Always a status | Null for notifications, Health, HomeKit, local network, Game Center friends, cellular plan and the four that ask through a waiting Swift framework (workout, finance, critical messaging, trust insights) |
+| On another thread | `Granted`, `Limited`, `Unavailable` and `Restricted`; null when it was refused or never asked | Null |
 
 **Adopting the library in an app that already has users.** Android does not say that a permission
 was refused for good before the library was there: the first request shows no dialog and reads

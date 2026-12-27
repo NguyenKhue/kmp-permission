@@ -54,7 +54,7 @@ internal class ContactsIosHandler : IosPermissionHandler {
 
     private val store = CNContactStore()
 
-    override suspend fun status(): PermissionStatus =
+    override fun statusNow(): PermissionStatus =
         contactsStatusOf(
             CNContactStore.authorizationStatusForEntityType(CNEntityType.CNEntityTypeContacts),
         )
@@ -86,7 +86,7 @@ internal class UnavailableIosHandler : IosPermissionHandler {
 
     override val usageDescriptionKeys: List<String> = emptyList()
 
-    override suspend fun status(): PermissionStatus = PermissionStatus.Unavailable
+    override fun statusNow(): PermissionStatus = PermissionStatus.Unavailable
 
     override suspend fun prompt() = Unit
 }

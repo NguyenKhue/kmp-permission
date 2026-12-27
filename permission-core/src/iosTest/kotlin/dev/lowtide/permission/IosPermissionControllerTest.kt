@@ -3,8 +3,10 @@ package dev.lowtide.permission
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -12,6 +14,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 
 /**
  * The controller rules of [IosPermissionController], driven through a fake [IosPermissionHandler]
@@ -162,9 +165,46 @@ class IosPermissionControllerTest {
     fun open_app_settings_uses_the_opener() = runTest {
         var opened = 0
 
-        iosController(settings = SettingsOpener { opened++ }).openAppSettings()
+        iosController(settings = SettingsOpener { page ->
+            assertNull(page)
+            opened++
+        }).openAppSettings()
 
         assertEquals(1, opened)
+    }
+
+    @Test
+    fun open_settings_uses_the_page_of_the_permission() = runTest {
+        val opened = mutableListOf<String?>()
+        val controller = iosController(settings = SettingsOpener { opened += it })
+
+        controller.openSettings(FakePermission(FakeHandler(settingsUrl = "app-settings:test")))
+        controller.openSettings(FakePermission(FakeHandler()))
+
+        assertEquals(listOf("app-settings:test", null), opened)
+    }
+
+    @Test
+    fun a_framework_with_a_property_is_read_at_once_and_when_waited_for() = runTest {
+        val permission = FakePermission(PropertyHandler)
+
+        assertEquals(PermissionStatus.Granted, iosController().statusNow(permission))
+        assertEquals(PermissionStatus.Granted, iosController().status(permission))
+    }
+
+    @Test
+    fun a_framework_that_calls_back_has_no_answer_yet() = runTest {
+        val handler = FakeHandler(current = PermissionStatus.Granted)
+
+        assertNull(iosController().statusNow(FakePermission(handler)))
+        assertEquals(0, handler.statusReads)
+    }
+
+    @Test
+    fun off_the_main_thread_there_is_no_answer_at_once() = runTest {
+        val controller = iosController()
+
+        assertNull(withContext(Dispatchers.Default) { controller.statusNow(FakePermission(PropertyHandler)) })
     }
 
     private fun TestScope.iosController(
@@ -181,6 +221,7 @@ class IosPermissionControllerTest {
 private class FakeHandler(
     override val usageDescriptionKeys: List<String> = emptyList(),
     var current: PermissionStatus = PermissionStatus.NotDetermined,
+    override val settingsUrl: String? = null,
 ) : IosPermissionHandler {
 
     var prompts: Int = 0
@@ -198,6 +239,13 @@ private class FakeHandler(
         gate?.await()
         onPrompt(this)
     }
+}
+
+/** A framework whose status is a property, as most are. */
+private object PropertyHandler : IosPermissionHandler {
+    override val usageDescriptionKeys: List<String> = emptyList()
+    override fun statusNow(): PermissionStatus = PermissionStatus.Granted
+    override suspend fun prompt() = Unit
 }
 
 /** A permission whose handler the test chooses, standing in for a permission-* module's object. */

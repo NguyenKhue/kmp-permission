@@ -68,7 +68,7 @@ internal class WalletBackgroundPassesIosHandler : IosPermissionHandler {
 
     private val library: PKPassLibrary by lazy { PKPassLibrary() }
 
-    override suspend fun status(): PermissionStatus {
+    override fun statusNow(): PermissionStatus {
         if (!isSupported() || !PKPassLibrary.isPassLibraryAvailable()) {
             return PermissionStatus.Unavailable
         }

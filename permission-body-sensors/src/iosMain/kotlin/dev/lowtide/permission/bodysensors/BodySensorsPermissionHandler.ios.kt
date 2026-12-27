@@ -20,7 +20,7 @@ internal class UnavailableIosHandler : IosPermissionHandler {
 
     override val usageDescriptionKeys: List<String> = emptyList()
 
-    override suspend fun status(): PermissionStatus = PermissionStatus.Unavailable
+    override fun statusNow(): PermissionStatus = PermissionStatus.Unavailable
 
     override suspend fun prompt() = Unit
 }

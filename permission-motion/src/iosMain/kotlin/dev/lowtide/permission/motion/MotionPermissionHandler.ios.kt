@@ -58,7 +58,7 @@ internal class MotionIosHandler : IosPermissionHandler {
     // Non-null only while a prompt is awaited: the query needs its manager alive to report.
     private var manager: CMMotionActivityManager? = null
 
-    override suspend fun status(): PermissionStatus =
+    override fun statusNow(): PermissionStatus =
         if (!CMMotionActivityManager.isActivityAvailable()) {
             PermissionStatus.Unavailable
         } else {

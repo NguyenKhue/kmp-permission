@@ -1,6 +1,7 @@
 package dev.lowtide.permission
 
 import android.content.Context
+import android.content.Intent
 
 /**
  * What an Android permission module tells [AndroidPermissionController] about its permission.
@@ -73,4 +74,11 @@ public interface AndroidPermissionHandler : PermissionHandler {
      * when it has none.
      */
     public fun grantedStatus(context: Context): PermissionStatus?
+
+    /**
+     * The Settings page where this permission itself can be changed, null for the app's own page.
+     *
+     * A device without that page falls back to the app's page, so the module need not check.
+     */
+    public fun settingsIntent(context: Context): Intent? = null
 }

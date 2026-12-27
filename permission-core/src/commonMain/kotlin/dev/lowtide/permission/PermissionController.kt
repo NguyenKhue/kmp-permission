@@ -10,6 +10,17 @@ package dev.lowtide.permission
  * [PermissionStatus] values and writes no platform branches.
  */
 public interface PermissionController {
+    /**
+     * Where [permission] stands, without waiting, or null when the system does not say it at once.
+     *
+     * For the first frame of a screen, or a service that has to decide before it starts. On the
+     * main thread it is null only for the few iOS permissions whose framework answers through a
+     * callback, such as notifications. On another thread Android still knows a granted permission
+     * at once, but not how one was refused, and iOS knows nothing. [status] always has an answer.
+     */
+    public fun statusNow(permission: Permission): PermissionStatus?
+
+    /** Where [permission] stands, waiting for the system where it has to. */
     public suspend fun status(permission: Permission): PermissionStatus
 
     /**
@@ -32,6 +43,14 @@ public interface PermissionController {
         val after = request(permission)
         return PermissionAnswer(after, isAnswered = after != before)
     }
+
+    /**
+     * Opens the page of the system Settings app where [permission] can be changed.
+     *
+     * That is the permission's own page where the system has one (notifications), and otherwise
+     * this app's page, as [openAppSettings].
+     */
+    public fun openSettings(permission: Permission)
 
     /** Opens this app's page in the system Settings app. */
     public fun openAppSettings()

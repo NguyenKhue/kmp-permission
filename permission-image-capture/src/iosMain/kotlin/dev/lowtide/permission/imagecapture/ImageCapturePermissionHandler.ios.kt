@@ -65,7 +65,7 @@ internal class ImageCaptureIosHandler(
 
     private val browser: ICDeviceBrowser by lazy { ICDeviceBrowser() }
 
-    override suspend fun status(): PermissionStatus {
+    override fun statusNow(): PermissionStatus {
         if (!isSupported()) return PermissionStatus.Unavailable
         val raw = if (control) {
             browser.controlAuthorizationStatus

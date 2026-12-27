@@ -1,3 +1,5 @@
+import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension
+
 plugins {
     alias(libs.plugins.androidApplication) apply false
     alias(libs.plugins.androidMultiplatformLibrary) apply false
@@ -14,6 +16,12 @@ allprojects {
 // GitHub Packages of NguyenKhue/kmp-permission. CI publishes with its own GITHUB_TOKEN; a person
 // publishing by hand puts gpr.user / gpr.key in ~/.gradle/gradle.properties. Never in this repo.
 subprojects {
+    plugins.withId("com.android.kotlin.multiplatform.library") {
+        val kotlin = extensions.getByName("kotlin") as ExtensionAware
+        kotlin.extensions.configure<KotlinMultiplatformAndroidLibraryExtension>("android") {
+            aarMetadata { minCompileSdk = rootProject.libs.versions.android.minCompileSdk.get().toInt() }
+        }
+    }
     plugins.withId("maven-publish") {
         extensions.configure<PublishingExtension> {
             repositories {

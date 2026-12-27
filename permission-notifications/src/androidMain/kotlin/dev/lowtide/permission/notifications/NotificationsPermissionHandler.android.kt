@@ -2,7 +2,9 @@ package dev.lowtide.permission.notifications
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.os.Build
+import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
 import dev.lowtide.permission.AndroidPermissionHandler
 import dev.lowtide.permission.PermissionHandler
@@ -36,4 +38,11 @@ private object AndroidNotificationsPermissionHandler : AndroidPermissionHandler 
         } else {
             null
         }
+
+    override fun settingsIntent(context: Context): Intent =
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            // The names that API 24 and 25 read, from before the extra above was public.
+            .putExtra("app_package", context.packageName)
+            .putExtra("app_uid", context.applicationInfo.uid)
 }

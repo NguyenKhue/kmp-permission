@@ -98,7 +98,7 @@ internal class SensorKitIosHandler(
 
     override val usageDescriptionKeys: List<String> = emptyList()
 
-    override suspend fun status(): PermissionStatus {
+    override fun statusNow(): PermissionStatus {
         if (!isSupported()) return PermissionStatus.Unavailable
         val supported = supportedSensors()
         if (supported.isEmpty()) return PermissionStatus.Unavailable

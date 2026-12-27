@@ -357,8 +357,8 @@ private fun SampleScreen(controller: PermissionController) {
                         readTick++
                     },
                     onOpenSettings = {
-                        provided.openAppSettings()
-                        lastResult = "openAppSettings(${permission.label()})"
+                        provided.openSettings(permission)
+                        lastResult = "openSettings(${permission.label()})"
                         // The real controller re-reads on resume; the fake changes at once.
                         readTick++
                     },
@@ -379,7 +379,8 @@ private fun PermissionRow(
     onAnswer: (PermissionStatus) -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    var status by remember { mutableStateOf<PermissionStatus?>(null) }
+    // The first frame already has the status; null only where iOS has to be waited for.
+    var status by remember { mutableStateOf(controller.statusNow(permission)) }
     LaunchedEffect(permission, readTick) { status = controller.status(permission) }
     val flow = rememberPermissionFlow(permission, controller, explainsFirst, onOpenSettings, onAnswer)
     flow.prompt?.let { prompt ->

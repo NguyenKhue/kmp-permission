@@ -97,7 +97,7 @@ internal class BiometricsIosHandler : IosPermissionHandler {
 
     override val usageDescriptionKeys: List<String> = listOf("NSFaceIDUsageDescription")
 
-    override suspend fun status(): PermissionStatus {
+    override fun statusNow(): PermissionStatus {
         val context = LAContext()
         // canEvaluatePolicy does not show anything; it only fills the error pointer. A context from
         // a newer iOS that reports an unknown biometry type is handled by the mapping.

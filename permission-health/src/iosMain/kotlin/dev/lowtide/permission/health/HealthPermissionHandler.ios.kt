@@ -179,7 +179,7 @@ internal object GrantedIosHandler : IosPermissionHandler {
 
     override val usageDescriptionKeys: List<String> = emptyList()
 
-    override suspend fun status(): PermissionStatus = PermissionStatus.Granted
+    override fun statusNow(): PermissionStatus = PermissionStatus.Granted
 
     override suspend fun prompt() = Unit
 }

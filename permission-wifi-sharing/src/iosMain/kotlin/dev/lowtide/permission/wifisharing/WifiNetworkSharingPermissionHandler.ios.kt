@@ -24,7 +24,7 @@ internal class WifiSharingIosHandler : IosPermissionHandler {
 
     override val usageDescriptionKeys: List<String> = emptyList()
 
-    override suspend fun status(): PermissionStatus = wifiSharingStatus()
+    override fun statusNow(): PermissionStatus = wifiSharingStatus()
 
     override suspend fun prompt() {
         // Never reached: the controller only prompts when the status is NotDetermined, and this

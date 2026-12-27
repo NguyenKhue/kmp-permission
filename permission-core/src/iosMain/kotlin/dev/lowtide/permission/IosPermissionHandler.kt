@@ -10,7 +10,7 @@ package dev.lowtide.permission
  * everywhere — the Info.plist check, one prompt at a time, the main thread, and re-reading the
  * status after a prompt.
  *
- * [status] and [prompt] are called on the main thread, so a handler may use its framework without
+ * Every member is called on the main thread, so a handler may use its framework without
  * worrying about which thread the caller came from.
  */
 @PermissionModuleApi
@@ -26,12 +26,20 @@ public interface IosPermissionHandler : PermissionHandler {
     public val usageDescriptionKeys: List<String>
 
     /**
-     * The framework's current answer, as one of the seven [PermissionStatus] values.
+     * The framework's current answer, as one of the seven [PermissionStatus] values, or null when
+     * the framework only answers through a callback.
      *
      * A value this version does not know (Apple added an enum case) is mapped by the handler to
      * the closest safe state and logged, never returned as a guess.
+     *
+     * A handler overrides either this or [status]: most frameworks have a property to read, and
+     * then [status] needs nothing of its own.
      */
-    public suspend fun status(): PermissionStatus
+    public fun statusNow(): PermissionStatus? = null
+
+    /** The same answer as [statusNow], for a framework that has to be waited for. */
+    public suspend fun status(): PermissionStatus =
+        checkNotNull(statusNow()) { "${this::class.simpleName} overrides neither statusNow() nor status()" }
 
     /**
      * Whether [prompt] can still show anything from [current].
@@ -51,4 +59,7 @@ public interface IosPermissionHandler : PermissionHandler {
      * refusal and an error).
      */
     public suspend fun prompt()
+
+    /** The URL of the Settings page where this permission itself can be changed, null for the app's page. */
+    public val settingsUrl: String? get() = null
 }

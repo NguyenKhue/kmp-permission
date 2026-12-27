@@ -36,7 +36,7 @@ public class PermissionFlow(
     private val scope: CoroutineScope,
     private val explainFirst: Boolean = false,
     initialPrompt: PermissionPrompt? = null,
-    private val onOpenSettings: () -> Unit = controller::openAppSettings,
+    private val onOpenSettings: () -> Unit = { controller.openSettings(permission) },
     private val onAnswer: (PermissionStatus) -> Unit = {},
 ) {
 
@@ -121,7 +121,7 @@ internal fun promptAfter(before: PermissionStatus, answer: PermissionAnswer): Pe
  * the system asks. Leave it off where the screen itself already gives the reason.
  *
  * [controller] is the one the host provided through [LocalPermissionController]. [onOpenSettings]
- * replaces the app's Settings page where a closer one exists, such as Android's notification page.
+ * is only for an app that has to do more than open the page where [permission] can be changed.
  */
 @Composable
 public fun rememberPermissionFlow(
@@ -130,7 +130,7 @@ public fun rememberPermissionFlow(
         "No PermissionController: provide one through LocalPermissionController, or pass it."
     },
     explainFirst: Boolean = false,
-    onOpenSettings: () -> Unit = controller::openAppSettings,
+    onOpenSettings: () -> Unit = { controller.openSettings(permission) },
     onAnswer: (PermissionStatus) -> Unit = {},
 ): PermissionFlow {
     val scope = rememberCoroutineScope()

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Looper
 import android.provider.Settings
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -41,21 +42,28 @@ internal class AndroidPermissionController(
 
     private val appContext: Context = context.applicationContext
 
-    override suspend fun status(permission: Permission): PermissionStatus {
+    override suspend fun status(permission: Permission): PermissionStatus =
+        statusNow(permission) ?: withContext(Dispatchers.Main.immediate) {
+            checkNotNull(statusNow(permission)) { "on the main thread there is always a status" }
+        }
+
+    override fun statusNow(permission: Permission): PermissionStatus? {
         val handler = handlerOf(permission)
 
         if (!handler.isAvailable(appContext)) return PermissionStatus.Unavailable
         if (handler.isRestricted(appContext)) return PermissionStatus.Restricted
         // Background location cannot be asked before foreground location: while the prerequisite
         // is missing, its status is the honest answer for this permission too.
-        unmetPrerequisite(handler)?.let { prerequisite -> return status(prerequisite) }
+        unmetPrerequisite(handler)?.let { prerequisite -> return statusNow(prerequisite) }
         handler.grantedStatus(appContext)?.let { return it }
 
         val requested = requestedDeclared(handler)
         // No runtime dialog on this API level (notifications below 33): the prompt will never
         // show, so only the Settings app can change it.
         if (requested.isEmpty()) return PermissionStatus.PermanentlyDenied
-        if (hasRationale(requested)) return PermissionStatus.Denied
+        // Only the Activity tells a first refusal from the rest, and it is there on main only.
+        if (!Looper.getMainLooper().isCurrentThread) return null
+        if (explainedNow(requested).isNotEmpty()) return PermissionStatus.Denied
         if (flags.isSet(handler.flagKey)) return PermissionStatus.PermanentlyDenied
         return PermissionStatus.NotDetermined
     }
@@ -108,6 +116,15 @@ internal class AndroidPermissionController(
         return PermissionAnswer(status(permission), isAnswered = accessAfter != accessBefore)
     }
 
+    override fun openSettings(permission: Permission) {
+        val own = handlerOf(permission).settingsIntent(appContext) ?: return openAppSettings()
+        try {
+            appContext.startActivity(own.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: ActivityNotFoundException) {
+            openAppSettings()
+        }
+    }
+
     override fun openAppSettings() {
         val details = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
             .setData(Uri.fromParts("package", appContext.packageName, null))
@@ -153,9 +170,9 @@ internal class AndroidPermissionController(
      * The [AndroidPermissionHandler.prerequisite] while it blocks the permission, null when there
      * is none or it is already `Granted`/`Limited`.
      */
-    private suspend fun unmetPrerequisite(handler: AndroidPermissionHandler): Permission? {
+    private fun unmetPrerequisite(handler: AndroidPermissionHandler): Permission? {
         val prerequisite = handler.prerequisite ?: return null
-        return when (status(prerequisite)) {
+        return when (statusNow(prerequisite)) {
             PermissionStatus.Granted, is PermissionStatus.Limited -> null
             else -> prerequisite
         }
@@ -172,26 +189,21 @@ internal class AndroidPermissionController(
         granted = permissions.filterTo(mutableSetOf()) {
             ContextCompat.checkSelfPermission(appContext, it) == PackageManager.PERMISSION_GRANTED
         },
-        explained = explained(permissions),
+        explained = withContext(Dispatchers.Main.immediate) { explainedNow(permissions) },
     )
-
-    private suspend fun hasRationale(permissions: List<String>): Boolean =
-        explained(permissions).isNotEmpty()
 
     /**
      * Those of [permissions] with a rationale, as the public API reports it; no started Activity
      * reads as no rationale.
      *
-     * On main because [ActivityTracker] is main-thread only, and `status()` may be called from any
-     * dispatcher.
+     * Call it on main, because [ActivityTracker] is main-thread only.
      */
-    private suspend fun explained(permissions: List<String>): Set<String> =
-        withContext(Dispatchers.Main.immediate) {
-            val activity = tracker.top() ?: return@withContext emptySet()
-            permissions.filterTo(mutableSetOf()) {
-                ActivityCompat.shouldShowRequestPermissionRationale(activity, it)
-            }
+    private fun explainedNow(permissions: List<String>): Set<String> {
+        val activity = tracker.top() ?: return emptySet()
+        return permissions.filterTo(mutableSetOf()) {
+            ActivityCompat.shouldShowRequestPermissionRationale(activity, it)
         }
+    }
 
     /**
      * Fails when the app's manifest does not declare one of [permissions].

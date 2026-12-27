@@ -53,7 +53,7 @@ internal class PhotosIosHandler : IosPermissionHandler {
 
     override val usageDescriptionKeys: List<String> = listOf("NSPhotoLibraryUsageDescription")
 
-    override suspend fun status(): PermissionStatus =
+    override fun statusNow(): PermissionStatus =
         photosStatusOf(PHPhotoLibrary.authorizationStatusForAccessLevel(PHAccessLevelReadWrite))
 
     override suspend fun prompt() {
@@ -91,7 +91,7 @@ internal class PhotosAddOnlyIosHandler : IosPermissionHandler {
     override val usageDescriptionKeys: List<String> =
         listOf("NSPhotoLibraryAddUsageDescription")
 
-    override suspend fun status(): PermissionStatus =
+    override fun statusNow(): PermissionStatus =
         photosStatusOf(PHPhotoLibrary.authorizationStatusForAccessLevel(PHAccessLevelAddOnly))
 
     override suspend fun prompt() {

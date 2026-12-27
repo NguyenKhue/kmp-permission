@@ -66,7 +66,7 @@ internal class RemindersIosHandler : IosPermissionHandler {
     // Written on the main thread only: prompt() runs there and the completion hops back to it.
     private var store: EKEventStore? = null
 
-    override suspend fun status(): PermissionStatus =
+    override fun statusNow(): PermissionStatus =
         remindersStatusOf(
             EKEventStore.authorizationStatusForEntityType(EKEntityType.EKEntityTypeReminder),
         )

@@ -6,8 +6,12 @@ import dev.lowtide.permission.IosPermissionHandler
 import dev.lowtide.permission.LimitedReason
 import dev.lowtide.permission.PermissionHandler
 import dev.lowtide.permission.PermissionStatus
+import kotlinx.cinterop.cValue
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.NSLog
+import platform.Foundation.NSOperatingSystemVersion
+import platform.Foundation.NSProcessInfo
+import platform.UIKit.UIApplicationOpenNotificationSettingsURLString
 import platform.UserNotifications.UNAuthorizationOptionAlert
 import platform.UserNotifications.UNAuthorizationOptionBadge
 import platform.UserNotifications.UNAuthorizationOptionSound
@@ -56,6 +60,10 @@ internal class NotificationsIosHandler : IosPermissionHandler {
 
     override val usageDescriptionKeys: List<String> = emptyList()
 
+    /** The page of the app's notifications, which Settings has from iOS 16. */
+    override val settingsUrl: String?
+        get() = if (hasNotificationPage()) UIApplicationOpenNotificationSettingsURLString else null
+
     override fun canPrompt(current: PermissionStatus): Boolean =
         current == PermissionStatus.NotDetermined ||
             current == PermissionStatus.Limited(LimitedReason.ProvisionalNotifications)
@@ -91,5 +99,10 @@ internal class NotificationsIosHandler : IosPermissionHandler {
                 }
         }
 }
+
+private fun hasNotificationPage(): Boolean =
+    NSProcessInfo.processInfo.isOperatingSystemAtLeastVersion(
+        cValue<NSOperatingSystemVersion> { majorVersion = 16; minorVersion = 0; patchVersion = 0 },
+    )
 
 internal actual fun notificationsHandler(): PermissionHandler = NotificationsIosHandler()

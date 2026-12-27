@@ -47,7 +47,7 @@ internal class MediaLibraryIosHandler : IosPermissionHandler {
 
     override val usageDescriptionKeys: List<String> = listOf("NSAppleMusicUsageDescription")
 
-    override suspend fun status(): PermissionStatus =
+    override fun statusNow(): PermissionStatus =
         mediaLibraryStatusOf(MPMediaLibrary.authorizationStatus())
 
     override suspend fun prompt() {

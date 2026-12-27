@@ -3,10 +3,13 @@ package dev.lowtide.permission
 import android.Manifest
 import android.app.Activity
 import android.app.Application
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Looper
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
@@ -417,6 +420,80 @@ class AndroidPermissionControllerTest {
         assertEquals(PermissionStatus.Granted, completed(deferred))
     }
 
+    @Test
+    fun the_status_is_there_without_waiting() {
+        declareCamera()
+        assertEquals(PermissionStatus.NotDetermined, controller.statusNow(TestPermission))
+
+        flags.set(TestHandler.flagKey)
+        assertEquals(PermissionStatus.PermanentlyDenied, controller.statusNow(TestPermission))
+
+        shadowOf(application).grantPermissions(Manifest.permission.CAMERA)
+        assertEquals(PermissionStatus.Granted, controller.statusNow(TestPermission))
+    }
+
+    @Test
+    fun off_the_main_thread_only_a_grant_is_known_at_once() {
+        declareCamera()
+        assertNull(offMain { controller.statusNow(TestPermission) })
+
+        shadowOf(application).grantPermissions(Manifest.permission.CAMERA)
+        assertEquals(PermissionStatus.Granted, offMain { controller.statusNow(TestPermission) })
+    }
+
+    @Test
+    fun waiting_off_the_main_thread_tells_how_it_was_refused() {
+        declareCamera()
+        startActivity()
+        setRationale(true)
+
+        val deferred = CoroutineScope(Dispatchers.Default).async { controller.status(TestPermission) }
+        val end = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+        while (!deferred.isCompleted && System.nanoTime() < end) {
+            idle()
+            Thread.sleep(1)
+        }
+
+        assertEquals(PermissionStatus.Denied, completed(deferred))
+    }
+
+    @Test
+    fun settings_open_at_the_page_of_the_permission() {
+        TestHandler.settings = Intent("test.PAGE")
+
+        controller.openSettings(TestPermission)
+
+        assertEquals("test.PAGE", shadowOf(application).nextStartedActivity.action)
+        assertNull(shadowOf(application).nextStartedActivity, "one page, not two")
+    }
+
+    @Test
+    fun settings_open_at_the_page_of_the_app_when_the_permission_has_none() {
+        controller.openSettings(TestPermission)
+
+        assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, shadowOf(application).nextStartedActivity.action)
+    }
+
+    @Test
+    fun a_device_without_the_page_of_the_permission_opens_that_of_the_app() {
+        shadowOf(application.packageManager).addActivityIfNotPresent(ComponentName("settings", "Details"))
+        shadowOf(application.packageManager).addIntentFilterForActivity(
+            ComponentName("settings", "Details"),
+            IntentFilter(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                addCategory(Intent.CATEGORY_DEFAULT)
+                addDataScheme("package")
+            },
+        )
+        shadowOf(application).checkActivities(true)
+        TestHandler.settings = Intent("test.PAGE")
+
+        controller.openSettings(TestPermission)
+
+        assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, shadowOf(application).nextStartedActivity.action)
+    }
+
+    private fun <T> offMain(block: () -> T): T = runBlocking(Dispatchers.Default) { block() }
+
     private fun status(): PermissionStatus = runBlocking { controller.status(TestPermission) }
 
     private fun request(): Deferred<PermissionStatus> = scope.async { controller.request(TestPermission) }
@@ -508,6 +585,7 @@ private object TestHandler : AndroidPermissionHandler {
     /** Null keeps the interface default: every requested permission is required. */
     var required: List<String>? = null
     var prerequisitePermission: Permission? = null
+    var settings: Intent? = null
 
     override fun requestedPermissions(context: Context, sdkInt: Int): List<String> = requests
 
@@ -526,12 +604,15 @@ private object TestHandler : AndroidPermissionHandler {
             null
         }
 
+    override fun settingsIntent(context: Context): Intent? = settings
+
     fun reset() {
         available = true
         restricted = false
         requests = listOf(Manifest.permission.CAMERA)
         required = null
         prerequisitePermission = null
+        settings = null
     }
 }
 
