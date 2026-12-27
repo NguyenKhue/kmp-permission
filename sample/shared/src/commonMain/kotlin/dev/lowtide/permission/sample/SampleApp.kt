@@ -14,6 +14,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -22,14 +23,17 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -110,6 +114,7 @@ import dev.lowtide.permission.trustinsights.TrustInsightsPermission
 import dev.lowtide.permission.wallet.WalletBackgroundPassesPermission
 import dev.lowtide.permission.wifisharing.WifiNetworkSharingPermission
 import dev.lowtide.permission.workout.WorkoutSchedulerPermission
+import kotlinx.coroutines.launch
 
 // The parameterised permissions keep one instance in a top-level val: the classes compare by
 // value, but a new instance per composition would still build a new handler each time.
@@ -295,6 +300,8 @@ private fun SampleScreen(controller: PermissionController) {
     // status() is a suspend read, not a flow: re-read after every action on this screen.
     var readTick by remember { mutableIntStateOf(0) }
     var lastResult by remember { mutableStateOf("—") }
+    var usesSheet by remember { mutableStateOf(false) }
+    var explainsFirst by remember { mutableStateOf(false) }
     // The user may change a permission in Settings while the app is in the background, so read
     // again each time the app comes back to the foreground.
     LifecycleResumeEffect(Unit) {
@@ -314,10 +321,7 @@ private fun SampleScreen(controller: PermissionController) {
             if (fake != null) {
                 item {
                     Section("Fake controller") {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("System prompt answers \"Allow\"", Modifier.weight(1f))
-                            Switch(checked = answerAllow, onCheckedChange = { fake.answerAllow.value = it })
-                        }
+                        SwitchLine("System prompt answers \"Allow\"", answerAllow) { fake.answerAllow.value = it }
                         Text("last: $lastResult", style = MaterialTheme.typography.bodySmall)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(onClick = {
@@ -334,12 +338,20 @@ private fun SampleScreen(controller: PermissionController) {
                     }
                 }
             }
+            item {
+                Section("The app's own popup") {
+                    SwitchLine("Bottom sheet instead of a dialog", usesSheet) { usesSheet = it }
+                    SwitchLine("Explain before the first system prompt", explainsFirst) { explainsFirst = it }
+                }
+            }
             items(samplePermissions, key = { it.label() }) { permission ->
                 PermissionRow(
                     permission = permission,
                     label = permission.label(),
                     controller = provided,
                     readTick = readTick,
+                    usesSheet = usesSheet,
+                    explainsFirst = explainsFirst,
                     onAnswer = { status ->
                         lastResult = "${permission.label()} → $status"
                         readTick++
@@ -362,13 +374,20 @@ private fun PermissionRow(
     label: String,
     controller: PermissionController,
     readTick: Int,
+    usesSheet: Boolean,
+    explainsFirst: Boolean,
     onAnswer: (PermissionStatus) -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     var status by remember { mutableStateOf<PermissionStatus?>(null) }
     LaunchedEffect(permission, readTick) { status = controller.status(permission) }
-    val flow = rememberPermissionFlow(permission, controller, onOpenSettings, onAnswer)
-    PermissionPopup(flow, label)
+    val flow = rememberPermissionFlow(permission, controller, explainsFirst, onOpenSettings, onAnswer)
+    flow.prompt?.let { prompt ->
+        // Each prompt has a popup of its own: a sheet that was hidden would keep the next one hidden.
+        key(prompt) {
+            if (usesSheet) PermissionSheet(flow, prompt, label) else PermissionDialog(flow, prompt, label)
+        }
+    }
 
     Section(label) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -386,44 +405,71 @@ private fun PermissionRow(
     }
 }
 
-/**
- * The sample's own look and words for what [PermissionFlow] wants to say. A real app writes why
- * *it* needs the permission, in its own style; nothing here comes from the library.
+/*
+ * The sample's own look and words for what PermissionFlow wants to say, once as a dialog and once
+ * as a bottom sheet. A real app picks one, writes why *it* needs the permission, and uses its own
+ * style; nothing here comes from the library.
  */
+
+private fun PermissionPrompt.text(label: String): String = when (this) {
+    PermissionPrompt.Rationale -> "The sample needs $label to show what granting it looks like."
+    PermissionPrompt.Upgrade -> "You allowed a part of $label. The sample works better with all of it."
+    PermissionPrompt.UpgradeInSettings -> "You allowed a part of $label. The rest is in Settings."
+    PermissionPrompt.Settings -> "$label is off. Turn it on in Settings."
+    PermissionPrompt.Restricted -> "Whoever manages this device has blocked $label."
+}
+
+private fun PermissionPrompt.Action.text(): String = when (this) {
+    PermissionPrompt.Action.Ask -> "Continue"
+    PermissionPrompt.Action.OpenSettings -> "Open Settings"
+    PermissionPrompt.Action.None -> "OK"
+}
+
 @Composable
-private fun PermissionPopup(flow: PermissionFlow, label: String) {
-    val prompt = flow.prompt ?: return
+private fun PermissionDialog(flow: PermissionFlow, prompt: PermissionPrompt, label: String) {
     AlertDialog(
         onDismissRequest = flow::dismiss,
         title = { Text("$label access") },
-        text = {
-            Text(
-                when (prompt) {
-                    PermissionPrompt.Rationale -> "The sample needs $label to show what granting it looks like."
-                    PermissionPrompt.Upgrade -> "You allowed a part of $label. The sample works better with all of it."
-                    PermissionPrompt.UpgradeInSettings -> "You allowed a part of $label. The rest is in Settings."
-                    PermissionPrompt.Settings -> "$label is off. Turn it on in Settings."
-                    PermissionPrompt.Restricted -> "Whoever manages this device has blocked $label."
-                },
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = flow::confirm) {
-                Text(
-                    when (prompt.action) {
-                        PermissionPrompt.Action.Ask -> "Continue"
-                        PermissionPrompt.Action.OpenSettings -> "Open Settings"
-                        PermissionPrompt.Action.None -> "OK"
-                    },
-                )
-            }
-        },
+        text = { Text(prompt.text(label)) },
+        confirmButton = { TextButton(onClick = flow::confirm) { Text(prompt.action.text()) } },
         dismissButton = {
             if (prompt.action != PermissionPrompt.Action.None) {
                 TextButton(onClick = flow::dismiss) { Text("Not now") }
             }
         },
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PermissionSheet(flow: PermissionFlow, prompt: PermissionPrompt, label: String) {
+    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    // The sheet slides away before the system prompt or Settings comes.
+    fun leave(then: () -> Unit) {
+        scope.launch { sheet.hide() }.invokeOnCompletion { if (it == null) then() }
+    }
+    ModalBottomSheet(onDismissRequest = flow::dismiss, sheetState = sheet) {
+        Column(
+            Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text("$label access", style = MaterialTheme.typography.headlineSmall)
+            Text(prompt.text(label))
+            Button(onClick = { leave(flow::confirm) }, Modifier.fillMaxWidth()) { Text(prompt.action.text()) }
+            if (prompt.action != PermissionPrompt.Action.None) {
+                TextButton(onClick = { leave(flow::dismiss) }, Modifier.fillMaxWidth()) { Text("Not now") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SwitchLine(text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(text, Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
 }
 
 /** Whether the user has to go to Settings to grant more than [this] status gives. */
