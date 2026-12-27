@@ -43,6 +43,21 @@ abstract class RememberPermissionFlowTestCases {
     }
 
     @Test
+    fun the_apps_own_popup_can_come_before_the_first_system_prompt() = runComposeUiTest {
+        val system = FakeSystem(PermissionStatus.NotDetermined)
+        setContent {
+            val flow = rememberPermissionFlow(TestPermission, system, explainFirst = true)
+            BasicText("start", Modifier.clickable(onClick = flow::start))
+            flow.prompt?.let { BasicText("popup $it") }
+        }
+
+        onNodeWithText("start").performClick()
+
+        onNodeWithText("popup Rationale").assertExists()
+        assertEquals(0, system.asked)
+    }
+
+    @Test
     fun an_open_popup_survives_a_new_screen() = runComposeUiTest {
         var registry by mutableStateOf(SaveableStateRegistry(null) { true })
         var isShown by mutableStateOf(true)

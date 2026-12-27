@@ -219,7 +219,8 @@ no "required reason" API.
 The system prompt cannot be changed, but an app also has to say why it needs a permission, and what
 to do once the system no longer asks. `PermissionFlow` (`permission-ui-compose`) decides when that
 is due. How it looks and what it says is the app's: there is no dialog in the library, and no
-Material dependency.
+Material dependency. A dialog, a bottom sheet or a banner all work the same way; the sample app shows
+a dialog and a bottom sheet, with a switch between them.
 
 ```kotlin
 val flow = rememberPermissionFlow(LocationPermission) { status ->
@@ -250,12 +251,15 @@ flow.prompt?.let { prompt ->
 | When the user taps the button | What happens |
 |---|---|
 | Never asked | The system prompt, with no popup before it. A refusal is left alone. |
+| Never asked, with `explainFirst = true` | `Rationale`, then the system prompt. Closing the popup asks nothing. |
 | Refused once (Android) | `Rationale`, then the system prompt. |
 | Closed the prompt without choosing | `Rationale`, which can ask again. |
 | Gave a part (approximate location) | `Upgrade` once; keeping the part is respected. Then `UpgradeInSettings`. |
 | Refused for good | `Settings`. |
 | Blocked by a parent or an administrator | `Restricted`, without a Settings button. |
 
+- `explainFirst` is for a button that does not say itself why it needs the permission. It is one tap
+  more, but a "not now" in the app's popup costs none of the few times the system asks.
 - `onOpenSettings` replaces the app's Settings page with a closer one, such as Android's
   notification page.
 - The flow of `rememberPermissionFlow` ends with its screen. An open popup survives a rotation; a

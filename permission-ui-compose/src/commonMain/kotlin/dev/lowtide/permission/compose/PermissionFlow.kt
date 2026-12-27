@@ -22,8 +22,8 @@ import kotlinx.coroutines.launch
  *
  * The app calls [start] from that button, shows its own popup while [prompt] is not null, and
  * connects the popup's buttons to [confirm] and [dismiss]. The flow decides when a popup is due:
- * never before the first system prompt, never right after the user said no, and always when the
- * system showed nothing, so that a tap is never without effect.
+ * never right after the user said no, and always when the system showed nothing, so that a tap is
+ * never without effect. Before the first system prompt there is one only with [explainFirst].
  *
  * It is a plain class: a screen gets one from [rememberPermissionFlow], and a ViewModel that wants
  * a request to outlive its screen makes one in its own scope. Use it on the main thread, and give
@@ -34,6 +34,7 @@ public class PermissionFlow(
     private val controller: PermissionController,
     private val permission: Permission,
     private val scope: CoroutineScope,
+    private val explainFirst: Boolean = false,
     initialPrompt: PermissionPrompt? = null,
     private val onOpenSettings: () -> Unit = controller::openAppSettings,
     private val onAnswer: (PermissionStatus) -> Unit = {},
@@ -49,12 +50,13 @@ public class PermissionFlow(
      * The user wants what needs the permission.
      *
      * Asks the system at once, or first shows [PermissionPrompt.Rationale] when the user has
-     * already refused. `onAnswer` gets the status after every system prompt, and also at once when
+     * already refused, or when nothing was asked yet and the app explains first. `onAnswer` gets the status after every system prompt, and also at once when
      * the permission is already granted. A call while another is running does nothing.
      */
     public fun start() {
         run {
-            if (controller.status(permission) == PermissionStatus.Denied) {
+            val status = controller.status(permission)
+            if (status == PermissionStatus.Denied || explainFirst && status == PermissionStatus.NotDetermined) {
                 prompt = PermissionPrompt.Rationale
             } else {
                 ask()
@@ -114,6 +116,10 @@ internal fun promptAfter(before: PermissionStatus, answer: PermissionAnswer): Pe
  * popup survives a rotation; a system prompt that is up during one still counts, but its popup and
  * its [onAnswer] are lost with the old screen, so read the status again on resume.
  *
+ * With [explainFirst] the app's own popup also comes before the very first system prompt. That is
+ * one tap more, but the user knows the reason, and a "not now" there costs none of the few times
+ * the system asks. Leave it off where the screen itself already gives the reason.
+ *
  * [controller] is the one the host provided through [LocalPermissionController]. [onOpenSettings]
  * replaces the app's Settings page where a closer one exists, such as Android's notification page.
  */
@@ -123,6 +129,7 @@ public fun rememberPermissionFlow(
     controller: PermissionController = checkNotNull(LocalPermissionController.current) {
         "No PermissionController: provide one through LocalPermissionController, or pass it."
     },
+    explainFirst: Boolean = false,
     onOpenSettings: () -> Unit = controller::openAppSettings,
     onAnswer: (PermissionStatus) -> Unit = {},
 ): PermissionFlow {
@@ -130,11 +137,12 @@ public fun rememberPermissionFlow(
     val currentOnOpenSettings by rememberUpdatedState(onOpenSettings)
     val currentOnAnswer by rememberUpdatedState(onAnswer)
     fun flow(prompt: PermissionPrompt?) = PermissionFlow(
-        controller, permission, scope, prompt, { currentOnOpenSettings() }, { currentOnAnswer(it) },
+        controller, permission, scope, explainFirst, prompt, { currentOnOpenSettings() }, { currentOnAnswer(it) },
     )
     return rememberSaveable(
         permission,
         controller,
+        explainFirst,
         saver = Saver(
             save = { it.prompt?.name.orEmpty() },
             restore = { name -> flow(PermissionPrompt.entries.firstOrNull { it.name == name }) },

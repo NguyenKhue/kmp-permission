@@ -11,6 +11,7 @@ public enum class PermissionPrompt(public val action: Action) {
     /**
      * The user refused once, or closed the system prompt without choosing. Says why the app needs
      * the permission before the system asks again, because the next refusal is usually the last.
+     * With `explainFirst` it also comes before the first system prompt.
      */
     Rationale(Action.Ask),
 

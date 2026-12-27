@@ -58,8 +58,53 @@ class PermissionFlowTest {
 
     private fun answered(status: PermissionStatus) = PermissionAnswer(status, isAnswered = true)
     private fun silent(status: PermissionStatus) = PermissionAnswer(status, isAnswered = false)
-    private fun flow(system: FakeSystem) =
-        PermissionFlow(system, TestPermission, CoroutineScope(Dispatchers.Unconfined)) { seen += it }
+    private fun flow(system: FakeSystem, explainFirst: Boolean = false) =
+        PermissionFlow(system, TestPermission, CoroutineScope(Dispatchers.Unconfined), explainFirst) { seen += it }
+
+    @Test
+    fun an_app_can_explain_before_the_first_system_prompt() {
+        val system = FakeSystem(NotDetermined, answered(Denied))
+        val flow = flow(system, explainFirst = true)
+
+        flow.start()
+
+        assertEquals(PermissionPrompt.Rationale, flow.prompt)
+        assertEquals(0, system.asked)
+
+        flow.confirm()
+
+        assertEquals(1, system.asked)
+        assertNull(flow.prompt, "a no is left alone")
+        assertEquals(listOf<PermissionStatus>(Denied), seen)
+    }
+
+    @Test
+    fun closing_the_first_explanation_asks_nothing_and_the_next_tap_explains_again() {
+        val system = FakeSystem(NotDetermined)
+        val flow = flow(system, explainFirst = true)
+
+        flow.start()
+        flow.dismiss()
+        assertNull(flow.prompt)
+        flow.start()
+
+        assertEquals(PermissionPrompt.Rationale, flow.prompt)
+        assertEquals(0, system.asked)
+    }
+
+    @Test
+    fun explaining_first_does_not_hold_up_what_is_granted_or_refused_for_good() {
+        val granted = FakeSystem(Granted, silent(Granted))
+        flow(granted, explainFirst = true).run {
+            start()
+            assertNull(prompt)
+        }
+        val refused = FakeSystem(PermanentlyDenied, silent(PermanentlyDenied))
+        flow(refused, explainFirst = true).run {
+            start()
+            assertEquals(PermissionPrompt.Settings, prompt)
+        }
+    }
 
     @Test
     fun the_first_time_the_system_asks_at_once_and_a_no_is_left_alone() {
