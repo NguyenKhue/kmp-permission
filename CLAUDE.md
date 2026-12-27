@@ -2,7 +2,7 @@
 
 kmp-permission: a Kotlin Multiplatform library (Android + iOS) for runtime
 permissions, split like lowtide-club/kmp-ads — a Compose-free core and a Compose
-module on top. Currently a skeleton: API shapes only, no platform code.
+module on top (`PermissionFlow`: when to explain what; the popup itself is always the app's).
 
 ## Commands
 

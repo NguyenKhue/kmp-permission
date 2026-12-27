@@ -1,0 +1,73 @@
+package dev.lowtide.permission.compose
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.v2.runComposeUiTest
+import dev.lowtide.permission.PermissionAnswer
+import dev.lowtide.permission.PermissionStatus
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+/** Runs on both platforms: concrete subclasses live in androidHostTest and iosTest. */
+@OptIn(ExperimentalTestApi::class)
+abstract class RememberPermissionFlowTestCases {
+
+    @Test
+    fun the_apps_own_popup_leads_to_the_answer() = runComposeUiTest {
+        val system = FakeSystem(PermissionStatus.Denied, PermissionAnswer(PermissionStatus.Granted, isAnswered = true))
+        var last: PermissionStatus? = null
+        setContent {
+            CompositionLocalProvider(LocalPermissionController provides system) {
+                val flow = rememberPermissionFlow(TestPermission) { last = it }
+                BasicText("start", Modifier.clickable(onClick = flow::start))
+                flow.prompt?.let { BasicText("popup $it", Modifier.clickable(onClick = flow::confirm)) }
+            }
+        }
+
+        onNodeWithText("start").performClick()
+        onNodeWithText("popup Rationale").performClick()
+
+        onNodeWithText("popup Rationale").assertDoesNotExist()
+        assertEquals<PermissionStatus?>(PermissionStatus.Granted, last)
+    }
+
+    @Test
+    fun an_open_popup_survives_a_new_screen() = runComposeUiTest {
+        var registry by mutableStateOf(SaveableStateRegistry(null) { true })
+        var isShown by mutableStateOf(true)
+        lateinit var flow: PermissionFlow
+        val system = FakeSystem(PermissionStatus.Denied)
+        setContent {
+            CompositionLocalProvider(LocalSaveableStateRegistry provides registry) {
+                if (isShown) flow = rememberPermissionFlow(TestPermission, system)
+            }
+        }
+        waitForIdle()
+        val first = flow
+        first.start()
+        waitForIdle()
+
+        val saved = registry.performSave()
+        isShown = false
+        waitForIdle()
+        registry = SaveableStateRegistry(saved) { true }
+        isShown = true
+        waitForIdle()
+
+        assertEquals(PermissionPrompt.Rationale, flow.prompt)
+        flow.dismiss()
+        assertNull(flow.prompt)
+        assertEquals(PermissionPrompt.Rationale, first.prompt, "it is a new flow, not the old one")
+    }
+}

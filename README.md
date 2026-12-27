@@ -83,7 +83,7 @@ Two modules sit under the permissions:
 | Module | What it is |
 |---|---|
 | `dev.lowtide.permission:permission-core` | `Permission`, `PermissionStatus`, `PermissionController`: reading and requesting permissions. No Compose. |
-| `dev.lowtide.permission:permission-ui-compose` | The Compose side: providing the controller to screens, and (to come) permission state and rationale / go-to-Settings UI. |
+| `dev.lowtide.permission:permission-ui-compose` | The Compose side: providing the controller to screens, and `PermissionFlow`, which decides when an app has to explain something and leaves the popup to the app. |
 
 **Declare only the half the app uses.** An object asks for every permission of its pair that the
 manifest declares, and a missing optional declaration simply means that half is never asked and
@@ -214,6 +214,60 @@ before any framework is touched: iOS terminates the app when a framework prompts
 privacy manifest is needed — the library stores no flags (iOS itself has `notDetermined`) and uses
 no "required reason" API.
 
+### Popups in the app's own style
+
+The system prompt cannot be changed, but an app also has to say why it needs a permission, and what
+to do once the system no longer asks. `PermissionFlow` (`permission-ui-compose`) decides when that
+is due. How it looks and what it says is the app's: there is no dialog in the library, and no
+Material dependency.
+
+```kotlin
+val flow = rememberPermissionFlow(LocationPermission) { status ->
+    if (status.isGranted) model.showPosition()
+}
+Button(onClick = flow::start) { Text("Where am I?") }
+
+flow.prompt?.let { prompt ->
+    MyAppSheet(                                  // any dialog, sheet or banner
+        text = when (prompt) {
+            PermissionPrompt.Rationale -> "To tell you when to turn."
+            PermissionPrompt.Upgrade -> "The approximate place is not enough for turns."
+            PermissionPrompt.UpgradeInSettings -> "Turn on the precise location in Settings."
+            PermissionPrompt.Settings -> "Location is off. Turn it on in Settings."
+            PermissionPrompt.Restricted -> "Whoever manages this phone has blocked location."
+        },
+        button = when (prompt.action) {
+            PermissionPrompt.Action.Ask -> "Continue"
+            PermissionPrompt.Action.OpenSettings -> "Open Settings"
+            PermissionPrompt.Action.None -> null
+        },
+        onButton = flow::confirm,
+        onDismiss = flow::dismiss,
+    )
+}
+```
+
+| When the user taps the button | What happens |
+|---|---|
+| Never asked | The system prompt, with no popup before it. A refusal is left alone. |
+| Refused once (Android) | `Rationale`, then the system prompt. |
+| Closed the prompt without choosing | `Rationale`, which can ask again. |
+| Gave a part (approximate location) | `Upgrade` once; keeping the part is respected. Then `UpgradeInSettings`. |
+| Refused for good | `Settings`. |
+| Blocked by a parent or an administrator | `Restricted`, without a Settings button. |
+
+- `onOpenSettings` replaces the app's Settings page with a closer one, such as Android's
+  notification page.
+- The flow of `rememberPermissionFlow` ends with its screen. An open popup survives a rotation; a
+  request that has to outlive the screen belongs to a `PermissionFlow` in a ViewModel's scope.
+- Without Compose, `PermissionController.ask` returns the status together with `isAnswered`, which
+  tells a refusal from a system that showed nothing.
+
+**Adopting the library in an app that already has users.** Android does not say that a permission
+was refused for good before the library was there: the first request shows no dialog and reads
+`NotDetermined`, the second one in a row reads `PermanentlyDenied`. `PermissionFlow` leads such a
+user from `Rationale` to `Settings`, so no tap is without effect.
+
 ## Build
 
 ```bash
@@ -225,7 +279,8 @@ Android host tests only: `./gradlew testAndroidHostTest`. iOS: `./gradlew iosSim
 ## Sample app
 
 `sample/` is an example app that uses the modules as project dependencies; it is never published.
-It lists every permission object with its status and its Request / Settings buttons. On Android it
+It lists every permission object with its status and its Request / Settings buttons; Request goes
+through `PermissionFlow`, with an `AlertDialog` as the popup. On Android it
 runs on the real controller installed by `SampleApplication` and declares every permission from the
 table; on iOS it runs on `PermissionsIos.controller` through `LocalPermissionController`, with every
 purpose string in `sample/iosApp/iosApp/Info.plist`.

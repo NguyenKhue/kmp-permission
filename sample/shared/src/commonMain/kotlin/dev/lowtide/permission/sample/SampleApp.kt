@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -17,6 +18,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -28,7 +30,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +50,9 @@ import dev.lowtide.permission.calllog.WriteCallLogPermission
 import dev.lowtide.permission.camera.CameraPermission
 import dev.lowtide.permission.cellularplan.CellularPlanStatusPermission
 import dev.lowtide.permission.compose.LocalPermissionController
+import dev.lowtide.permission.compose.PermissionFlow
+import dev.lowtide.permission.compose.PermissionPrompt
+import dev.lowtide.permission.compose.rememberPermissionFlow
 import dev.lowtide.permission.contacts.ContactsPermission
 import dev.lowtide.permission.contacts.GetAccountsPermission
 import dev.lowtide.permission.criticalmessaging.CriticalMessagingPermission
@@ -106,7 +110,6 @@ import dev.lowtide.permission.trustinsights.TrustInsightsPermission
 import dev.lowtide.permission.wallet.WalletBackgroundPassesPermission
 import dev.lowtide.permission.wifisharing.WifiNetworkSharingPermission
 import dev.lowtide.permission.workout.WorkoutSchedulerPermission
-import kotlinx.coroutines.launch
 
 // The parameterised permissions keep one instance in a top-level val: the classes compare by
 // value, but a new instance per composition would still build a new handler each time.
@@ -289,7 +292,6 @@ private fun SampleScreen(controller: PermissionController) {
     // Read through the CompositionLocal, as a library screen would.
     val provided = checkNotNull(LocalPermissionController.current) { "No PermissionController provided" }
     val fake = controller as? FakePermissionController
-    val scope = rememberCoroutineScope()
     // status() is a suspend read, not a flow: re-read after every action on this screen.
     var readTick by remember { mutableIntStateOf(0) }
     var lastResult by remember { mutableStateOf("—") }
@@ -338,12 +340,9 @@ private fun SampleScreen(controller: PermissionController) {
                     label = permission.label(),
                     controller = provided,
                     readTick = readTick,
-                    onRequest = {
-                        lastResult = "request(${permission.label()})…"
-                        scope.launch {
-                            lastResult = "request(${permission.label()}) → ${provided.request(permission)}"
-                            readTick++
-                        }
+                    onAnswer = { status ->
+                        lastResult = "${permission.label()} → $status"
+                        readTick++
                     },
                     onOpenSettings = {
                         provided.openAppSettings()
@@ -363,11 +362,13 @@ private fun PermissionRow(
     label: String,
     controller: PermissionController,
     readTick: Int,
-    onRequest: () -> Unit,
+    onAnswer: (PermissionStatus) -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     var status by remember { mutableStateOf<PermissionStatus?>(null) }
     LaunchedEffect(permission, readTick) { status = controller.status(permission) }
+    val flow = rememberPermissionFlow(permission, controller, onOpenSettings, onAnswer)
+    PermissionPopup(flow, label)
 
     Section(label) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -375,7 +376,7 @@ private fun PermissionRow(
                 StatusLines(status)
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Button(onClick = onRequest, enabled = status?.isGranted == false) { Text("Request") }
+                Button(onClick = flow::start, enabled = status?.isGranted == false) { Text("Request") }
                 // Only Settings can change these: the system no longer shows a prompt for them.
                 if (status.needsSettings()) {
                     OutlinedButton(onClick = onOpenSettings) { Text("Settings") }
@@ -383,6 +384,46 @@ private fun PermissionRow(
             }
         }
     }
+}
+
+/**
+ * The sample's own look and words for what [PermissionFlow] wants to say. A real app writes why
+ * *it* needs the permission, in its own style; nothing here comes from the library.
+ */
+@Composable
+private fun PermissionPopup(flow: PermissionFlow, label: String) {
+    val prompt = flow.prompt ?: return
+    AlertDialog(
+        onDismissRequest = flow::dismiss,
+        title = { Text("$label access") },
+        text = {
+            Text(
+                when (prompt) {
+                    PermissionPrompt.Rationale -> "The sample needs $label to show what granting it looks like."
+                    PermissionPrompt.Upgrade -> "You allowed a part of $label. The sample works better with all of it."
+                    PermissionPrompt.UpgradeInSettings -> "You allowed a part of $label. The rest is in Settings."
+                    PermissionPrompt.Settings -> "$label is off. Turn it on in Settings."
+                    PermissionPrompt.Restricted -> "Whoever manages this device has blocked $label."
+                },
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = flow::confirm) {
+                Text(
+                    when (prompt.action) {
+                        PermissionPrompt.Action.Ask -> "Continue"
+                        PermissionPrompt.Action.OpenSettings -> "Open Settings"
+                        PermissionPrompt.Action.None -> "OK"
+                    },
+                )
+            }
+        },
+        dismissButton = {
+            if (prompt.action != PermissionPrompt.Action.None) {
+                TextButton(onClick = flow::dismiss) { Text("Not now") }
+            }
+        },
+    )
 }
 
 /** Whether the user has to go to Settings to grant more than [this] status gives. */

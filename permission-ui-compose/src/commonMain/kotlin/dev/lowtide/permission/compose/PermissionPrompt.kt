@@ -1,0 +1,41 @@
+package dev.lowtide.permission.compose
+
+/**
+ * What the app has to tell the user itself, before or after the system prompt.
+ *
+ * It says what to explain, not how it looks: each app shows it in its own dialog, sheet or banner,
+ * in its own words. [action] is what the main button of that popup does, so its label can follow.
+ */
+public enum class PermissionPrompt(public val action: Action) {
+
+    /**
+     * The user refused once, or closed the system prompt without choosing. Says why the app needs
+     * the permission before the system asks again, because the next refusal is usually the last.
+     */
+    Rationale(Action.Ask),
+
+    /** The user has just given a part, such as the approximate location; the rest can be asked for. */
+    Upgrade(Action.Ask),
+
+    /** Only a part is given, and the system no longer asks for the rest. */
+    UpgradeInSettings(Action.OpenSettings),
+
+    /** Refused, and the system no longer asks: only its Settings can change it. */
+    Settings(Action.OpenSettings),
+
+    /** Blocked by a parent or an administrator. Settings does not help, so there is only a way out. */
+    Restricted(Action.None),
+    ;
+
+    /** What [PermissionFlow.confirm] does. */
+    public enum class Action {
+        /** Shows the system prompt. */
+        Ask,
+
+        /** Opens the system Settings. */
+        OpenSettings,
+
+        /** Nothing but closing the popup, which then needs no main button. */
+        None,
+    }
+}
