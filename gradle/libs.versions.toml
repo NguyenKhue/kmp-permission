@@ -9,7 +9,8 @@ android-minSdk = "24"
 android-minCompileSdk = "36"
 android-targetSdk = "37"
 
-kotlin = "2.5.0"
+# The oldest minor version that Compose allows. An iOS app needs at least the Kotlin this is built with.
+kotlin = "2.4.21"
 coroutines = "1.11.0"
 composeMultiplatform = "1.13.0"
 # Annotations only (no Compose runtime): permission-core marks its value types @Immutable.

@@ -6,15 +6,9 @@ import kotlinx.cinterop.cValue
 import dev.lowtide.permission.IosPermissionHandler
 import dev.lowtide.permission.PermissionHandler
 import dev.lowtide.permission.PermissionStatus
+import dev.lowtide.permission.cellularplan.bridge.KPCellularPlanBridge
 import kotlinx.coroutines.suspendCancellableCoroutine
-import platform.CoreTelephony.CTCellularPlanStatus
-import platform.CoreTelephony.CTCellularPlanStatusAuthorization
-import platform.CoreTelephony.CTCellularPlanStatusAuthorization.CTCellularPlanStatusAuthorizationAuthorized
-import platform.CoreTelephony.CTCellularPlanStatusAuthorization.CTCellularPlanStatusAuthorizationNotAuthorized
-import platform.CoreTelephony.CTCellularPlanStatusAuthorization.CTCellularPlanStatusAuthorizationNotSupported
-import platform.CoreTelephony.CTCellularPlanStatusAuthorization.CTCellularPlanStatusAuthorizationRestricted
 import platform.Foundation.NSCocoaErrorDomain
-import platform.Foundation.NSError
 import platform.Foundation.NSLog
 import platform.Foundation.NSOperatingSystemVersion
 import platform.Foundation.NSProcessInfo
@@ -28,21 +22,17 @@ import kotlin.coroutines.resume
  * `authorized` is the grant and `notAuthorized` the refusal Settings can change. `restricted` is
  * the refusal a carrier or profile owns, and `notSupported` means the line has no cellular plan or
  * the device cannot report one — there is nothing to unlock, so it reads
- * [PermissionStatus.Unavailable]. The cases are matched by name, so a change in declaration order
- * cannot shift the meaning. A value this version does not know comes from a newer iOS than the SDK
+ * [PermissionStatus.Unavailable]. The numbers are Apple's own, and `-1` is `KPCellularPlanBridge` on an
+ * iOS without these calls. A value this version does not know comes from a newer iOS than the SDK
  * it was compiled with; reading it as [PermissionStatus.PermanentlyDenied] is the safe fold and the
  * log line is there to diagnose the day it happens.
  */
-@Suppress("REDUNDANT_ELSE_IN_WHEN") // needed by the shared iOS metadata compile, redundant per target
-internal fun cellularPlanStatusOf(
-    raw: CTCellularPlanStatusAuthorization,
-): PermissionStatus = when (raw) {
-    CTCellularPlanStatusAuthorizationNotAuthorized -> PermissionStatus.PermanentlyDenied
-    CTCellularPlanStatusAuthorizationAuthorized -> PermissionStatus.Granted
-    CTCellularPlanStatusAuthorizationRestricted -> PermissionStatus.Restricted
-    CTCellularPlanStatusAuthorizationNotSupported -> PermissionStatus.Unavailable
-    // The shared iOS source set sees the platform enum as open, so it needs this branch; a case
-    // from a newer SDK would land here too, and folds like every other handler.
+internal fun cellularPlanStatusOf(raw: Long): PermissionStatus = when (raw) {
+    -1L -> PermissionStatus.Unavailable
+    0L -> PermissionStatus.PermanentlyDenied
+    1L -> PermissionStatus.Granted
+    2L -> PermissionStatus.Restricted
+    3L -> PermissionStatus.Unavailable
     else -> {
         NSLog(
             "kmp-permission: unknown CTCellularPlanStatusAuthorization $raw, " +
@@ -74,7 +64,7 @@ internal class CellularPlanStatusIosHandler(
         if (!isSupported()) return PermissionStatus.Unavailable
 
         return suspendCancellableCoroutine { continuation ->
-            CTCellularPlanStatus.getAuthorizationStatusForPhoneNumber(phoneNumber) { raw, error ->
+            KPCellularPlanBridge.statusForPhoneNumber(phoneNumber) { raw, error ->
                 dispatch_async(dispatch_get_main_queue()) {
                     if (!continuation.isActive) return@dispatch_async
                     if (error != null) {
@@ -86,15 +76,7 @@ internal class CellularPlanStatusIosHandler(
                             if (noService) PermissionStatus.Unavailable else PermissionStatus.NotDetermined,
                         )
                     } else {
-                        continuation.resume(
-                            runCatching { cellularPlanStatusOf(raw) }.getOrElse { failure ->
-                                NSLog(
-                                    "kmp-permission: unknown CTCellularPlanStatusAuthorization, " +
-                                        "reading it as permanently denied: $failure",
-                                )
-                                PermissionStatus.PermanentlyDenied
-                            },
-                        )
+                        continuation.resume(cellularPlanStatusOf(raw))
                     }
                 }
             }
@@ -105,7 +87,7 @@ internal class CellularPlanStatusIosHandler(
         if (!isSupported()) return
 
         suspendCancellableCoroutine<Unit> { continuation ->
-            CTCellularPlanStatus.requestAuthorizationForPhoneNumber(phoneNumber) { _: CTCellularPlanStatusAuthorization, _: NSError? ->
+            KPCellularPlanBridge.requestForPhoneNumber(phoneNumber) { _, _ ->
                 dispatch_async(dispatch_get_main_queue()) {
                     if (continuation.isActive) continuation.resume(Unit)
                 }

@@ -4,6 +4,13 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidMultiplatformLibrary)
     `maven-publish`
+    id("kmp-permission.swift-bridge")
+}
+
+swiftBridge {
+    moduleName = "KmpPermissionCellularPlanBridge"
+    packageName = "dev.lowtide.permission.cellularplan.bridge"
+    weakFrameworks = listOf("CoreTelephony")
 }
 
 kotlin {

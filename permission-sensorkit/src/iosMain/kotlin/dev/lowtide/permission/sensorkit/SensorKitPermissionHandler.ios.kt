@@ -7,6 +7,7 @@ import kotlinx.cinterop.cValue
 import dev.lowtide.permission.IosPermissionHandler
 import dev.lowtide.permission.PermissionHandler
 import dev.lowtide.permission.PermissionStatus
+import dev.lowtide.permission.sensorkit.bridge.KPSensorKitBridge
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.NSLog
 import platform.Foundation.NSOperatingSystemVersion
@@ -21,8 +22,6 @@ import platform.SensorKit.SRSensorAmbientPressure
 import platform.SensorKit.SRSensorDeviceUsageReport
 import platform.SensorKit.SRSensorElectrocardiogram
 import platform.SensorKit.SRSensorFaceMetrics
-import platform.SensorKit.SRSensorHeadphoneMotion
-import platform.SensorKit.SRSensorHeadphoneSettings
 import platform.SensorKit.SRSensorHeartRate
 import platform.SensorKit.SRSensorKeyboardMetrics
 import platform.SensorKit.SRSensorMediaEvents
@@ -161,8 +160,8 @@ private fun sensorKitName(sensor: SensorKitSensor): String? = when (sensor) {
     SensorKitSensor.Photoplethysmogram -> SRSensorPhotoplethysmogram
     SensorKitSensor.AcousticSettings -> SRSensorAcousticSettings
     SensorKitSensor.SleepSessions -> SRSensorSleepSessions
-    SensorKitSensor.HeadphoneMotion -> SRSensorHeadphoneMotion
-    SensorKitSensor.HeadphoneSettings -> SRSensorHeadphoneSettings
+    SensorKitSensor.HeadphoneMotion -> KPSensorKitBridge.headphoneMotion()
+    SensorKitSensor.HeadphoneSettings -> KPSensorKitBridge.headphoneSettings()
 }
 
 /**
