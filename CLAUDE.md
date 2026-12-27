@@ -9,6 +9,8 @@ module on top (`PermissionFlow`: when to explain what; the popup itself is alway
 ```bash
 ./gradlew build                                   # everything, both platforms' tests
 ./gradlew :permission-core:testAndroidHostTest    # one module, Android host
+./gradlew :sample:shared:testAndroidHostTest      # every permission on every Android version from 24
+./gradlew lint                                    # no call that a phone of minSdk does not have
 ./gradlew iosSimulatorArm64Test                   # iOS side
 ```
 

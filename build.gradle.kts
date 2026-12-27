@@ -1,4 +1,5 @@
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryExtension
+import com.android.build.api.dsl.Lint
 
 plugins {
     alias(libs.plugins.androidApplication) apply false
@@ -21,6 +22,9 @@ subprojects {
         kotlin.extensions.configure<KotlinMultiplatformAndroidLibraryExtension>("android") {
             aarMetadata { minCompileSdk = rootProject.libs.versions.android.minCompileSdk.get().toInt() }
         }
+        // `./gradlew lint`: a call that a phone of minSdk does not have fails the build.
+        apply(plugin = "com.android.lint")
+        extensions.configure<Lint> { checkOnly += "NewApi" }
     }
     plugins.withId("maven-publish") {
         extensions.configure<PublishingExtension> {

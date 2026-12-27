@@ -27,6 +27,7 @@ kotlin {
         }
         minSdk = libs.versions.android.minSdk.get().toInt()
         compilerOptions { jvmTarget = JvmTarget.JVM_11 }
+        withHostTest { isIncludeAndroidResources = true }
     }
 
     sourceSets {
@@ -81,5 +82,14 @@ kotlin {
             implementation(libs.compose.material3)
             implementation(libs.androidx.lifecycle.runtimeCompose)
         }
+        // Here because this is the one module that links every permission.
+        getByName("androidHostTest").dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.junit)
+            implementation(libs.robolectric)
+        }
     }
 }
+
+// Every Android version from minSdk on is loaded into one process; the usual 512 MB is not enough.
+tasks.withType<Test>().configureEach { maxHeapSize = "3g" }

@@ -1,6 +1,7 @@
 package dev.lowtide.permission.biometrics
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.hardware.biometrics.BiometricManager
@@ -53,6 +54,8 @@ private object AndroidBiometricsPermissionHandler : AndroidPermissionHandler {
         false
     }
 
+    // isAvailable catches what an app without the declaration gets.
+    @SuppressLint("MissingPermission")
     private fun canAuthenticate(context: Context): Boolean = when {
         Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ->
             context.packageManager.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)

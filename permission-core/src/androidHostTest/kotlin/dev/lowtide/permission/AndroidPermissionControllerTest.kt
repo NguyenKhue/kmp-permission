@@ -43,7 +43,8 @@ import org.robolectric.util.ReflectionHelpers
  * through a fake [AndroidPermissionHandler] so the test does not depend on a permission module.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+// The first and the newest, and some where asking changed on the way.
+@Config(sdk = [24, 29, 30, 33, 35, 37])
 class AndroidPermissionControllerTest {
 
     private lateinit var application: Application
