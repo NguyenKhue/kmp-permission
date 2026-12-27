@@ -29,12 +29,15 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":permission-core"))
+            // Only the runtime, which the popup of the app needs too. The foundation or the UI would
+            // lift every consumer to this version of all of Compose.
             implementation(libs.compose.runtime)
-            implementation(libs.compose.foundation)
-            implementation(libs.compose.ui)
+            implementation(libs.compose.runtimeSaveable)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.compose.foundation)
+            implementation(libs.compose.ui)
             implementation(libs.compose.uiTest)
         }
         getByName("androidHostTest").dependencies {
