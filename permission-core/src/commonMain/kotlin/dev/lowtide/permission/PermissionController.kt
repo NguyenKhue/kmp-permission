@@ -21,6 +21,18 @@ public interface PermissionController {
      */
     public suspend fun request(permission: Permission): PermissionStatus
 
+    /**
+     * [request], and whether the user answered the system prompt.
+     *
+     * This default compares the status before and after, which is exact where every answer changes
+     * the status (iOS, or a fake in a test). A platform that knows more overrides it.
+     */
+    public suspend fun ask(permission: Permission): PermissionAnswer {
+        val before = status(permission)
+        val after = request(permission)
+        return PermissionAnswer(after, isAnswered = after != before)
+    }
+
     /** Opens this app's page in the system Settings app. */
     public fun openAppSettings()
 }

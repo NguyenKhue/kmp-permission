@@ -30,10 +30,28 @@ internal class AskedFlags(context: Context) {
      * so the status read right after a request already sees the flag.
      */
     fun set(key: String) {
-        preferences.edit().putBoolean(key, true).apply()
+        preferences.edit().putBoolean(key, true).remove(key + UNANSWERED).apply()
+    }
+
+    /**
+     * Records an ask of [key] that ended without an answer, and counts as [set] the second time.
+     *
+     * Once can be a dismissed dialog. Twice in a row is what a permission looks like that was
+     * refused for good before this store existed, for example by users of an app that adopts the
+     * library in an update: no dialog, no rationale and no flag, for ever.
+     */
+    fun setUnanswered(key: String) {
+        if (preferences.getBoolean(key + UNANSWERED, false)) {
+            set(key)
+        } else {
+            preferences.edit().putBoolean(key + UNANSWERED, true).apply()
+        }
     }
 
     private companion object {
         const val PREFERENCES_NAME: String = "dev.lowtide.permission"
+
+        /** Not a character of a flag key, so it cannot collide with one. */
+        const val UNANSWERED: String = "#unanswered"
     }
 }

@@ -187,6 +187,64 @@ class AndroidPermissionControllerTest {
     }
 
     @Test
+    fun refused_before_the_library_becomes_permanently_denied() {
+        // An update brought the library to an app whose user had refused for good: no dialog, no
+        // rationale, and no flag to tell.
+        declareCamera()
+        val activity = startActivity()
+        setRationale(false)
+
+        assertEquals(PermissionAnswer(PermissionStatus.NotDetermined, isAnswered = false), refuse(activity))
+        assertEquals(PermissionAnswer(PermissionStatus.PermanentlyDenied, isAnswered = false), refuse(activity))
+        assertEquals(PermissionStatus.PermanentlyDenied, status())
+    }
+
+    @Test
+    fun a_real_refusal_after_a_dismissal_is_denied() {
+        declareCamera()
+        val activity = startActivity()
+        setRationale(false)
+        refuse(activity)
+
+        assertEquals(
+            PermissionAnswer(PermissionStatus.Denied, isAnswered = true),
+            refuse(activity, rationaleAfter = true),
+        )
+        // The final refusal is an answer; what follows shows no dialog and is not.
+        assertEquals(PermissionAnswer(PermissionStatus.PermanentlyDenied, isAnswered = true), refuse(activity))
+        assertEquals(PermissionAnswer(PermissionStatus.PermanentlyDenied, isAnswered = false), refuse(activity))
+    }
+
+    @Test
+    fun a_dismissed_second_dialog_is_no_answer() {
+        declareCamera()
+        flags.set(TestHandler.flagKey)
+        setRationale(true)
+
+        assertEquals(
+            PermissionAnswer(PermissionStatus.Denied, isAnswered = false),
+            refuse(startActivity(), rationaleAfter = true),
+        )
+    }
+
+    @Test
+    fun a_grant_is_an_answer_and_a_standing_grant_is_none() {
+        declareCamera()
+        val activity = startActivity()
+        val deferred = scope.async { controller.ask(TestPermission) }
+        idle()
+        val launched = assertNotNull(shadowOf(activity).lastRequestedPermission)
+        shadowOf(application).grantPermissions(Manifest.permission.CAMERA)
+        deliver(activity, launched, granted = true)
+
+        assertEquals(PermissionAnswer(PermissionStatus.Granted, isAnswered = true), completed(deferred))
+        assertEquals(
+            PermissionAnswer(PermissionStatus.Granted, isAnswered = false),
+            runBlocking { controller.ask(TestPermission) },
+        )
+    }
+
+    @Test
     fun stale_flag_heals_on_request() {
         declareCamera()
         flags.set(TestHandler.flagKey)
@@ -378,6 +436,16 @@ class AndroidPermissionControllerTest {
             .setShouldShowRequestPermissionRationale(Manifest.permission.CAMERA, show)
     }
 
+    /** Asks, and answers with no; [rationaleAfter] is what the system reports from then on. */
+    private fun refuse(activity: Activity, rationaleAfter: Boolean = false): PermissionAnswer {
+        val deferred = scope.async { controller.ask(TestPermission) }
+        idle()
+        val launched = assertNotNull(shadowOf(activity).lastRequestedPermission)
+        setRationale(rationaleAfter)
+        deliver(activity, launched, granted = false)
+        return completed(deferred)
+    }
+
     private fun startActivity(): Activity =
         Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
 
@@ -421,7 +489,7 @@ class AndroidPermissionControllerTest {
         shadowOf(Looper.getMainLooper()).idleFor(duration.inWholeMilliseconds, TimeUnit.MILLISECONDS)
     }
 
-    private fun completed(deferred: Deferred<PermissionStatus>): PermissionStatus {
+    private fun <T> completed(deferred: Deferred<T>): T {
         idle()
         assertTrue(deferred.isCompleted, "the request had not completed yet")
         return runBlocking { deferred.await() }

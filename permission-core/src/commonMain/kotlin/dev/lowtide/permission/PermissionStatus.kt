@@ -29,8 +29,9 @@ public sealed interface PermissionStatus {
      * Android: not granted, `shouldShowRequestPermissionRationale` is `false`, and no request has
      * ever been made (a persisted flag). Also the result of dismissing the prompt the first time,
      * and of a first ask that was refused without showing a dialog because a policy blocks it: the
-     * public API cannot tell those two apart on the first ask. A later ask reads
-     * [PermanentlyDenied] instead.
+     * public API cannot tell those two apart on the first ask. A second ask in a row without an
+     * answer reads [PermanentlyDenied] instead; asking then still tries the prompt, so a user who
+     * only dismissed it twice loses nothing.
      *
      * iOS: `notDetermined`, or an "Allow Once" grant that has expired.
      */
@@ -77,7 +78,9 @@ public sealed interface PermissionStatus {
      * Refused for good: only the system Settings app can change it.
      *
      * Android: inferred by the adapter from a persisted "requested once" flag plus the rationale
-     * before and after the request, because the public API has no direct answer. It can therefore
+     * before and after the request, because the public API has no direct answer. Two asks in a row
+     * without an answer count too: that is all an app sees whose user refused for good before the
+     * app had this library. It can therefore
      * be wrong after a backup restore or after the user changes the permission in Settings.
      *
      * iOS: `denied`.

@@ -3,10 +3,12 @@ package dev.lowtide.permission
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -22,7 +24,9 @@ import kotlinx.coroutines.withContext
  * this API level is `PermanentlyDenied` (Settings only); a lingering rationale means the dialog
  * can still show (`Denied`); and a permission that was asked before but no longer explains itself
  * is inferred as `PermanentlyDenied`. A first ask that ended with no grant and no rationale is
- * indistinguishable from a dismissal, so it stays [PermissionStatus.NotDetermined].
+ * indistinguishable from a dismissal, so it stays [PermissionStatus.NotDetermined]; the second one
+ * in a row is `PermanentlyDenied`, or a permission refused before the app had this library would
+ * never get there.
  *
  * Optional permissions the app's manifest does not declare never reach the rationale check or the
  * dialog, so a module can list them without forcing every host to declare them.
@@ -56,7 +60,9 @@ internal class AndroidPermissionController(
         return PermissionStatus.NotDetermined
     }
 
-    override suspend fun request(permission: Permission): PermissionStatus {
+    override suspend fun request(permission: Permission): PermissionStatus = ask(permission).status
+
+    override suspend fun ask(permission: Permission): PermissionAnswer {
         val handler = handlerOf(permission)
         // Only the permissions the app cannot do without have to be declared: an optional one it
         // never declared is simply not asked, rather than throwing.
@@ -65,8 +71,8 @@ internal class AndroidPermissionController(
         // The dialog belongs to the prerequisite; the caller then learns where this permission
         // stands (foreground granted, background still to ask).
         unmetPrerequisite(handler)?.let { prerequisite ->
-            request(prerequisite)
-            return status(permission)
+            val answer = ask(prerequisite)
+            return PermissionAnswer(status(permission), answer.isAnswered)
         }
 
         val requested = requestedDeclared(handler)
@@ -78,22 +84,28 @@ internal class AndroidPermissionController(
             // and the status heals itself.
             PermissionStatus.Granted,
             PermissionStatus.Unavailable,
-            PermissionStatus.Restricted -> return before
+            PermissionStatus.Restricted -> return PermissionAnswer(before, isAnswered = false)
 
             else -> Unit
         }
-        if (requested.isEmpty()) return before
+        if (requested.isEmpty()) return PermissionAnswer(before, isAnswered = false)
 
+        val accessBefore = access(requested)
         val grants = requester.request(requested.toTypedArray())
+        val accessAfter = access(requested)
         // A null result is "no answer" — no Activity, a finished Activity, a cancelled dialog —
         // and must leave the flag alone, or a first dismissal would later read as permanent.
-        if (grants != null && (grants.values.any { it } || hasRationale(requested))) {
-            flags.set(handler.flagKey)
+        if (grants != null && !flags.isSet(handler.flagKey)) {
+            if (grants.values.any { it } || accessAfter.explained.isNotEmpty()) {
+                flags.set(handler.flagKey)
+            } else {
+                flags.setUnanswered(handler.flagKey)
+            }
         }
 
         // Read back rather than building from the map: the grants a dialog reports are not the
         // whole story (notifications can be off, a location grant can be coarse only).
-        return status(permission)
+        return PermissionAnswer(status(permission), isAnswered = accessAfter != accessBefore)
     }
 
     override fun openAppSettings() {
@@ -150,15 +162,35 @@ internal class AndroidPermissionController(
     }
 
     /**
-     * The rationale as the public API reports it; no started Activity reads as no rationale.
+     * What every answer in a dialog changes: a grant is added, the first refusal turns a rationale
+     * on, the final one turns it off. The status is coarser: refusing the upgrade to precise
+     * location leaves it `Limited`.
+     */
+    private data class Access(val granted: Set<String>, val explained: Set<String>)
+
+    private suspend fun access(permissions: List<String>) = Access(
+        granted = permissions.filterTo(mutableSetOf()) {
+            ContextCompat.checkSelfPermission(appContext, it) == PackageManager.PERMISSION_GRANTED
+        },
+        explained = explained(permissions),
+    )
+
+    private suspend fun hasRationale(permissions: List<String>): Boolean =
+        explained(permissions).isNotEmpty()
+
+    /**
+     * Those of [permissions] with a rationale, as the public API reports it; no started Activity
+     * reads as no rationale.
      *
      * On main because [ActivityTracker] is main-thread only, and `status()` may be called from any
      * dispatcher.
      */
-    private suspend fun hasRationale(permissions: List<String>): Boolean =
+    private suspend fun explained(permissions: List<String>): Set<String> =
         withContext(Dispatchers.Main.immediate) {
-            val activity = tracker.top() ?: return@withContext false
-            permissions.any { ActivityCompat.shouldShowRequestPermissionRationale(activity, it) }
+            val activity = tracker.top() ?: return@withContext emptySet()
+            permissions.filterTo(mutableSetOf()) {
+                ActivityCompat.shouldShowRequestPermissionRationale(activity, it)
+            }
         }
 
     /**
