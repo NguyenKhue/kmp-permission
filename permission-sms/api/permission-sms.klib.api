@@ -1,0 +1,37 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-sms>
+final object dev.lowtide.permission.sms/ReadCellBroadcastsPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.sms/ReadCellBroadcastsPermission|null[0]
+    final val handler // dev.lowtide.permission.sms/ReadCellBroadcastsPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.sms/ReadCellBroadcastsPermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.sms/ReadSmsPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.sms/ReadSmsPermission|null[0]
+    final val handler // dev.lowtide.permission.sms/ReadSmsPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.sms/ReadSmsPermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.sms/ReceiveMmsPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.sms/ReceiveMmsPermission|null[0]
+    final val handler // dev.lowtide.permission.sms/ReceiveMmsPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.sms/ReceiveMmsPermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.sms/ReceiveSmsPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.sms/ReceiveSmsPermission|null[0]
+    final val handler // dev.lowtide.permission.sms/ReceiveSmsPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.sms/ReceiveSmsPermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.sms/ReceiveWapPushPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.sms/ReceiveWapPushPermission|null[0]
+    final val handler // dev.lowtide.permission.sms/ReceiveWapPushPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.sms/ReceiveWapPushPermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.sms/SendSmsPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.sms/SendSmsPermission|null[0]
+    final val handler // dev.lowtide.permission.sms/SendSmsPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.sms/SendSmsPermission.handler.<get-handler>|<get-handler>(){}[0]
+}

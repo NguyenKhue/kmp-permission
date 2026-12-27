@@ -1,0 +1,22 @@
+public final class dev/lowtide/permission/trustinsights/TrustInsightsOperationCategory : java/lang/Enum {
+	public static final field Account Ldev/lowtide/permission/trustinsights/TrustInsightsOperationCategory;
+	public static final field Communication Ldev/lowtide/permission/trustinsights/TrustInsightsOperationCategory;
+	public static final field Other Ldev/lowtide/permission/trustinsights/TrustInsightsOperationCategory;
+	public static final field Payment Ldev/lowtide/permission/trustinsights/TrustInsightsOperationCategory;
+	public static final field ResourceUse Ldev/lowtide/permission/trustinsights/TrustInsightsOperationCategory;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/lowtide/permission/trustinsights/TrustInsightsOperationCategory;
+	public static fun values ()[Ldev/lowtide/permission/trustinsights/TrustInsightsOperationCategory;
+}
+
+public final class dev/lowtide/permission/trustinsights/TrustInsightsPermission : dev/lowtide/permission/Permission {
+	public fun <init> ()V
+	public fun <init> (Ldev/lowtide/permission/trustinsights/TrustInsightsOperationCategory;)V
+	public synthetic fun <init> (Ldev/lowtide/permission/trustinsights/TrustInsightsOperationCategory;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+	public final fun getOperationCategory ()Ldev/lowtide/permission/trustinsights/TrustInsightsOperationCategory;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

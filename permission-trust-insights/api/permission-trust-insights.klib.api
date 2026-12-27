@@ -1,0 +1,34 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-trust-insights>
+final enum class dev.lowtide.permission.trustinsights/TrustInsightsOperationCategory : kotlin/Enum<dev.lowtide.permission.trustinsights/TrustInsightsOperationCategory> { // dev.lowtide.permission.trustinsights/TrustInsightsOperationCategory|null[0]
+    enum entry Account // dev.lowtide.permission.trustinsights/TrustInsightsOperationCategory.Account|null[0]
+    enum entry Communication // dev.lowtide.permission.trustinsights/TrustInsightsOperationCategory.Communication|null[0]
+    enum entry Other // dev.lowtide.permission.trustinsights/TrustInsightsOperationCategory.Other|null[0]
+    enum entry Payment // dev.lowtide.permission.trustinsights/TrustInsightsOperationCategory.Payment|null[0]
+    enum entry ResourceUse // dev.lowtide.permission.trustinsights/TrustInsightsOperationCategory.ResourceUse|null[0]
+
+    final val entries // dev.lowtide.permission.trustinsights/TrustInsightsOperationCategory.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<dev.lowtide.permission.trustinsights/TrustInsightsOperationCategory> // dev.lowtide.permission.trustinsights/TrustInsightsOperationCategory.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): dev.lowtide.permission.trustinsights/TrustInsightsOperationCategory // dev.lowtide.permission.trustinsights/TrustInsightsOperationCategory.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<dev.lowtide.permission.trustinsights/TrustInsightsOperationCategory> // dev.lowtide.permission.trustinsights/TrustInsightsOperationCategory.values|values#static(){}[0]
+}
+
+final class dev.lowtide.permission.trustinsights/TrustInsightsPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.trustinsights/TrustInsightsPermission|null[0]
+    constructor <init>(dev.lowtide.permission.trustinsights/TrustInsightsOperationCategory = ...) // dev.lowtide.permission.trustinsights/TrustInsightsPermission.<init>|<init>(dev.lowtide.permission.trustinsights.TrustInsightsOperationCategory){}[0]
+
+    final val handler // dev.lowtide.permission.trustinsights/TrustInsightsPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.trustinsights/TrustInsightsPermission.handler.<get-handler>|<get-handler>(){}[0]
+    final val operationCategory // dev.lowtide.permission.trustinsights/TrustInsightsPermission.operationCategory|{}operationCategory[0]
+        final fun <get-operationCategory>(): dev.lowtide.permission.trustinsights/TrustInsightsOperationCategory // dev.lowtide.permission.trustinsights/TrustInsightsPermission.operationCategory.<get-operationCategory>|<get-operationCategory>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission.trustinsights/TrustInsightsPermission.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.lowtide.permission.trustinsights/TrustInsightsPermission.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // dev.lowtide.permission.trustinsights/TrustInsightsPermission.toString|toString(){}[0]
+}

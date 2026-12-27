@@ -1,0 +1,19 @@
+public final class dev/lowtide/permission/location/LocationAlwaysPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/location/LocationAlwaysPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/location/LocationPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/location/LocationPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/location/PreciseLocationPermission : dev/lowtide/permission/Permission {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+	public final fun getPurposeKey ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

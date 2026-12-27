@@ -82,8 +82,8 @@ Two modules sit under the permissions:
 
 | Module | What it is |
 |---|---|
-| `dev.lowtide.permission:permission-core` | `Permission`, `PermissionStatus`, `PermissionController`: reading and requesting permissions. No Compose. |
-| `dev.lowtide.permission:permission-ui-compose` | The Compose side: providing the controller to screens, and `PermissionFlow`, which decides when an app has to explain something and leaves the popup to the app. |
+| `dev.lowtide.permission:permission-core` | `Permission`, `PermissionStatus`, `PermissionController`: reading and requesting permissions. `PermissionFlow`: when an app has to explain something; the popup is left to the app. No Compose. |
+| `dev.lowtide.permission:permission-ui-compose` | The Compose side: providing the controller to screens, and `rememberPermissionFlow`, a `PermissionFlow` that lives with a screen. |
 
 **Declare only the half the app uses.** An object asks for every permission of its pair that the
 manifest declares, and a missing optional declaration simply means that half is never asked and
@@ -217,18 +217,19 @@ no "required reason" API.
 ### Popups in the app's own style
 
 The system prompt cannot be changed, but an app also has to say why it needs a permission, and what
-to do once the system no longer asks. `PermissionFlow` (`permission-ui-compose`) decides when that
+to do once the system no longer asks. `PermissionFlow` decides when that
 is due. How it looks and what it says is the app's: there is no dialog in the library, and no
 Material dependency. A dialog, a bottom sheet or a banner all work the same way; the sample app shows
 a dialog and a bottom sheet, with a switch between them.
 
 ```kotlin
-val flow = rememberPermissionFlow(LocationPermission) { status ->
-    if (status.isGranted) model.showPosition()
+val flow = rememberPermissionFlow(LocationPermission) { result ->
+    if (result.status.isGranted) model.showPosition()
 }
+val shown by flow.prompt.collectAsState()
 Button(onClick = flow::start) { Text("Where am I?") }
 
-flow.prompt?.let { prompt ->
+shown?.let { prompt ->
     MyAppSheet(                                  // any dialog, sheet or banner
         text = when (prompt) {
             PermissionPrompt.Rationale -> "To tell you when to turn."
@@ -258,14 +259,44 @@ flow.prompt?.let { prompt ->
 | Refused for good | `Settings`. |
 | Blocked by a parent or an administrator | `Restricted`, without a Settings button. |
 
+Each `start()` ends in exactly one `onResult`, after the last popup. `result.status` says where the
+permission stands, `result.end` what the user did last. A feature that needs the permission looks at
+the status; one that goes on either way looks at the end:
+
+```kotlin
+val flow = rememberPermissionFlow(NotificationsPermission, explainFirst = true) { result ->
+    // Without notifications the ride only shows less. But who is in Settings now has not decided.
+    if (result.end != PermissionResult.End.OpenedSettings) model.startRide()
+}
+```
+
+| `result.end` | When |
+|---|---|
+| `Answered` | The system has its answer, a new one or the one it already had. |
+| `Dismissed` | The user closed the app's popup. |
+| `OpenedSettings` | The user went to Settings from the app's popup; read the status again on return. |
+
+**Without Compose, or beyond one screen**, make the flow yourself, for example in a ViewModel. Its
+`prompt` is a `StateFlow`, so anything that can collect one can show the popup:
+
+```kotlin
+val flow = PermissionFlow(controller, LocationPermission, viewModelScope) { result -> /* … */ }
+```
+
+**The popup's buttons.** Call the main one "Continue", not "Allow", which is the system's own button.
+[Google](https://developer.android.com/training/permissions/requesting) wants a way out of the app's
+popup on Android ("Not now"). [Apple](https://developer.apple.com/design/human-interface-guidelines/privacy)
+wants only the one button there on iOS when the system prompt comes next.
+
 - `explainFirst` is for a button that does not say itself why it needs the permission. It is one tap
   more, but a "not now" in the app's popup costs none of the few times the system asks.
 - "Open Settings" goes to the page where that permission can be changed: the app's notifications
   for `NotificationsPermission`, the app's own page for the rest. `onOpenSettings` is for an app
   that has to do more than that.
-- The flow of `rememberPermissionFlow` ends with its screen. An open popup survives a rotation; a
-  request that has to outlive the screen belongs to a `PermissionFlow` in a ViewModel's scope.
-- Without Compose, `PermissionController.ask` returns the status together with `isAnswered`, which
+- The flow of `rememberPermissionFlow` ends with its screen. An open popup survives a rotation, but
+  the result of a system prompt that is up during one is lost; a request that has to outlive the
+  screen belongs to a `PermissionFlow` in a ViewModel's scope.
+- Without the flow, `PermissionController.ask` returns the status together with `isAnswered`, which
   tells a refusal from a system that showed nothing.
 
 **The status without waiting.** `status()` suspends, because some iOS frameworks answer through a

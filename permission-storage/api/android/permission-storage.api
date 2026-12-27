@@ -1,0 +1,5 @@
+public final class dev/lowtide/permission/storage/WriteExternalStoragePermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/storage/WriteExternalStoragePermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+

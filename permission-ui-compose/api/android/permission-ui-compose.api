@@ -1,0 +1,8 @@
+public final class dev/lowtide/permission/compose/LocalPermissionControllerKt {
+	public static final fun getLocalPermissionController ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
+public final class dev/lowtide/permission/compose/RememberPermissionFlowKt {
+	public static final fun rememberPermissionFlow (Ldev/lowtide/permission/Permission;Ldev/lowtide/permission/PermissionController;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Ldev/lowtide/permission/PermissionFlow;
+}
+

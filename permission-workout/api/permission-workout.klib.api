@@ -1,0 +1,12 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-workout>
+final object dev.lowtide.permission.workout/WorkoutSchedulerPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.workout/WorkoutSchedulerPermission|null[0]
+    final val handler // dev.lowtide.permission.workout/WorkoutSchedulerPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.workout/WorkoutSchedulerPermission.handler.<get-handler>|<get-handler>(){}[0]
+}

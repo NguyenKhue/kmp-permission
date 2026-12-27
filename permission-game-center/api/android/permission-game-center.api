@@ -1,0 +1,5 @@
+public final class dev/lowtide/permission/gamecenter/GameCenterFriendsPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/gamecenter/GameCenterFriendsPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+

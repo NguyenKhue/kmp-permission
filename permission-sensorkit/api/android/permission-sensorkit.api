@@ -1,0 +1,39 @@
+public final class dev/lowtide/permission/sensorkit/SensorKitPermission : dev/lowtide/permission/Permission {
+	public fun <init> (Ljava/util/Set;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+	public final fun getSensors ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/lowtide/permission/sensorkit/SensorKitSensor : java/lang/Enum {
+	public static final field Accelerometer Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field AcousticSettings Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field AmbientLightSensor Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field AmbientPressure Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field DeviceUsageReport Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field Electrocardiogram Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field FaceMetrics Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field HeadphoneMotion Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field HeadphoneSettings Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field HeartRate Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field KeyboardMetrics Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field MediaEvents Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field MessagesUsageReport Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field Odometer Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field OnWristState Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field PedometerData Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field PhoneUsageReport Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field Photoplethysmogram Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field RotationRate Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field SiriSpeechMetrics Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field SleepSessions Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field TelephonySpeechMetrics Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field Visits Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static final field WristTemperature Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+	public static fun values ()[Ldev/lowtide/permission/sensorkit/SensorKitSensor;
+}
+

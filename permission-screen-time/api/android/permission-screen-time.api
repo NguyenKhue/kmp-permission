@@ -1,0 +1,17 @@
+public final class dev/lowtide/permission/screentime/ScreenTimeMember : java/lang/Enum {
+	public static final field Child Ldev/lowtide/permission/screentime/ScreenTimeMember;
+	public static final field Individual Ldev/lowtide/permission/screentime/ScreenTimeMember;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/lowtide/permission/screentime/ScreenTimeMember;
+	public static fun values ()[Ldev/lowtide/permission/screentime/ScreenTimeMember;
+}
+
+public final class dev/lowtide/permission/screentime/ScreenTimePermission : dev/lowtide/permission/Permission {
+	public fun <init> (Ldev/lowtide/permission/screentime/ScreenTimeMember;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+	public final fun getMember ()Ldev/lowtide/permission/screentime/ScreenTimeMember;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

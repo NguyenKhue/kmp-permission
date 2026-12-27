@@ -1,0 +1,5 @@
+public final class dev/lowtide/permission/motion/MotionPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/motion/MotionPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+

@@ -1,0 +1,5 @@
+public final class dev/lowtide/permission/medialibrary/MediaLibraryPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/medialibrary/MediaLibraryPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+

@@ -1,0 +1,12 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-personal-voice>
+final object dev.lowtide.permission.personalvoice/PersonalVoicePermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.personalvoice/PersonalVoicePermission|null[0]
+    final val handler // dev.lowtide.permission.personalvoice/PersonalVoicePermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.personalvoice/PersonalVoicePermission.handler.<get-handler>|<get-handler>(){}[0]
+}

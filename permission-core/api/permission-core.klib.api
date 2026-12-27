@@ -1,0 +1,222 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-core>
+open annotation class dev.lowtide.permission/PermissionModuleApi : kotlin/Annotation { // dev.lowtide.permission/PermissionModuleApi|null[0]
+    constructor <init>() // dev.lowtide.permission/PermissionModuleApi.<init>|<init>(){}[0]
+}
+
+final enum class dev.lowtide.permission/PermissionPrompt : kotlin/Enum<dev.lowtide.permission/PermissionPrompt> { // dev.lowtide.permission/PermissionPrompt|null[0]
+    enum entry Rationale // dev.lowtide.permission/PermissionPrompt.Rationale|null[0]
+    enum entry Restricted // dev.lowtide.permission/PermissionPrompt.Restricted|null[0]
+    enum entry Settings // dev.lowtide.permission/PermissionPrompt.Settings|null[0]
+    enum entry Upgrade // dev.lowtide.permission/PermissionPrompt.Upgrade|null[0]
+    enum entry UpgradeInSettings // dev.lowtide.permission/PermissionPrompt.UpgradeInSettings|null[0]
+
+    final val action // dev.lowtide.permission/PermissionPrompt.action|{}action[0]
+        final fun <get-action>(): dev.lowtide.permission/PermissionPrompt.Action // dev.lowtide.permission/PermissionPrompt.action.<get-action>|<get-action>(){}[0]
+    final val entries // dev.lowtide.permission/PermissionPrompt.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<dev.lowtide.permission/PermissionPrompt> // dev.lowtide.permission/PermissionPrompt.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): dev.lowtide.permission/PermissionPrompt // dev.lowtide.permission/PermissionPrompt.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<dev.lowtide.permission/PermissionPrompt> // dev.lowtide.permission/PermissionPrompt.values|values#static(){}[0]
+
+    final enum class Action : kotlin/Enum<dev.lowtide.permission/PermissionPrompt.Action> { // dev.lowtide.permission/PermissionPrompt.Action|null[0]
+        enum entry Ask // dev.lowtide.permission/PermissionPrompt.Action.Ask|null[0]
+        enum entry None // dev.lowtide.permission/PermissionPrompt.Action.None|null[0]
+        enum entry OpenSettings // dev.lowtide.permission/PermissionPrompt.Action.OpenSettings|null[0]
+
+        final val entries // dev.lowtide.permission/PermissionPrompt.Action.entries|#static{}entries[0]
+            final fun <get-entries>(): kotlin.enums/EnumEntries<dev.lowtide.permission/PermissionPrompt.Action> // dev.lowtide.permission/PermissionPrompt.Action.entries.<get-entries>|<get-entries>#static(){}[0]
+
+        final fun valueOf(kotlin/String): dev.lowtide.permission/PermissionPrompt.Action // dev.lowtide.permission/PermissionPrompt.Action.valueOf|valueOf#static(kotlin.String){}[0]
+        final fun values(): kotlin/Array<dev.lowtide.permission/PermissionPrompt.Action> // dev.lowtide.permission/PermissionPrompt.Action.values|values#static(){}[0]
+    }
+}
+
+abstract interface dev.lowtide.permission/IosPermissionHandler : dev.lowtide.permission/PermissionHandler { // dev.lowtide.permission/IosPermissionHandler|null[0]
+    abstract val usageDescriptionKeys // dev.lowtide.permission/IosPermissionHandler.usageDescriptionKeys|{}usageDescriptionKeys[0]
+        abstract fun <get-usageDescriptionKeys>(): kotlin.collections/List<kotlin/String> // dev.lowtide.permission/IosPermissionHandler.usageDescriptionKeys.<get-usageDescriptionKeys>|<get-usageDescriptionKeys>(){}[0]
+    open val settingsUrl // dev.lowtide.permission/IosPermissionHandler.settingsUrl|{}settingsUrl[0]
+        open fun <get-settingsUrl>(): kotlin/String? // dev.lowtide.permission/IosPermissionHandler.settingsUrl.<get-settingsUrl>|<get-settingsUrl>(){}[0]
+
+    abstract suspend fun prompt() // dev.lowtide.permission/IosPermissionHandler.prompt|prompt(){}[0]
+    open fun canPrompt(dev.lowtide.permission/PermissionStatus): kotlin/Boolean // dev.lowtide.permission/IosPermissionHandler.canPrompt|canPrompt(dev.lowtide.permission.PermissionStatus){}[0]
+    open fun statusNow(): dev.lowtide.permission/PermissionStatus? // dev.lowtide.permission/IosPermissionHandler.statusNow|statusNow(){}[0]
+    open suspend fun status(): dev.lowtide.permission/PermissionStatus // dev.lowtide.permission/IosPermissionHandler.status|status(){}[0]
+}
+
+abstract interface dev.lowtide.permission/Permission { // dev.lowtide.permission/Permission|null[0]
+    abstract val handler // dev.lowtide.permission/Permission.handler|{}handler[0]
+        abstract fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission/Permission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+abstract interface dev.lowtide.permission/PermissionController { // dev.lowtide.permission/PermissionController|null[0]
+    abstract fun openAppSettings() // dev.lowtide.permission/PermissionController.openAppSettings|openAppSettings(){}[0]
+    abstract suspend fun request(dev.lowtide.permission/Permission): dev.lowtide.permission/PermissionStatus // dev.lowtide.permission/PermissionController.request|request(dev.lowtide.permission.Permission){}[0]
+    abstract suspend fun status(dev.lowtide.permission/Permission): dev.lowtide.permission/PermissionStatus // dev.lowtide.permission/PermissionController.status|status(dev.lowtide.permission.Permission){}[0]
+    open fun openSettings(dev.lowtide.permission/Permission) // dev.lowtide.permission/PermissionController.openSettings|openSettings(dev.lowtide.permission.Permission){}[0]
+    open fun statusNow(dev.lowtide.permission/Permission): dev.lowtide.permission/PermissionStatus? // dev.lowtide.permission/PermissionController.statusNow|statusNow(dev.lowtide.permission.Permission){}[0]
+    open suspend fun ask(dev.lowtide.permission/Permission): dev.lowtide.permission/PermissionAnswer // dev.lowtide.permission/PermissionController.ask|ask(dev.lowtide.permission.Permission){}[0]
+}
+
+abstract interface dev.lowtide.permission/PermissionHandler // dev.lowtide.permission/PermissionHandler|null[0]
+
+sealed interface dev.lowtide.permission/LimitedReason { // dev.lowtide.permission/LimitedReason|null[0]
+    final object ApproximateLocation : dev.lowtide.permission/LimitedReason { // dev.lowtide.permission/LimitedReason.ApproximateLocation|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission/LimitedReason.ApproximateLocation.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.lowtide.permission/LimitedReason.ApproximateLocation.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.lowtide.permission/LimitedReason.ApproximateLocation.toString|toString(){}[0]
+    }
+
+    final object ForegroundLocationOnly : dev.lowtide.permission/LimitedReason { // dev.lowtide.permission/LimitedReason.ForegroundLocationOnly|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission/LimitedReason.ForegroundLocationOnly.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.lowtide.permission/LimitedReason.ForegroundLocationOnly.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.lowtide.permission/LimitedReason.ForegroundLocationOnly.toString|toString(){}[0]
+    }
+
+    final object PartialHealthData : dev.lowtide.permission/LimitedReason { // dev.lowtide.permission/LimitedReason.PartialHealthData|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission/LimitedReason.PartialHealthData.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.lowtide.permission/LimitedReason.PartialHealthData.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.lowtide.permission/LimitedReason.PartialHealthData.toString|toString(){}[0]
+    }
+
+    final object ProvisionalNotifications : dev.lowtide.permission/LimitedReason { // dev.lowtide.permission/LimitedReason.ProvisionalNotifications|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission/LimitedReason.ProvisionalNotifications.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.lowtide.permission/LimitedReason.ProvisionalNotifications.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.lowtide.permission/LimitedReason.ProvisionalNotifications.toString|toString(){}[0]
+    }
+
+    final object SelectedContacts : dev.lowtide.permission/LimitedReason { // dev.lowtide.permission/LimitedReason.SelectedContacts|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission/LimitedReason.SelectedContacts.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.lowtide.permission/LimitedReason.SelectedContacts.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.lowtide.permission/LimitedReason.SelectedContacts.toString|toString(){}[0]
+    }
+
+    final object SelectedPhotos : dev.lowtide.permission/LimitedReason { // dev.lowtide.permission/LimitedReason.SelectedPhotos|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission/LimitedReason.SelectedPhotos.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.lowtide.permission/LimitedReason.SelectedPhotos.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.lowtide.permission/LimitedReason.SelectedPhotos.toString|toString(){}[0]
+    }
+
+    final object WriteOnlyCalendar : dev.lowtide.permission/LimitedReason { // dev.lowtide.permission/LimitedReason.WriteOnlyCalendar|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission/LimitedReason.WriteOnlyCalendar.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.lowtide.permission/LimitedReason.WriteOnlyCalendar.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.lowtide.permission/LimitedReason.WriteOnlyCalendar.toString|toString(){}[0]
+    }
+}
+
+sealed interface dev.lowtide.permission/PermissionStatus { // dev.lowtide.permission/PermissionStatus|null[0]
+    open val isGranted // dev.lowtide.permission/PermissionStatus.isGranted|{}isGranted[0]
+        open fun <get-isGranted>(): kotlin/Boolean // dev.lowtide.permission/PermissionStatus.isGranted.<get-isGranted>|<get-isGranted>(){}[0]
+
+    final class Limited : dev.lowtide.permission/PermissionStatus { // dev.lowtide.permission/PermissionStatus.Limited|null[0]
+        constructor <init>(dev.lowtide.permission/LimitedReason) // dev.lowtide.permission/PermissionStatus.Limited.<init>|<init>(dev.lowtide.permission.LimitedReason){}[0]
+
+        final val reason // dev.lowtide.permission/PermissionStatus.Limited.reason|{}reason[0]
+            final fun <get-reason>(): dev.lowtide.permission/LimitedReason // dev.lowtide.permission/PermissionStatus.Limited.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun component1(): dev.lowtide.permission/LimitedReason // dev.lowtide.permission/PermissionStatus.Limited.component1|component1(){}[0]
+        final fun copy(dev.lowtide.permission/LimitedReason = ...): dev.lowtide.permission/PermissionStatus.Limited // dev.lowtide.permission/PermissionStatus.Limited.copy|copy(dev.lowtide.permission.LimitedReason){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission/PermissionStatus.Limited.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.lowtide.permission/PermissionStatus.Limited.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.lowtide.permission/PermissionStatus.Limited.toString|toString(){}[0]
+    }
+
+    final object Denied : dev.lowtide.permission/PermissionStatus { // dev.lowtide.permission/PermissionStatus.Denied|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission/PermissionStatus.Denied.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.lowtide.permission/PermissionStatus.Denied.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.lowtide.permission/PermissionStatus.Denied.toString|toString(){}[0]
+    }
+
+    final object Granted : dev.lowtide.permission/PermissionStatus { // dev.lowtide.permission/PermissionStatus.Granted|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission/PermissionStatus.Granted.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.lowtide.permission/PermissionStatus.Granted.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.lowtide.permission/PermissionStatus.Granted.toString|toString(){}[0]
+    }
+
+    final object NotDetermined : dev.lowtide.permission/PermissionStatus { // dev.lowtide.permission/PermissionStatus.NotDetermined|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission/PermissionStatus.NotDetermined.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.lowtide.permission/PermissionStatus.NotDetermined.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.lowtide.permission/PermissionStatus.NotDetermined.toString|toString(){}[0]
+    }
+
+    final object PermanentlyDenied : dev.lowtide.permission/PermissionStatus { // dev.lowtide.permission/PermissionStatus.PermanentlyDenied|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission/PermissionStatus.PermanentlyDenied.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.lowtide.permission/PermissionStatus.PermanentlyDenied.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.lowtide.permission/PermissionStatus.PermanentlyDenied.toString|toString(){}[0]
+    }
+
+    final object Restricted : dev.lowtide.permission/PermissionStatus { // dev.lowtide.permission/PermissionStatus.Restricted|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission/PermissionStatus.Restricted.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.lowtide.permission/PermissionStatus.Restricted.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.lowtide.permission/PermissionStatus.Restricted.toString|toString(){}[0]
+    }
+
+    final object Unavailable : dev.lowtide.permission/PermissionStatus { // dev.lowtide.permission/PermissionStatus.Unavailable|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission/PermissionStatus.Unavailable.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.lowtide.permission/PermissionStatus.Unavailable.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.lowtide.permission/PermissionStatus.Unavailable.toString|toString(){}[0]
+    }
+}
+
+final class dev.lowtide.permission/PermissionAnswer { // dev.lowtide.permission/PermissionAnswer|null[0]
+    constructor <init>(dev.lowtide.permission/PermissionStatus, kotlin/Boolean) // dev.lowtide.permission/PermissionAnswer.<init>|<init>(dev.lowtide.permission.PermissionStatus;kotlin.Boolean){}[0]
+
+    final val isAnswered // dev.lowtide.permission/PermissionAnswer.isAnswered|{}isAnswered[0]
+        final fun <get-isAnswered>(): kotlin/Boolean // dev.lowtide.permission/PermissionAnswer.isAnswered.<get-isAnswered>|<get-isAnswered>(){}[0]
+    final val status // dev.lowtide.permission/PermissionAnswer.status|{}status[0]
+        final fun <get-status>(): dev.lowtide.permission/PermissionStatus // dev.lowtide.permission/PermissionAnswer.status.<get-status>|<get-status>(){}[0]
+
+    final fun component1(): dev.lowtide.permission/PermissionStatus // dev.lowtide.permission/PermissionAnswer.component1|component1(){}[0]
+    final fun component2(): kotlin/Boolean // dev.lowtide.permission/PermissionAnswer.component2|component2(){}[0]
+    final fun copy(dev.lowtide.permission/PermissionStatus = ..., kotlin/Boolean = ...): dev.lowtide.permission/PermissionAnswer // dev.lowtide.permission/PermissionAnswer.copy|copy(dev.lowtide.permission.PermissionStatus;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission/PermissionAnswer.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.lowtide.permission/PermissionAnswer.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // dev.lowtide.permission/PermissionAnswer.toString|toString(){}[0]
+}
+
+final class dev.lowtide.permission/PermissionFlow { // dev.lowtide.permission/PermissionFlow|null[0]
+    constructor <init>(dev.lowtide.permission/PermissionController, dev.lowtide.permission/Permission, kotlinx.coroutines/CoroutineScope, kotlin/Boolean = ..., dev.lowtide.permission/PermissionPrompt? = ..., kotlin/Function0<kotlin/Unit> = ..., kotlin/Function1<dev.lowtide.permission/PermissionResult, kotlin/Unit> = ...) // dev.lowtide.permission/PermissionFlow.<init>|<init>(dev.lowtide.permission.PermissionController;dev.lowtide.permission.Permission;kotlinx.coroutines.CoroutineScope;kotlin.Boolean;dev.lowtide.permission.PermissionPrompt?;kotlin.Function0<kotlin.Unit>;kotlin.Function1<dev.lowtide.permission.PermissionResult,kotlin.Unit>){}[0]
+
+    final val prompt // dev.lowtide.permission/PermissionFlow.prompt|{}prompt[0]
+        final fun <get-prompt>(): kotlinx.coroutines.flow/StateFlow<dev.lowtide.permission/PermissionPrompt?> // dev.lowtide.permission/PermissionFlow.prompt.<get-prompt>|<get-prompt>(){}[0]
+
+    final fun confirm() // dev.lowtide.permission/PermissionFlow.confirm|confirm(){}[0]
+    final fun dismiss() // dev.lowtide.permission/PermissionFlow.dismiss|dismiss(){}[0]
+    final fun start() // dev.lowtide.permission/PermissionFlow.start|start(){}[0]
+}
+
+final class dev.lowtide.permission/PermissionResult { // dev.lowtide.permission/PermissionResult|null[0]
+    constructor <init>(dev.lowtide.permission/PermissionStatus, dev.lowtide.permission/PermissionResult.End) // dev.lowtide.permission/PermissionResult.<init>|<init>(dev.lowtide.permission.PermissionStatus;dev.lowtide.permission.PermissionResult.End){}[0]
+
+    final val end // dev.lowtide.permission/PermissionResult.end|{}end[0]
+        final fun <get-end>(): dev.lowtide.permission/PermissionResult.End // dev.lowtide.permission/PermissionResult.end.<get-end>|<get-end>(){}[0]
+    final val status // dev.lowtide.permission/PermissionResult.status|{}status[0]
+        final fun <get-status>(): dev.lowtide.permission/PermissionStatus // dev.lowtide.permission/PermissionResult.status.<get-status>|<get-status>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission/PermissionResult.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.lowtide.permission/PermissionResult.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // dev.lowtide.permission/PermissionResult.toString|toString(){}[0]
+
+    final enum class End : kotlin/Enum<dev.lowtide.permission/PermissionResult.End> { // dev.lowtide.permission/PermissionResult.End|null[0]
+        enum entry Answered // dev.lowtide.permission/PermissionResult.End.Answered|null[0]
+        enum entry Dismissed // dev.lowtide.permission/PermissionResult.End.Dismissed|null[0]
+        enum entry OpenedSettings // dev.lowtide.permission/PermissionResult.End.OpenedSettings|null[0]
+
+        final val entries // dev.lowtide.permission/PermissionResult.End.entries|#static{}entries[0]
+            final fun <get-entries>(): kotlin.enums/EnumEntries<dev.lowtide.permission/PermissionResult.End> // dev.lowtide.permission/PermissionResult.End.entries.<get-entries>|<get-entries>#static(){}[0]
+
+        final fun valueOf(kotlin/String): dev.lowtide.permission/PermissionResult.End // dev.lowtide.permission/PermissionResult.End.valueOf|valueOf#static(kotlin.String){}[0]
+        final fun values(): kotlin/Array<dev.lowtide.permission/PermissionResult.End> // dev.lowtide.permission/PermissionResult.End.values|values#static(){}[0]
+    }
+}
+
+final object dev.lowtide.permission/PermissionsIos { // dev.lowtide.permission/PermissionsIos|null[0]
+    final val controller // dev.lowtide.permission/PermissionsIos.controller|{}controller[0]
+        final fun <get-controller>(): dev.lowtide.permission/PermissionController // dev.lowtide.permission/PermissionsIos.controller.<get-controller>|<get-controller>(){}[0]
+}

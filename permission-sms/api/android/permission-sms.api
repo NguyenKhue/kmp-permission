@@ -1,0 +1,30 @@
+public final class dev/lowtide/permission/sms/ReadCellBroadcastsPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/sms/ReadCellBroadcastsPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/sms/ReadSmsPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/sms/ReadSmsPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/sms/ReceiveMmsPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/sms/ReceiveMmsPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/sms/ReceiveSmsPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/sms/ReceiveSmsPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/sms/ReceiveWapPushPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/sms/ReceiveWapPushPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/sms/SendSmsPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/sms/SendSmsPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+

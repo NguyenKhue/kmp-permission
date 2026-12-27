@@ -1,0 +1,10 @@
+public final class dev/lowtide/permission/calllog/CallLogPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/calllog/CallLogPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/calllog/WriteCallLogPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/calllog/WriteCallLogPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+

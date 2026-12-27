@@ -1,0 +1,17 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-bluetooth>
+final object dev.lowtide.permission.bluetooth/BluetoothAdvertisePermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.bluetooth/BluetoothAdvertisePermission|null[0]
+    final val handler // dev.lowtide.permission.bluetooth/BluetoothAdvertisePermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.bluetooth/BluetoothAdvertisePermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.bluetooth/BluetoothPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.bluetooth/BluetoothPermission|null[0]
+    final val handler // dev.lowtide.permission.bluetooth/BluetoothPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.bluetooth/BluetoothPermission.handler.<get-handler>|<get-handler>(){}[0]
+}

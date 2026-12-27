@@ -1,0 +1,141 @@
+public final class dev/lowtide/permission/health/HealthBackgroundPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/health/HealthBackgroundPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/health/HealthDataType : java/lang/Enum {
+	public static final field ActiveEnergyBurned Ldev/lowtide/permission/health/HealthDataType;
+	public static final field ActivityIntensity Ldev/lowtide/permission/health/HealthDataType;
+	public static final field AlcoholConsumption Ldev/lowtide/permission/health/HealthDataType;
+	public static final field BasalBodyTemperature Ldev/lowtide/permission/health/HealthDataType;
+	public static final field BasalMetabolicRate Ldev/lowtide/permission/health/HealthDataType;
+	public static final field BloodGlucose Ldev/lowtide/permission/health/HealthDataType;
+	public static final field BloodPressure Ldev/lowtide/permission/health/HealthDataType;
+	public static final field BodyFat Ldev/lowtide/permission/health/HealthDataType;
+	public static final field BodyTemperature Ldev/lowtide/permission/health/HealthDataType;
+	public static final field BodyWaterMass Ldev/lowtide/permission/health/HealthDataType;
+	public static final field BoneMass Ldev/lowtide/permission/health/HealthDataType;
+	public static final field CervicalMucus Ldev/lowtide/permission/health/HealthDataType;
+	public static final field Distance Ldev/lowtide/permission/health/HealthDataType;
+	public static final field ElevationGained Ldev/lowtide/permission/health/HealthDataType;
+	public static final field Exercise Ldev/lowtide/permission/health/HealthDataType;
+	public static final field ExerciseRoutes Ldev/lowtide/permission/health/HealthDataType;
+	public static final field FloorsClimbed Ldev/lowtide/permission/health/HealthDataType;
+	public static final field HeartRate Ldev/lowtide/permission/health/HealthDataType;
+	public static final field HeartRateVariability Ldev/lowtide/permission/health/HealthDataType;
+	public static final field Height Ldev/lowtide/permission/health/HealthDataType;
+	public static final field Hydration Ldev/lowtide/permission/health/HealthDataType;
+	public static final field IntermenstrualBleeding Ldev/lowtide/permission/health/HealthDataType;
+	public static final field LeanBodyMass Ldev/lowtide/permission/health/HealthDataType;
+	public static final field MedicalDataAllergiesIntolerances Ldev/lowtide/permission/health/HealthDataType;
+	public static final field MedicalDataConditions Ldev/lowtide/permission/health/HealthDataType;
+	public static final field MedicalDataLaboratoryResults Ldev/lowtide/permission/health/HealthDataType;
+	public static final field MedicalDataMedications Ldev/lowtide/permission/health/HealthDataType;
+	public static final field MedicalDataPersonalDetails Ldev/lowtide/permission/health/HealthDataType;
+	public static final field MedicalDataPractitionerDetails Ldev/lowtide/permission/health/HealthDataType;
+	public static final field MedicalDataPregnancy Ldev/lowtide/permission/health/HealthDataType;
+	public static final field MedicalDataProcedures Ldev/lowtide/permission/health/HealthDataType;
+	public static final field MedicalDataSocialHistory Ldev/lowtide/permission/health/HealthDataType;
+	public static final field MedicalDataVaccines Ldev/lowtide/permission/health/HealthDataType;
+	public static final field MedicalDataVisits Ldev/lowtide/permission/health/HealthDataType;
+	public static final field MedicalDataVitalSigns Ldev/lowtide/permission/health/HealthDataType;
+	public static final field MenstrualCyclePhase Ldev/lowtide/permission/health/HealthDataType;
+	public static final field Menstruation Ldev/lowtide/permission/health/HealthDataType;
+	public static final field Mindfulness Ldev/lowtide/permission/health/HealthDataType;
+	public static final field NicotineIntake Ldev/lowtide/permission/health/HealthDataType;
+	public static final field Nutrition Ldev/lowtide/permission/health/HealthDataType;
+	public static final field OvulationTest Ldev/lowtide/permission/health/HealthDataType;
+	public static final field OxygenSaturation Ldev/lowtide/permission/health/HealthDataType;
+	public static final field PlannedExercise Ldev/lowtide/permission/health/HealthDataType;
+	public static final field Power Ldev/lowtide/permission/health/HealthDataType;
+	public static final field RespiratoryRate Ldev/lowtide/permission/health/HealthDataType;
+	public static final field RestingHeartRate Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SexualActivity Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SkinTemperature Ldev/lowtide/permission/health/HealthDataType;
+	public static final field Sleep Ldev/lowtide/permission/health/HealthDataType;
+	public static final field Speed Ldev/lowtide/permission/health/HealthDataType;
+	public static final field Steps Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomAbdominalPain Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomAcne Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomBackPain Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomBloating Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomBrainFog Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomBreastTenderness Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomBrittleNails Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomBurningMouth Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomChestPain Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomChestTightness Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomChills Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomConstipation Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomCough Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomCramps Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomCravings Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomDehydration Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomDiarrhea Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomDifficultySwallowing Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomDizziness Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomDrySkin Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomEaraches Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomFatigue Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomFever Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomGeneralizedBodyAche Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomHairLoss Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomHeadache Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomHeartPalpitations Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomHeartburn Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomHotFlashes Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomInsomnia Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomJointPain Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomJointStiffness Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomLossOfAppetite Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomLossOfConsciousness Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomLowerBackPain Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomMemoryLapse Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomMoodChange Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomMusclePain Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomNausea Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomNightSweats Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomPelvicPain Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomRapidPoundingOrFlutteringHeartbeat Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomReducedCapacityForExercise Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomRunnyNose Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomShortnessOfBreath Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomSkippedHeartbeat Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomSleepChanges Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomSleepiness Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomSneezing Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomSnore Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomSoreThroat Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomStomachAche Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomStuffyNose Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomUnexplainedWeightChanges Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomVaginalDryness Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomVaginalItchiness Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomVomiting Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomWaterRetention Ldev/lowtide/permission/health/HealthDataType;
+	public static final field SymptomWheezing Ldev/lowtide/permission/health/HealthDataType;
+	public static final field TotalCaloriesBurned Ldev/lowtide/permission/health/HealthDataType;
+	public static final field Vo2Max Ldev/lowtide/permission/health/HealthDataType;
+	public static final field Weight Ldev/lowtide/permission/health/HealthDataType;
+	public static final field WheelchairPushes Ldev/lowtide/permission/health/HealthDataType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/lowtide/permission/health/HealthDataType;
+	public static fun values ()[Ldev/lowtide/permission/health/HealthDataType;
+}
+
+public final class dev/lowtide/permission/health/HealthHistoryPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/health/HealthHistoryPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/health/HealthPermission : dev/lowtide/permission/Permission {
+	public fun <init> (Ljava/util/Set;Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/util/Set;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+	public final fun getRead ()Ljava/util/Set;
+	public final fun getWrite ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

@@ -1,0 +1,12 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-reminders>
+final object dev.lowtide.permission.reminders/RemindersPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.reminders/RemindersPermission|null[0]
+    final val handler // dev.lowtide.permission.reminders/RemindersPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.reminders/RemindersPermission.handler.<get-handler>|<get-handler>(){}[0]
+}

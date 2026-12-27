@@ -1,0 +1,9 @@
+public final class dev/lowtide/permission/criticalmessaging/CriticalMessagingPermission : dev/lowtide/permission/Permission {
+	public fun <init> (Ljava/util/List;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+	public final fun getRecipients ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

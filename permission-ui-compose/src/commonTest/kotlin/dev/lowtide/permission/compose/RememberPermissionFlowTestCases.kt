@@ -3,6 +3,7 @@ package dev.lowtide.permission.compose
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
@@ -13,11 +14,42 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import dev.lowtide.permission.Permission
 import dev.lowtide.permission.PermissionAnswer
+import dev.lowtide.permission.PermissionController
+import dev.lowtide.permission.PermissionFlow
+import dev.lowtide.permission.PermissionHandler
+import dev.lowtide.permission.PermissionModuleApi
+import dev.lowtide.permission.PermissionPrompt
+import dev.lowtide.permission.PermissionResult
 import dev.lowtide.permission.PermissionStatus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+
+private object TestPermission : Permission {
+    @PermissionModuleApi
+    override val handler: PermissionHandler get() = error("the fake controller needs none")
+}
+
+/** A system that gives [answer] when it is asked. */
+private class FakeSystem(
+    private var status: PermissionStatus,
+    private val answer: PermissionAnswer? = null,
+) : PermissionController {
+    var asked = 0
+
+    override suspend fun status(permission: Permission): PermissionStatus = status
+
+    override suspend fun request(permission: Permission): PermissionStatus = ask(permission).status
+
+    override suspend fun ask(permission: Permission): PermissionAnswer {
+        asked++
+        return checkNotNull(answer).also { status = it.status }
+    }
+
+    override fun openAppSettings() = error("nothing here leads there")
+}
 
 /** Runs on both platforms: concrete subclasses live in androidHostTest and iosTest. */
 @OptIn(ExperimentalTestApi::class)
@@ -26,12 +58,13 @@ abstract class RememberPermissionFlowTestCases {
     @Test
     fun the_apps_own_popup_leads_to_the_answer() = runComposeUiTest {
         val system = FakeSystem(PermissionStatus.Denied, PermissionAnswer(PermissionStatus.Granted, isAnswered = true))
-        var last: PermissionStatus? = null
+        val results = mutableListOf<PermissionResult>()
         setContent {
             CompositionLocalProvider(LocalPermissionController provides system) {
-                val flow = rememberPermissionFlow(TestPermission) { last = it }
+                val flow = rememberPermissionFlow(TestPermission) { results += it }
                 BasicText("start", Modifier.clickable(onClick = flow::start))
-                flow.prompt?.let { BasicText("popup $it", Modifier.clickable(onClick = flow::confirm)) }
+                val prompt by flow.prompt.collectAsState()
+                prompt?.let { BasicText("popup $it", Modifier.clickable(onClick = flow::confirm)) }
             }
         }
 
@@ -39,7 +72,7 @@ abstract class RememberPermissionFlowTestCases {
         onNodeWithText("popup Rationale").performClick()
 
         onNodeWithText("popup Rationale").assertDoesNotExist()
-        assertEquals<PermissionStatus?>(PermissionStatus.Granted, last)
+        assertEquals(listOf(PermissionResult(PermissionStatus.Granted, PermissionResult.End.Answered)), results)
     }
 
     @Test
@@ -48,7 +81,8 @@ abstract class RememberPermissionFlowTestCases {
         setContent {
             val flow = rememberPermissionFlow(TestPermission, system, explainFirst = true)
             BasicText("start", Modifier.clickable(onClick = flow::start))
-            flow.prompt?.let { BasicText("popup $it") }
+            val prompt by flow.prompt.collectAsState()
+            prompt?.let { BasicText("popup $it") }
         }
 
         onNodeWithText("start").performClick()
@@ -63,9 +97,10 @@ abstract class RememberPermissionFlowTestCases {
         var isShown by mutableStateOf(true)
         lateinit var flow: PermissionFlow
         val system = FakeSystem(PermissionStatus.Denied)
+        val results = mutableListOf<PermissionResult>()
         setContent {
             CompositionLocalProvider(LocalSaveableStateRegistry provides registry) {
-                if (isShown) flow = rememberPermissionFlow(TestPermission, system)
+                if (isShown) flow = rememberPermissionFlow(TestPermission, system) { results += it }
             }
         }
         waitForIdle()
@@ -80,9 +115,11 @@ abstract class RememberPermissionFlowTestCases {
         isShown = true
         waitForIdle()
 
-        assertEquals(PermissionPrompt.Rationale, flow.prompt)
+        assertEquals(PermissionPrompt.Rationale, flow.prompt.value)
         flow.dismiss()
-        assertNull(flow.prompt)
-        assertEquals(PermissionPrompt.Rationale, first.prompt, "it is a new flow, not the old one")
+        assertNull(flow.prompt.value)
+        assertEquals(PermissionPrompt.Rationale, first.prompt.value, "it is a new flow, not the old one")
+        waitForIdle()
+        assertEquals(listOf(PermissionResult(PermissionStatus.Denied, PermissionResult.End.Dismissed)), results)
     }
 }

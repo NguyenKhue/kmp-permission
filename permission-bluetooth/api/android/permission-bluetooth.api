@@ -1,0 +1,10 @@
+public final class dev/lowtide/permission/bluetooth/BluetoothAdvertisePermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/bluetooth/BluetoothAdvertisePermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/bluetooth/BluetoothPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/bluetooth/BluetoothPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+

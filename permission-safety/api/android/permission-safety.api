@@ -1,0 +1,5 @@
+public final class dev/lowtide/permission/safety/CrashDetectionPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/safety/CrashDetectionPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+

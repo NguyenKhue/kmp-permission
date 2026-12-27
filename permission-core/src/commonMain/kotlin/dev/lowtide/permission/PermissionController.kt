@@ -8,6 +8,9 @@ package dev.lowtide.permission
  * `PermissionsAndroid.install`; iOS asks each framework directly, so `PermissionsIos.controller`
  * is ready without an install step. Either way the caller sees the same seven
  * [PermissionStatus] values and writes no platform branches.
+ *
+ * An app may implement it itself, as a fake for its tests. What a later version adds here comes with
+ * a default, so that such a fake still compiles.
  */
 public interface PermissionController {
     /**
@@ -17,8 +20,10 @@ public interface PermissionController {
      * main thread it is null only for the few iOS permissions whose framework answers through a
      * callback, such as notifications. On another thread Android still knows a granted permission
      * at once, but not how one was refused, and iOS knows nothing. [status] always has an answer.
+     *
+     * This default knows nothing at once either.
      */
-    public fun statusNow(permission: Permission): PermissionStatus?
+    public fun statusNow(permission: Permission): PermissionStatus? = null
 
     /** Where [permission] stands, waiting for the system where it has to. */
     public suspend fun status(permission: Permission): PermissionStatus
@@ -48,9 +53,9 @@ public interface PermissionController {
      * Opens the page of the system Settings app where [permission] can be changed.
      *
      * That is the permission's own page where the system has one (notifications), and otherwise
-     * this app's page, as [openAppSettings].
+     * this app's page, as [openAppSettings], which is all that this default opens.
      */
-    public fun openSettings(permission: Permission)
+    public fun openSettings(permission: Permission): Unit = openAppSettings()
 
     /** Opens this app's page in the system Settings app. */
     public fun openAppSettings()

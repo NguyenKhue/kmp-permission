@@ -1,0 +1,53 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-sensorkit>
+final enum class dev.lowtide.permission.sensorkit/SensorKitSensor : kotlin/Enum<dev.lowtide.permission.sensorkit/SensorKitSensor> { // dev.lowtide.permission.sensorkit/SensorKitSensor|null[0]
+    enum entry Accelerometer // dev.lowtide.permission.sensorkit/SensorKitSensor.Accelerometer|null[0]
+    enum entry AcousticSettings // dev.lowtide.permission.sensorkit/SensorKitSensor.AcousticSettings|null[0]
+    enum entry AmbientLightSensor // dev.lowtide.permission.sensorkit/SensorKitSensor.AmbientLightSensor|null[0]
+    enum entry AmbientPressure // dev.lowtide.permission.sensorkit/SensorKitSensor.AmbientPressure|null[0]
+    enum entry DeviceUsageReport // dev.lowtide.permission.sensorkit/SensorKitSensor.DeviceUsageReport|null[0]
+    enum entry Electrocardiogram // dev.lowtide.permission.sensorkit/SensorKitSensor.Electrocardiogram|null[0]
+    enum entry FaceMetrics // dev.lowtide.permission.sensorkit/SensorKitSensor.FaceMetrics|null[0]
+    enum entry HeadphoneMotion // dev.lowtide.permission.sensorkit/SensorKitSensor.HeadphoneMotion|null[0]
+    enum entry HeadphoneSettings // dev.lowtide.permission.sensorkit/SensorKitSensor.HeadphoneSettings|null[0]
+    enum entry HeartRate // dev.lowtide.permission.sensorkit/SensorKitSensor.HeartRate|null[0]
+    enum entry KeyboardMetrics // dev.lowtide.permission.sensorkit/SensorKitSensor.KeyboardMetrics|null[0]
+    enum entry MediaEvents // dev.lowtide.permission.sensorkit/SensorKitSensor.MediaEvents|null[0]
+    enum entry MessagesUsageReport // dev.lowtide.permission.sensorkit/SensorKitSensor.MessagesUsageReport|null[0]
+    enum entry Odometer // dev.lowtide.permission.sensorkit/SensorKitSensor.Odometer|null[0]
+    enum entry OnWristState // dev.lowtide.permission.sensorkit/SensorKitSensor.OnWristState|null[0]
+    enum entry PedometerData // dev.lowtide.permission.sensorkit/SensorKitSensor.PedometerData|null[0]
+    enum entry PhoneUsageReport // dev.lowtide.permission.sensorkit/SensorKitSensor.PhoneUsageReport|null[0]
+    enum entry Photoplethysmogram // dev.lowtide.permission.sensorkit/SensorKitSensor.Photoplethysmogram|null[0]
+    enum entry RotationRate // dev.lowtide.permission.sensorkit/SensorKitSensor.RotationRate|null[0]
+    enum entry SiriSpeechMetrics // dev.lowtide.permission.sensorkit/SensorKitSensor.SiriSpeechMetrics|null[0]
+    enum entry SleepSessions // dev.lowtide.permission.sensorkit/SensorKitSensor.SleepSessions|null[0]
+    enum entry TelephonySpeechMetrics // dev.lowtide.permission.sensorkit/SensorKitSensor.TelephonySpeechMetrics|null[0]
+    enum entry Visits // dev.lowtide.permission.sensorkit/SensorKitSensor.Visits|null[0]
+    enum entry WristTemperature // dev.lowtide.permission.sensorkit/SensorKitSensor.WristTemperature|null[0]
+
+    final val entries // dev.lowtide.permission.sensorkit/SensorKitSensor.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<dev.lowtide.permission.sensorkit/SensorKitSensor> // dev.lowtide.permission.sensorkit/SensorKitSensor.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): dev.lowtide.permission.sensorkit/SensorKitSensor // dev.lowtide.permission.sensorkit/SensorKitSensor.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<dev.lowtide.permission.sensorkit/SensorKitSensor> // dev.lowtide.permission.sensorkit/SensorKitSensor.values|values#static(){}[0]
+}
+
+final class dev.lowtide.permission.sensorkit/SensorKitPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.sensorkit/SensorKitPermission|null[0]
+    constructor <init>(kotlin.collections/Set<dev.lowtide.permission.sensorkit/SensorKitSensor>) // dev.lowtide.permission.sensorkit/SensorKitPermission.<init>|<init>(kotlin.collections.Set<dev.lowtide.permission.sensorkit.SensorKitSensor>){}[0]
+
+    final val handler // dev.lowtide.permission.sensorkit/SensorKitPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.sensorkit/SensorKitPermission.handler.<get-handler>|<get-handler>(){}[0]
+    final val sensors // dev.lowtide.permission.sensorkit/SensorKitPermission.sensors|{}sensors[0]
+        final fun <get-sensors>(): kotlin.collections/Set<dev.lowtide.permission.sensorkit/SensorKitSensor> // dev.lowtide.permission.sensorkit/SensorKitPermission.sensors.<get-sensors>|<get-sensors>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission.sensorkit/SensorKitPermission.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.lowtide.permission.sensorkit/SensorKitPermission.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // dev.lowtide.permission.sensorkit/SensorKitPermission.toString|toString(){}[0]
+}

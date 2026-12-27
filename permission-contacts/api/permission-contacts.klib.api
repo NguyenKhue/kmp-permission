@@ -1,0 +1,17 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-contacts>
+final object dev.lowtide.permission.contacts/ContactsPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.contacts/ContactsPermission|null[0]
+    final val handler // dev.lowtide.permission.contacts/ContactsPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.contacts/ContactsPermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.contacts/GetAccountsPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.contacts/GetAccountsPermission|null[0]
+    final val handler // dev.lowtide.permission.contacts/GetAccountsPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.contacts/GetAccountsPermission.handler.<get-handler>|<get-handler>(){}[0]
+}

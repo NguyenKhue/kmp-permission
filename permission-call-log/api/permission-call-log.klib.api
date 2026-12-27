@@ -1,0 +1,17 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-call-log>
+final object dev.lowtide.permission.calllog/CallLogPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.calllog/CallLogPermission|null[0]
+    final val handler // dev.lowtide.permission.calllog/CallLogPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.calllog/CallLogPermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.calllog/WriteCallLogPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.calllog/WriteCallLogPermission|null[0]
+    final val handler // dev.lowtide.permission.calllog/WriteCallLogPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.calllog/WriteCallLogPermission.handler.<get-handler>|<get-handler>(){}[0]
+}

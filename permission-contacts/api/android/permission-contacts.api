@@ -1,0 +1,10 @@
+public final class dev/lowtide/permission/contacts/ContactsPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/contacts/ContactsPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/contacts/GetAccountsPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/contacts/GetAccountsPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+

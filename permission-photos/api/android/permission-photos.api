@@ -1,0 +1,15 @@
+public final class dev/lowtide/permission/photos/MediaLocationPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/photos/MediaLocationPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/photos/PhotosAddOnlyPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/photos/PhotosAddOnlyPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/photos/PhotosPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/photos/PhotosPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+

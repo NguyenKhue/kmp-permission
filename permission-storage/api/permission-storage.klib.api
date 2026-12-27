@@ -1,0 +1,12 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-storage>
+final object dev.lowtide.permission.storage/WriteExternalStoragePermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.storage/WriteExternalStoragePermission|null[0]
+    final val handler // dev.lowtide.permission.storage/WriteExternalStoragePermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.storage/WriteExternalStoragePermission.handler.<get-handler>|<get-handler>(){}[0]
+}

@@ -1,0 +1,30 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-location>
+final class dev.lowtide.permission.location/PreciseLocationPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.location/PreciseLocationPermission|null[0]
+    constructor <init>(kotlin/String) // dev.lowtide.permission.location/PreciseLocationPermission.<init>|<init>(kotlin.String){}[0]
+
+    final val handler // dev.lowtide.permission.location/PreciseLocationPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.location/PreciseLocationPermission.handler.<get-handler>|<get-handler>(){}[0]
+    final val purposeKey // dev.lowtide.permission.location/PreciseLocationPermission.purposeKey|{}purposeKey[0]
+        final fun <get-purposeKey>(): kotlin/String // dev.lowtide.permission.location/PreciseLocationPermission.purposeKey.<get-purposeKey>|<get-purposeKey>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission.location/PreciseLocationPermission.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.lowtide.permission.location/PreciseLocationPermission.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // dev.lowtide.permission.location/PreciseLocationPermission.toString|toString(){}[0]
+}
+
+final object dev.lowtide.permission.location/LocationAlwaysPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.location/LocationAlwaysPermission|null[0]
+    final val handler // dev.lowtide.permission.location/LocationAlwaysPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.location/LocationAlwaysPermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.location/LocationPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.location/LocationPermission|null[0]
+    final val handler // dev.lowtide.permission.location/LocationPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.location/LocationPermission.handler.<get-handler>|<get-handler>(){}[0]
+}

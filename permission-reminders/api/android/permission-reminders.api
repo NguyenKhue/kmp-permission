@@ -1,0 +1,5 @@
+public final class dev/lowtide/permission/reminders/RemindersPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/reminders/RemindersPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+

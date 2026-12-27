@@ -1,0 +1,40 @@
+public final class dev/lowtide/permission/phone/AcceptHandoverPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/phone/AcceptHandoverPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/phone/AddVoicemailPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/phone/AddVoicemailPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/phone/AnswerPhoneCallsPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/phone/AnswerPhoneCallsPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/phone/CallPhonePermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/phone/CallPhonePermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/phone/PhoneNumbersPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/phone/PhoneNumbersPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/phone/PhoneStatePermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/phone/PhoneStatePermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/phone/ProcessOutgoingCallsPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/phone/ProcessOutgoingCallsPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/phone/UseSipPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/phone/UseSipPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+

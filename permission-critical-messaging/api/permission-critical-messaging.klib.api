@@ -1,0 +1,20 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-critical-messaging>
+final class dev.lowtide.permission.criticalmessaging/CriticalMessagingPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.criticalmessaging/CriticalMessagingPermission|null[0]
+    constructor <init>(kotlin.collections/List<kotlin/String>) // dev.lowtide.permission.criticalmessaging/CriticalMessagingPermission.<init>|<init>(kotlin.collections.List<kotlin.String>){}[0]
+
+    final val handler // dev.lowtide.permission.criticalmessaging/CriticalMessagingPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.criticalmessaging/CriticalMessagingPermission.handler.<get-handler>|<get-handler>(){}[0]
+    final val recipients // dev.lowtide.permission.criticalmessaging/CriticalMessagingPermission.recipients|{}recipients[0]
+        final fun <get-recipients>(): kotlin.collections/List<kotlin/String> // dev.lowtide.permission.criticalmessaging/CriticalMessagingPermission.recipients.<get-recipients>|<get-recipients>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission.criticalmessaging/CriticalMessagingPermission.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.lowtide.permission.criticalmessaging/CriticalMessagingPermission.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // dev.lowtide.permission.criticalmessaging/CriticalMessagingPermission.toString|toString(){}[0]
+}

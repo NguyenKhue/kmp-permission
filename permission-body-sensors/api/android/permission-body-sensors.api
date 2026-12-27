@@ -1,0 +1,10 @@
+public final class dev/lowtide/permission/bodysensors/BodySensorsBackgroundPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/bodysensors/BodySensorsBackgroundPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/bodysensors/BodySensorsPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/bodysensors/BodySensorsPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+

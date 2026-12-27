@@ -1,0 +1,47 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-phone>
+final object dev.lowtide.permission.phone/AcceptHandoverPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.phone/AcceptHandoverPermission|null[0]
+    final val handler // dev.lowtide.permission.phone/AcceptHandoverPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.phone/AcceptHandoverPermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.phone/AddVoicemailPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.phone/AddVoicemailPermission|null[0]
+    final val handler // dev.lowtide.permission.phone/AddVoicemailPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.phone/AddVoicemailPermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.phone/AnswerPhoneCallsPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.phone/AnswerPhoneCallsPermission|null[0]
+    final val handler // dev.lowtide.permission.phone/AnswerPhoneCallsPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.phone/AnswerPhoneCallsPermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.phone/CallPhonePermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.phone/CallPhonePermission|null[0]
+    final val handler // dev.lowtide.permission.phone/CallPhonePermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.phone/CallPhonePermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.phone/PhoneNumbersPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.phone/PhoneNumbersPermission|null[0]
+    final val handler // dev.lowtide.permission.phone/PhoneNumbersPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.phone/PhoneNumbersPermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.phone/PhoneStatePermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.phone/PhoneStatePermission|null[0]
+    final val handler // dev.lowtide.permission.phone/PhoneStatePermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.phone/PhoneStatePermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.phone/ProcessOutgoingCallsPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.phone/ProcessOutgoingCallsPermission|null[0]
+    final val handler // dev.lowtide.permission.phone/ProcessOutgoingCallsPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.phone/ProcessOutgoingCallsPermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.phone/UseSipPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.phone/UseSipPermission|null[0]
+    final val handler // dev.lowtide.permission.phone/UseSipPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.phone/UseSipPermission.handler.<get-handler>|<get-handler>(){}[0]
+}

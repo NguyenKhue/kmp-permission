@@ -1,0 +1,12 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-ui-compose>
+final val dev.lowtide.permission.compose/LocalPermissionController // dev.lowtide.permission.compose/LocalPermissionController|{}LocalPermissionController[0]
+    final fun <get-LocalPermissionController>(): androidx.compose.runtime/ProvidableCompositionLocal<dev.lowtide.permission/PermissionController?> // dev.lowtide.permission.compose/LocalPermissionController.<get-LocalPermissionController>|<get-LocalPermissionController>(){}[0]
+
+final fun dev.lowtide.permission.compose/rememberPermissionFlow(dev.lowtide.permission/Permission, dev.lowtide.permission/PermissionController?, kotlin/Boolean, kotlin/Function0<kotlin/Unit>?, kotlin/Function1<dev.lowtide.permission/PermissionResult, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): dev.lowtide.permission/PermissionFlow // dev.lowtide.permission.compose/rememberPermissionFlow|rememberPermissionFlow(dev.lowtide.permission.Permission;dev.lowtide.permission.PermissionController?;kotlin.Boolean;kotlin.Function0<kotlin.Unit>?;kotlin.Function1<dev.lowtide.permission.PermissionResult,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]

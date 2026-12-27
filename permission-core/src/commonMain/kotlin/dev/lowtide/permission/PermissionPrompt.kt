@@ -1,4 +1,4 @@
-package dev.lowtide.permission.compose
+package dev.lowtide.permission
 
 /**
  * What the app has to tell the user itself, before or after the system prompt.

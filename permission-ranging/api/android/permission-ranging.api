@@ -1,0 +1,10 @@
+public final class dev/lowtide/permission/ranging/RangingPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/ranging/RangingPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/ranging/UwbRangingPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/ranging/UwbRangingPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+

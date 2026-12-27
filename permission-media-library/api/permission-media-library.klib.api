@@ -1,0 +1,12 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-media-library>
+final object dev.lowtide.permission.medialibrary/MediaLibraryPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.medialibrary/MediaLibraryPermission|null[0]
+    final val handler // dev.lowtide.permission.medialibrary/MediaLibraryPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.medialibrary/MediaLibraryPermission.handler.<get-handler>|<get-handler>(){}[0]
+}

@@ -1,0 +1,5 @@
+public final class dev/lowtide/permission/microphone/MicrophonePermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/microphone/MicrophonePermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+

@@ -1,0 +1,17 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-body-sensors>
+final object dev.lowtide.permission.bodysensors/BodySensorsBackgroundPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.bodysensors/BodySensorsBackgroundPermission|null[0]
+    final val handler // dev.lowtide.permission.bodysensors/BodySensorsBackgroundPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.bodysensors/BodySensorsBackgroundPermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.bodysensors/BodySensorsPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.bodysensors/BodySensorsPermission|null[0]
+    final val handler // dev.lowtide.permission.bodysensors/BodySensorsPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.bodysensors/BodySensorsPermission.handler.<get-handler>|<get-handler>(){}[0]
+}

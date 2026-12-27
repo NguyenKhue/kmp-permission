@@ -1,8 +1,9 @@
 # CLAUDE.md
 
 kmp-permission: a Kotlin Multiplatform library (Android + iOS) for runtime
-permissions, split like lowtide-club/kmp-ads — a Compose-free core and a Compose
-module on top (`PermissionFlow`: when to explain what; the popup itself is always the app's).
+permissions, split like lowtide-club/kmp-ads — a Compose-free core, which also decides when an app
+has to explain what (`PermissionFlow`; the popup itself is always the app's), and a thin Compose
+module on top (`rememberPermissionFlow`).
 
 ## Commands
 
@@ -12,11 +13,20 @@ module on top (`PermissionFlow`: when to explain what; the popup itself is alway
 ./gradlew :sample:shared:testAndroidHostTest      # every permission on every Android version from 24
 ./gradlew lint                                    # no call that a phone of minSdk does not have
 ./gradlew iosSimulatorArm64Test                   # iOS side
+./gradlew checkKotlinAbi                          # the public API is the one recorded in */api
+./gradlew updateKotlinAbi                         # record an API change that is meant
 ```
 
 ## Rules
 
-- `explicitApi()` is on: everything public is a published API decision.
+- `explicitApi()` is on: everything public is a published API decision. It is recorded in each
+  module's `api` folder; commit the new record together with the change, and read its diff.
+- After the first release, only add. A new member of `PermissionController` or of a handler interface
+  gets a default, because apps implement the one in their tests and modules may be older than the
+  core. A new constructor or function parameter gets an overload with the old signature. No public
+  `data class` where a field may be added later (`PermissionResult` is a plain class for that).
+- A `PermissionFlow` run ends in exactly one `onResult`, whatever the user does. A new way out needs a
+  `PermissionResult.End` and a test.
 - `permission-core` never depends on the Compose runtime or compiler. Its value types carry
   `@Immutable`/`@Stable` from `androidx.compose.runtime:runtime-annotation` (annotations only,
   stdlib-only), so every consumer's Compose compiler sees them as stable without a

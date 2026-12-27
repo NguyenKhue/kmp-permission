@@ -33,4 +33,5 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/gradle-setup
-      - run: ./gradlew :permission-core:iosSimulatorArm64Test :permission-ui-compose:iosSimulatorArm64Test
+      # The ABI check needs a Mac: only there do both the Android and the iOS side compile.
+      - run: ./gradlew :permission-core:iosSimulatorArm64Test :permission-ui-compose:iosSimulatorArm64Test :permission-core:checkKotlinAbi :permission-ui-compose:checkKotlinAbi

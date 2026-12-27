@@ -1,0 +1,9 @@
+public final class dev/lowtide/permission/cellularplan/CellularPlanStatusPermission : dev/lowtide/permission/Permission {
+	public fun <init> (Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+	public final fun getPhoneNumber ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

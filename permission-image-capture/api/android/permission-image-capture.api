@@ -1,0 +1,10 @@
+public final class dev/lowtide/permission/imagecapture/ImageCaptureContentsPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/imagecapture/ImageCaptureContentsPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+
+public final class dev/lowtide/permission/imagecapture/ImageCaptureControlPermission : dev/lowtide/permission/Permission {
+	public static final field INSTANCE Ldev/lowtide/permission/imagecapture/ImageCaptureControlPermission;
+	public fun getHandler ()Ldev/lowtide/permission/PermissionHandler;
+}
+

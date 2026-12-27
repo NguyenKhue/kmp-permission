@@ -1,0 +1,20 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-cellular-plan>
+final class dev.lowtide.permission.cellularplan/CellularPlanStatusPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.cellularplan/CellularPlanStatusPermission|null[0]
+    constructor <init>(kotlin/String) // dev.lowtide.permission.cellularplan/CellularPlanStatusPermission.<init>|<init>(kotlin.String){}[0]
+
+    final val handler // dev.lowtide.permission.cellularplan/CellularPlanStatusPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.cellularplan/CellularPlanStatusPermission.handler.<get-handler>|<get-handler>(){}[0]
+    final val phoneNumber // dev.lowtide.permission.cellularplan/CellularPlanStatusPermission.phoneNumber|{}phoneNumber[0]
+        final fun <get-phoneNumber>(): kotlin/String // dev.lowtide.permission.cellularplan/CellularPlanStatusPermission.phoneNumber.<get-phoneNumber>|<get-phoneNumber>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission.cellularplan/CellularPlanStatusPermission.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.lowtide.permission.cellularplan/CellularPlanStatusPermission.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // dev.lowtide.permission.cellularplan/CellularPlanStatusPermission.toString|toString(){}[0]
+}

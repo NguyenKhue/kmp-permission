@@ -1,0 +1,22 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-photos>
+final object dev.lowtide.permission.photos/MediaLocationPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.photos/MediaLocationPermission|null[0]
+    final val handler // dev.lowtide.permission.photos/MediaLocationPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.photos/MediaLocationPermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.photos/PhotosAddOnlyPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.photos/PhotosAddOnlyPermission|null[0]
+    final val handler // dev.lowtide.permission.photos/PhotosAddOnlyPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.photos/PhotosAddOnlyPermission.handler.<get-handler>|<get-handler>(){}[0]
+}
+
+final object dev.lowtide.permission.photos/PhotosPermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.photos/PhotosPermission|null[0]
+    final val handler // dev.lowtide.permission.photos/PhotosPermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.photos/PhotosPermission.handler.<get-handler>|<get-handler>(){}[0]
+}

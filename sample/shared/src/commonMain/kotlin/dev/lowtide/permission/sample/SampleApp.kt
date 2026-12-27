@@ -41,6 +41,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.lowtide.permission.Permission
 import dev.lowtide.permission.PermissionController
+import dev.lowtide.permission.PermissionFlow
+import dev.lowtide.permission.PermissionPrompt
+import dev.lowtide.permission.PermissionResult
 import dev.lowtide.permission.PermissionStatus
 import dev.lowtide.permission.alarm.AlarmPermission
 import dev.lowtide.permission.biometrics.BiometricsPermission
@@ -54,15 +57,13 @@ import dev.lowtide.permission.calllog.WriteCallLogPermission
 import dev.lowtide.permission.camera.CameraPermission
 import dev.lowtide.permission.cellularplan.CellularPlanStatusPermission
 import dev.lowtide.permission.compose.LocalPermissionController
-import dev.lowtide.permission.compose.PermissionFlow
-import dev.lowtide.permission.compose.PermissionPrompt
 import dev.lowtide.permission.compose.rememberPermissionFlow
 import dev.lowtide.permission.contacts.ContactsPermission
 import dev.lowtide.permission.contacts.GetAccountsPermission
 import dev.lowtide.permission.criticalmessaging.CriticalMessagingPermission
+import dev.lowtide.permission.finance.FinanceKitPermission
 import dev.lowtide.permission.focus.FocusStatusPermission
 import dev.lowtide.permission.gamecenter.GameCenterFriendsPermission
-import dev.lowtide.permission.finance.FinanceKitPermission
 import dev.lowtide.permission.health.HealthBackgroundPermission
 import dev.lowtide.permission.health.HealthDataType
 import dev.lowtide.permission.health.HealthHistoryPermission
@@ -352,8 +353,8 @@ private fun SampleScreen(controller: PermissionController) {
                     readTick = readTick,
                     usesSheet = usesSheet,
                     explainsFirst = explainsFirst,
-                    onAnswer = { status ->
-                        lastResult = "${permission.label()} → $status"
+                    onResult = { result ->
+                        lastResult = "${permission.label()} → ${result.status}, ${result.end}"
                         readTick++
                     },
                     onOpenSettings = {
@@ -376,14 +377,15 @@ private fun PermissionRow(
     readTick: Int,
     usesSheet: Boolean,
     explainsFirst: Boolean,
-    onAnswer: (PermissionStatus) -> Unit,
+    onResult: (PermissionResult) -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     // The first frame already has the status; null only where iOS has to be waited for.
     var status by remember { mutableStateOf(controller.statusNow(permission)) }
     LaunchedEffect(permission, readTick) { status = controller.status(permission) }
-    val flow = rememberPermissionFlow(permission, controller, explainsFirst, onOpenSettings, onAnswer)
-    flow.prompt?.let { prompt ->
+    val flow = rememberPermissionFlow(permission, controller, explainsFirst, onOpenSettings, onResult)
+    val shown by flow.prompt.collectAsState()
+    shown?.let { prompt ->
         // Each prompt has a popup of its own: a sheet that was hidden would keep the next one hidden.
         key(prompt) {
             if (usesSheet) PermissionSheet(flow, prompt, label) else PermissionDialog(flow, prompt, label)

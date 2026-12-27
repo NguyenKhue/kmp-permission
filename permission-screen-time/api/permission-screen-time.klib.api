@@ -1,0 +1,31 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <dev.lowtide.permission:permission-screen-time>
+final enum class dev.lowtide.permission.screentime/ScreenTimeMember : kotlin/Enum<dev.lowtide.permission.screentime/ScreenTimeMember> { // dev.lowtide.permission.screentime/ScreenTimeMember|null[0]
+    enum entry Child // dev.lowtide.permission.screentime/ScreenTimeMember.Child|null[0]
+    enum entry Individual // dev.lowtide.permission.screentime/ScreenTimeMember.Individual|null[0]
+
+    final val entries // dev.lowtide.permission.screentime/ScreenTimeMember.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<dev.lowtide.permission.screentime/ScreenTimeMember> // dev.lowtide.permission.screentime/ScreenTimeMember.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): dev.lowtide.permission.screentime/ScreenTimeMember // dev.lowtide.permission.screentime/ScreenTimeMember.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<dev.lowtide.permission.screentime/ScreenTimeMember> // dev.lowtide.permission.screentime/ScreenTimeMember.values|values#static(){}[0]
+}
+
+final class dev.lowtide.permission.screentime/ScreenTimePermission : dev.lowtide.permission/Permission { // dev.lowtide.permission.screentime/ScreenTimePermission|null[0]
+    constructor <init>(dev.lowtide.permission.screentime/ScreenTimeMember) // dev.lowtide.permission.screentime/ScreenTimePermission.<init>|<init>(dev.lowtide.permission.screentime.ScreenTimeMember){}[0]
+
+    final val handler // dev.lowtide.permission.screentime/ScreenTimePermission.handler|{}handler[0]
+        final fun <get-handler>(): dev.lowtide.permission/PermissionHandler // dev.lowtide.permission.screentime/ScreenTimePermission.handler.<get-handler>|<get-handler>(){}[0]
+    final val member // dev.lowtide.permission.screentime/ScreenTimePermission.member|{}member[0]
+        final fun <get-member>(): dev.lowtide.permission.screentime/ScreenTimeMember // dev.lowtide.permission.screentime/ScreenTimePermission.member.<get-member>|<get-member>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission.screentime/ScreenTimePermission.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.lowtide.permission.screentime/ScreenTimePermission.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // dev.lowtide.permission.screentime/ScreenTimePermission.toString|toString(){}[0]
+}
