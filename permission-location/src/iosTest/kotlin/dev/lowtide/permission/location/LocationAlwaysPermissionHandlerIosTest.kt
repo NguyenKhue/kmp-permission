@@ -14,7 +14,7 @@ import platform.CoreLocation.kCLAuthorizationStatusDenied
 import platform.CoreLocation.kCLAuthorizationStatusNotDetermined
 import platform.CoreLocation.kCLAuthorizationStatusRestricted
 
-/** The Always mapping and the once-per-process prompt rule, without a location manager. */
+/** The Always mapping and the once-only prompt rule, without a location manager. */
 class LocationAlwaysPermissionHandlerIosTest {
 
     @BeforeTest
@@ -64,21 +64,55 @@ class LocationAlwaysPermissionHandlerIosTest {
     )
 
     @Test
-    fun can_prompt_foreground_only_once_per_process() {
+    fun can_prompt_foreground_only_once() {
         val handler = LocationAlwaysIosHandler()
         val foregroundOnly = PermissionStatus.Limited(LimitedReason.ForegroundLocationOnly)
 
         // Before anything: the foreground prompt can still show.
         assertTrue(handler.canPrompt(PermissionStatus.NotDetermined))
-        // Foreground is held and this process has not asked for Always yet.
+        // Foreground is held and the app has not asked for Always yet.
         assertTrue(handler.canPrompt(foregroundOnly))
 
-        // The step-2 prompt sets the process flag before it requests; iOS shows the Always upgrade
-        // once per launch, so a repeat request would wait for a callback that never comes.
+        // The step-2 prompt sets the flag before it requests; iOS shows the Always upgrade once, so a
+        // repeat request would wait for a callback that never comes.
         LocationAlwaysAsked.asked = true
 
         assertFalse(handler.canPrompt(foregroundOnly))
         assertFalse(handler.canPrompt(PermissionStatus.Granted))
         assertFalse(handler.canPrompt(PermissionStatus.PermanentlyDenied))
+    }
+
+    @Test
+    fun having_asked_is_remembered_by_the_next_launch() {
+        LocationAlwaysAsked.asked = true
+        LocationAlwaysAsked.startOver()
+
+        LocationAlwaysAsked.onRead(kCLAuthorizationStatusAuthorizedWhenInUse)
+
+        // Whoever kept "While Using" is not asked a second time: iOS would ignore it without a word.
+        assertFalse(LocationAlwaysIosHandler().canPrompt(PermissionStatus.Limited(LimitedReason.ForegroundLocationOnly)))
+    }
+
+    @Test
+    fun having_asked_is_forgotten_once_ios_may_ask_again() {
+        LocationAlwaysAsked.asked = true
+
+        // "Allow Once" that is over, or "Ask Next Time" in Settings.
+        LocationAlwaysAsked.onRead(kCLAuthorizationStatusNotDetermined)
+        LocationAlwaysAsked.startOver()
+
+        assertTrue(LocationAlwaysIosHandler().canPrompt(PermissionStatus.Limited(LimitedReason.ForegroundLocationOnly)))
+    }
+
+    @Test
+    fun each_location_permission_forgets_it() {
+        // A test process was never asked about location.
+        listOf(LocationAlwaysIosHandler(), LocationIosHandler(), PreciseLocationIosHandler("key")).forEach { handler ->
+            LocationAlwaysAsked.asked = true
+
+            assertEquals(PermissionStatus.NotDetermined, handler.statusNow())
+
+            assertFalse(LocationAlwaysAsked.asked, "${handler::class.simpleName}")
+        }
     }
 }

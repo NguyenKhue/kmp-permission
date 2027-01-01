@@ -63,9 +63,9 @@ public object LocationPermission : Permission {
  * [dev.lowtide.permission.LimitedReason.ForegroundLocationOnly], and `authorizedAlways` is
  * [dev.lowtide.permission.PermissionStatus.Granted] whatever the accuracy (precision again
  * belongs to [LocationPermission]). The first step asks `requestWhenInUseAuthorization`; the
- * second asks `requestAlwaysAuthorization`, at most once per app launch: iOS shows that upgrade
- * prompt once, and a second request in the same process returns without changing anything, so the
- * permission is not asked again until the next launch. The app declares both
+ * second asks `requestAlwaysAuthorization`, once: iOS shows that upgrade prompt a single time and
+ * ignores every later request, so after it only Settings can give the rest. It can be asked again when
+ * the status was `notDetermined` in between, as after "Allow Once". The app declares both
  * `NSLocationWhenInUseUsageDescription` and `NSLocationAlwaysAndWhenInUseUsageDescription` in its
  * `Info.plist`; a missing key makes `PermissionController.request` throw.
  */

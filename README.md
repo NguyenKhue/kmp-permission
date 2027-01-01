@@ -99,9 +99,9 @@ throw an `IllegalStateException` naming the permission; nothing is prompted.
 
 **Location always takes two requests.** The first `request(LocationAlwaysPermission)` asks for
 foreground location and reads `Limited(ForegroundLocationOnly)`; only a later call asks for
-background access. On Android from API 29 that second step is a Settings page rather than a dialog,
+background access. On Android from API 30 that second step is a Settings page rather than a dialog,
 and a refused upgrade reads the same `Limited` state so the UI can offer it again. On iOS the second
-step is the system's once-per-launch Always upgrade prompt.
+step is the system's Always upgrade prompt, which iOS shows once; after that only Settings is left.
 
 **Heart rate goes through Health Connect.** On API 36+, once the app targets 36, `BodySensorsPermission`
 asks for `android.permission.health.READ_HEART_RATE`. Health Connect then shows its dialog only if the
@@ -217,9 +217,13 @@ either. `SpeechPermission` does not include the microphone: an app that listens 
 `MicrophonePermission` too, exactly as on Android.
 
 A missing key makes `PermissionController.request` throw an `IllegalStateException` naming it,
-before any framework is touched: iOS terminates the app when a framework prompts without one. No
-privacy manifest is needed — the library stores no flags (iOS itself has `notDetermined`) and uses
-no "required reason" API.
+before any framework is touched: iOS terminates the app when a framework prompts without one.
+
+Only three modules use a "required reason" API: `permission-biometrics`, `permission-homekit` and
+`permission-local-network` remember in `UserDefaults` that they have asked, because iOS does not say so.
+An app with one of them lists `NSPrivacyAccessedAPICategoryUserDefaults` with the reason `CA92.1` in its
+privacy manifest. `permission-location` remembers the same about the location in the background in an
+empty file, which needs no entry. The others store nothing: iOS itself has `notDetermined`.
 
 ### Popups in the app's own style
 

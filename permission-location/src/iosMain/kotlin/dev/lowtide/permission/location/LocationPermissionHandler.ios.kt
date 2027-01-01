@@ -19,12 +19,16 @@ import platform.CoreLocation.kCLAuthorizationStatusAuthorizedWhenInUse
 import platform.CoreLocation.kCLAuthorizationStatusDenied
 import platform.CoreLocation.kCLAuthorizationStatusNotDetermined
 import platform.CoreLocation.kCLAuthorizationStatusRestricted
+import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSBundle
+import platform.Foundation.NSFileManager
 import platform.Foundation.NSLog
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperatingSystemVersion
 import platform.Foundation.NSOperationQueue
 import platform.Foundation.NSProcessInfo
+import platform.Foundation.NSSearchPathForDirectoriesInDomains
+import platform.Foundation.NSUserDomainMask
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIApplicationState
@@ -32,6 +36,7 @@ import platform.UIKit.UIApplicationWillResignActiveNotification
 import platform.darwin.NSObject
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
+import kotlin.concurrent.Volatile
 import kotlin.coroutines.resume
 
 /**
@@ -117,7 +122,7 @@ internal class LocationIosHandler : IosPermissionHandler {
             NSLog("kmp-permission: could not read location accuracy: $error")
             false
         }
-        return locationStatusOf(SharedLocationManager.manager.authorizationStatus, reduced)
+        return locationStatusOf(SharedLocationManager.authorization, reduced)
     }
 
     override suspend fun prompt() {
@@ -136,21 +141,21 @@ internal class LocationIosHandler : IosPermissionHandler {
 }
 
 /**
- * Background location on iOS: When-In-Use first, then the Always upgrade, once per launch.
+ * Background location on iOS: When-In-Use first, then the Always upgrade, once.
  *
  * `canPrompt` is what encodes the two steps: `notDetermined` still has the foreground prompt to
- * show, and When-In-Use can be upgraded only while this process has not asked for Always yet.
+ * show, and When-In-Use can be upgraded only while the app has not asked for Always yet.
  * [LocationAlwaysAsked] remembers that, because iOS ignores a second `requestAlwaysAuthorization`
  * without calling anything back: without the flag the second request would look like a prompt that
- * never showed. It is a process value, not `UserDefaults`, so it resets on every launch and needs
- * no privacy-manifest entry.
+ * never showed.
  *
- * The Always prompt resigns the app when it closes, so [PromptWaiter] sees that. It still gets
- * a [alwaysNoPromptLimit], because iOS ignores the request after "Allow Once", and after a prompt of
- * an earlier launch: that ends with no event at all, and must not hold the controller's mutex. A
- * prompt the user is still reading looks the same. The controller takes both for a prompt that was
- * shown: a popup over the one being read would be worse than one tap without an effect, and the next
- * tap leads to Settings.
+ * The Always prompt resigns the app when it closes, so [PromptWaiter] sees that. It still gets a
+ * [alwaysNoPromptLimit], because iOS ignores the request after "Allow Once": that ends with no event
+ * at all, and must not hold the controller's mutex. A prompt the user is still reading looks the
+ * same. Nothing tells the two apart: a `CLServiceSession` reports the same for both, and the keyboard
+ * focus moves to the prompt on iOS 27.3 but not on 27.2 (checked on the simulator). The controller
+ * takes both for a prompt that was shown: a popup over the one being read would be worse than one tap
+ * without an effect, and the next tap leads to Settings.
  */
 internal class LocationAlwaysIosHandler : IosPermissionHandler {
 
@@ -162,7 +167,7 @@ internal class LocationAlwaysIosHandler : IosPermissionHandler {
     private val waiter = PromptWaiter()
 
     override fun statusNow(): PermissionStatus =
-        locationAlwaysStatusOf(SharedLocationManager.manager.authorizationStatus)
+        locationAlwaysStatusOf(SharedLocationManager.authorization)
 
     override fun canPrompt(current: PermissionStatus): Boolean = when {
         current == PermissionStatus.NotDetermined -> true
@@ -184,12 +189,12 @@ internal class LocationAlwaysIosHandler : IosPermissionHandler {
                 SharedLocationManager.manager.requestWhenInUseAuthorization()
             }
             is PermissionStatus.Limited ->
-                // The flag makes this once per launch even if a caller reaches prompt() without
+                // The flag makes this once even if a caller reaches prompt() without
                 // consulting canPrompt(): iOS would ignore the repeat without calling back.
                 if (current.reason == LimitedReason.ForegroundLocationOnly &&
                     !LocationAlwaysAsked.asked
                 ) {
-                    // Set before requesting, so every later call in this process (including one
+                    // Set before requesting, so every later call (including one
                     // that runs while the prompt is still up) reads the upgrade as already asked.
                     LocationAlwaysAsked.asked = true
                     // Only a move away from when-in-use answers this prompt: the manager's own
@@ -242,7 +247,7 @@ internal class PreciseLocationIosHandler(
             NSLog("kmp-permission: could not read location accuracy: $error")
             false
         }
-        return locationStatusOf(SharedLocationManager.manager.authorizationStatus, reduced)
+        return locationStatusOf(SharedLocationManager.authorization, reduced)
     }
 
     override fun canPrompt(current: PermissionStatus): Boolean = when (current) {
@@ -318,15 +323,55 @@ private fun requirePurposeKey(purposeKey: String) {
 private val alwaysNoPromptLimit: Duration = 2.seconds
 
 /**
- * The process-wide "Always was already asked" flag of [LocationAlwaysIosHandler].
+ * Whether iOS was asked for Always since the permission was last undetermined.
  *
- * Read and written on the main thread only, like the handlers themselves. `internal` so a test can
- * start each case from a clean process, which is what a fresh launch gives an app.
+ * iOS shows that prompt once and ignores every later request without a word, also those of a later
+ * launch. So it is kept in an empty file, which is there or not, and goes with the app like the
+ * permission does. It is not in `UserDefaults`, because those need an entry in the privacy manifest
+ * of every app that uses this library.
+ *
+ * `internal` so a test can start each case as an app that was just installed.
  */
 internal object LocationAlwaysAsked {
 
-    /** True from the moment this process first asked for Always. */
-    var asked: Boolean = false
+    // What the file says, read once. It also holds while the disk refuses to write.
+    @Volatile
+    private var known: Boolean? = null
+
+    /** True from the moment the app first asked for Always. */
+    var asked: Boolean
+        get() = known ?: marker.let { it != null && files.fileExistsAtPath(it) }.also { known = it }
+        set(value) {
+            if (value == asked) return
+            known = value
+            val path = marker ?: return
+            if (value) {
+                files.createDirectoryAtPath(path.substringBeforeLast('/'), true, null, null)
+                files.createFileAtPath(path, null, null)
+            } else {
+                files.removeItemAtPath(path, null)
+            }
+        }
+
+    /**
+     * To be told each authorization that is read, for whichever permission. An undetermined one means
+     * that iOS asks from the beginning again ("Allow Once" is over, or "Ask Next Time" in Settings),
+     * the Always prompt included.
+     */
+    fun onRead(status: CLAuthorizationStatus) {
+        if (status == kCLAuthorizationStatusNotDetermined) asked = false
+    }
+
+    /** What a launch does: only the file is left. For tests. */
+    fun startOver() {
+        known = null
+    }
+
+    private val files get() = NSFileManager.defaultManager
+
+    private val marker: String?
+        get() = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, true)
+            .firstOrNull()?.let { "$it/dev.lowtide.permission/location-always-asked" }
 }
 
 /**
@@ -345,6 +390,10 @@ internal object SharedLocationManager {
     val manager: CLLocationManager by lazy {
         CLLocationManager().also { it.delegate = delegate }
     }
+
+    /** What the app holds now. Every permission reads it here, so that [LocationAlwaysAsked] knows. */
+    val authorization: CLAuthorizationStatus
+        get() = manager.authorizationStatus.also(LocationAlwaysAsked::onRead)
 
     /** Starts forwarding authorization changes to [waiter]; called while a prompt is awaited. */
     fun add(waiter: PromptWaiter, finishesOn: (CLAuthorizationStatus) -> Boolean) {

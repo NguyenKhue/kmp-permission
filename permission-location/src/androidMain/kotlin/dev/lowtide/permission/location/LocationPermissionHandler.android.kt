@@ -53,8 +53,8 @@ private object AndroidLocationPermissionHandler : AndroidPermissionHandler {
 /**
  * Background location on Android: a second request after foreground, never before it.
  *
- * From API 29 `ACCESS_BACKGROUND_LOCATION` is a permission of its own, and the system answers its
- * dialog with a Settings page ("Allow all the time") instead of a yes/no prompt. Below API 29 the
+ * From API 29 `ACCESS_BACKGROUND_LOCATION` is a permission of its own, and from API 30 the system
+ * answers the request with a Settings page ("Allow all the time") instead of a dialog. Below API 29 the
  * foreground grant already covers background, so this handler reads any foreground grant — precise
  * or approximate — as [PermissionStatus.Granted], with no partial state of its own.
  *
