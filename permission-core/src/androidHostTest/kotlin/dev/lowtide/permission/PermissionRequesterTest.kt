@@ -264,7 +264,7 @@ class PermissionRequesterTest {
         val activity = startComponentActivity().get()
 
         val deferred = CoroutineScope(Dispatchers.Default).async {
-            requester.request(arrayOf(Manifest.permission.CAMERA))
+            requester.request(arrayOf(Manifest.permission.CAMERA))?.grants
         }
         idleUntil { shadowOf(activity).lastRequestedPermission != null }
 
@@ -290,7 +290,7 @@ class PermissionRequesterTest {
     }
 
     private fun request(permissions: Array<String>): Deferred<Map<String, Boolean>?> =
-        scope.async { requester.request(permissions) }
+        scope.async { requester.request(permissions)?.grants }
 
     private fun startComponentActivity(): ActivityController<ComponentActivity> =
         Robolectric.buildActivity(ComponentActivity::class.java).setup()

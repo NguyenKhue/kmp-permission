@@ -23,6 +23,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TestTimeSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -53,13 +55,17 @@ class AndroidPermissionControllerTest {
     private lateinit var flags: AskedFlags
     private lateinit var controller: AndroidPermissionController
     private lateinit var scope: CoroutineScope
+    private val clock = TestTimeSource()
+
+    /** How long the answer takes: a user needs time, a system that shows nothing does not. */
+    private var answersAfter = 3.seconds
 
     @BeforeTest
     fun setUp() {
         application = RuntimeEnvironment.getApplication()
         tracker = ActivityTracker()
         application.registerActivityLifecycleCallbacks(tracker)
-        requester = PermissionRequester(tracker)
+        requester = PermissionRequester(tracker, clock = clock)
         flags = AskedFlags(application)
         controller = AndroidPermissionController(application, tracker, requester, flags)
         scope = CoroutineScope(Dispatchers.Main)
@@ -198,9 +204,48 @@ class AndroidPermissionControllerTest {
         val activity = startActivity()
         setRationale(false)
 
-        assertEquals(PermissionAnswer(PermissionStatus.NotDetermined, isAnswered = false), refuse(activity))
-        assertEquals(PermissionAnswer(PermissionStatus.PermanentlyDenied, isAnswered = false), refuse(activity))
+        answersAfter = 200.milliseconds
+
+        assertEquals(PermissionAnswer(PermissionStatus.PermanentlyDenied, isAnswered = false, isShown = false), refuse(activity))
         assertEquals(PermissionStatus.PermanentlyDenied, status())
+    }
+
+    @Test
+    fun switched_off_in_settings_and_then_refused_is_permanently_denied() {
+        // Settings leaves a rationale, and the app was never told; measured on Android 12.
+        declareCamera()
+        val activity = startActivity()
+        setRationale(true)
+        assertEquals(PermissionStatus.Denied, status())
+
+        assertEquals(PermissionAnswer(PermissionStatus.PermanentlyDenied, isAnswered = true), refuse(activity))
+        assertEquals(PermissionStatus.PermanentlyDenied, status())
+    }
+
+    @Test
+    fun a_dialog_closed_again_and_again_is_never_a_refusal() {
+        declareCamera()
+        val activity = startActivity()
+        setRationale(false)
+
+        repeat(3) {
+            assertEquals(PermissionAnswer(PermissionStatus.NotDetermined, isAnswered = false, isShown = true), refuse(activity))
+        }
+        assertFalse(flags.isSet(TestHandler.flagKey))
+    }
+
+    @Test
+    fun refused_for_good_may_still_be_asked_for_where_there_is_a_dialog() {
+        declareCamera()
+        flags.set(TestHandler.flagKey)
+        startActivity()
+        assertEquals(PermissionStatus.PermanentlyDenied, status())
+
+        assertFalse(runBlocking { controller.canAsk(TestPermission) })
+        assertTrue(runBlocking { controller.mayAskAgain(TestPermission) }, "it may be back to asking every time")
+
+        TestHandler.requests = emptyList()
+        assertFalse(runBlocking { controller.mayAskAgain(TestPermission) }, "no dialog on this version")
     }
 
     @Test
@@ -216,6 +261,7 @@ class AndroidPermissionControllerTest {
         )
         // The final refusal is an answer; what follows shows no dialog and is not.
         assertEquals(PermissionAnswer(PermissionStatus.PermanentlyDenied, isAnswered = true), refuse(activity))
+        answersAfter = 200.milliseconds
         assertEquals(PermissionAnswer(PermissionStatus.PermanentlyDenied, isAnswered = false), refuse(activity))
     }
 
@@ -226,7 +272,7 @@ class AndroidPermissionControllerTest {
         setRationale(true)
 
         assertEquals(
-            PermissionAnswer(PermissionStatus.Denied, isAnswered = false),
+            PermissionAnswer(PermissionStatus.Denied, isAnswered = false, isShown = true),
             refuse(startActivity(), rationaleAfter = true),
         )
     }
@@ -583,6 +629,7 @@ class AndroidPermissionControllerTest {
         launched: ShadowActivity.PermissionsRequest,
         granted: Boolean,
     ) {
+        clock += answersAfter
         val grants = IntArray(launched.requestedPermissions.size) {
             if (granted) PackageManager.PERMISSION_GRANTED else PackageManager.PERMISSION_DENIED
         }

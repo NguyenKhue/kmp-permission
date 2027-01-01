@@ -35,7 +35,7 @@ public class PermissionResult(
         /** The user closed the app's popup. The system was not asked, or not again. */
         Dismissed,
 
-        /** The user went to Settings from the app's popup. Read the status again when they are back. */
+        /** The user went to Settings from the app's popup. [PermissionFlow.resume] goes on when they are back. */
         OpenedSettings,
     }
 

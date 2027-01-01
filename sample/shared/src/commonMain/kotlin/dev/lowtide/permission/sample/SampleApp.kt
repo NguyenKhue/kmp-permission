@@ -383,6 +383,11 @@ private fun PermissionRow(
     var statuses by remember { mutableStateOf(permissions.map { controller.statusNow(it) }) }
     LaunchedEffect(permissions, readTick) { statuses = permissions.map { controller.status(it) } }
     val flow = rememberPermissionFlow(permissions, controller, explainsFirst, onOpenSettings, onResult)
+    // Back from Settings it goes on by itself; at any other time this does nothing.
+    LifecycleResumeEffect(flow) {
+        flow.resume()
+        onPauseOrDispose {}
+    }
     val shown by flow.prompt.collectAsState()
     shown?.let { prompt ->
         // Each prompt has a popup of its own: a sheet that was hidden would keep the next one hidden.

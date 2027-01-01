@@ -12,11 +12,12 @@ import kotlinx.coroutines.launch
  *
  * The app calls [start] from that button, shows its own popup while [prompt] is not null, and
  * connects the popup's buttons to [confirm] and [dismiss]. The flow decides when a popup is due:
- * never right after the user said no, and always when the system showed nothing, so that a tap is
- * never without effect. Before the first system prompt there is one only with [explainFirst].
+ * never right after the user said no or closed the system's prompt, and always when the system showed
+ * nothing, so that a tap is never without effect. Before the first system prompt there is one only
+ * with [explainFirst].
  *
- * Each [start] ends in exactly one [onResult], whichever way the user goes, unless [scope] ends
- * before.
+ * Each [start], and each [resume] that goes on, ends in exactly one [onResult], whichever way the user
+ * goes, unless [scope] ends before.
  *
  * With several permissions, such as the camera and the microphone for a video, the app explains them
  * in one popup, the system asks for them in turn, and there is one result for all.
@@ -26,7 +27,10 @@ import kotlinx.coroutines.launch
  * scope, and then a request outlives the screen. Use it on the main thread, and give it a
  * main-thread [scope].
  *
- * @param explainFirst whether the app's popup also comes before the very first system prompt.
+ * @param explainFirst whether no system prompt may come without the app's popup before it, not even the
+ * very first. It is what Google Play asks for where data is used in a way the user would not expect, such as the
+ * location in the background. Somebody who has switched the permission off in Settings may then see two popups, for
+ * Android does not tell that before it was asked.
  * @param initialPrompt a popup that was open when the app's state was saved; the run goes on from it.
  * @param onOpenSettings only for an app that has to do more than open the page of the permissions it gets.
  */
@@ -70,6 +74,12 @@ public class PermissionFlow(
         else -> permissions.filter { it in initialPrompt.permissions || it in initialPrompt.waiting }
     }
 
+    /** Those that a popup of this run has explained. */
+    private val explained = mutableSetOf<Permission>()
+
+    /** The last run ended on the way to Settings, and [resume] has not been called since. */
+    private var isInSettings = false
+
     /**
      * The user wants what needs the permissions.
      *
@@ -78,21 +88,49 @@ public class PermissionFlow(
      * granted goes straight to the result. A call before the last run has ended does nothing.
      */
     public fun start() {
+        begin(isBack = false)
+    }
+
+    /**
+     * The user is back in the app. After Settings that a popup of this flow has opened, it goes on with
+     * what they wanted: to the result when they allowed it there, and to the system prompt when they chose
+     * "Ask every time". When they changed nothing, no popup comes up again. At any other time it does
+     * nothing, so a screen can call it whenever it resumes. It is not called for the app: whoever does not
+     * want to go on by itself leaves it out.
+     *
+     * The run that led to Settings has had its [onResult], with [PermissionResult.End.OpenedSettings];
+     * this one has its own.
+     */
+    public fun resume() {
+        if (isInSettings) begin(isBack = true)
+    }
+
+    private fun begin(isBack: Boolean) {
         if (isRunning) return
         isRunning = true
+        isInSettings = false
+        explained.clear()
         run {
             left = permissions
             val statuses = permissions.associateWith { controller.status(it) }
             val refused = permissions.filter { statuses[it] == PermissionStatus.Denied }
             val fresh = permissions.filter { statuses[it] == PermissionStatus.NotDetermined }
-            if (refused.isNotEmpty() || explainFirst && fresh.isNotEmpty()) {
+            val extended = if (explainFirst) permissions.filter { asksWithoutBeingNew(it, statuses.getValue(it), isBack) } else emptyList()
+            if (refused.isNotEmpty() || explainFirst && fresh.isNotEmpty() || extended.isNotEmpty()) {
                 // The system asks for all of them next, so the popup speaks of all of them.
-                val (due, rest) = permissions.partition { it in refused || it in fresh }
+                val (due, rest) = permissions.partition { it in refused || it in fresh || it in extended }
                 shown.value = PermissionPrompt(PermissionPrompt.Kind.Rationale, due, waiting = rest.filterNot { statuses.getValue(it).isGranted })
             } else {
-                ask()
+                ask(isBack)
             }
         }
+    }
+
+    /** Whether the system may show its prompt for more of what was given, or again after Settings. */
+    private suspend fun asksWithoutBeingNew(permission: Permission, status: PermissionStatus, isBack: Boolean): Boolean = when (status) {
+        is PermissionStatus.Limited -> !isBack && controller.canAsk(permission)
+        PermissionStatus.PermanentlyDenied -> isBack && controller.mayAskAgain(permission)
+        else -> false
     }
 
     /** The main button of the popup: does the [PermissionPrompt.action] of [prompt] and closes it. */
@@ -100,10 +138,16 @@ public class PermissionFlow(
         val prompt = shown.value ?: return
         shown.value = null
         when (prompt.action) {
-            PermissionPrompt.Action.Ask -> run { ask() }
+            PermissionPrompt.Action.Ask -> {
+                explained += prompt.permissions
+                run { ask() }
+            }
             PermissionPrompt.Action.OpenSettings -> {
                 onOpenSettings(prompt.permissions)
-                run { end(PermissionResult.End.OpenedSettings) }
+                run {
+                    isInSettings = true
+                    end(PermissionResult.End.OpenedSettings)
+                }
             }
             PermissionPrompt.Action.None -> leave()
         }
@@ -118,12 +162,22 @@ public class PermissionFlow(
 
     private fun leave() = run { end(PermissionResult.End.Dismissed) }
 
-    private suspend fun ask() {
+    private suspend fun ask(isBack: Boolean = false) {
         val due = left.associateWith {
             val before = controller.status(it)
-            promptAfter(before, controller.ask(it))
+            val kind = when {
+                // Who left it at a part in Settings has chosen that.
+                isBack && before is PermissionStatus.Limited -> null
+                explainFirst && it !in explained -> promptWithoutAsking(before)
+                else -> promptAfter(before, controller.ask(it))
+            }
+            when {
                 // A button that asks for the rest must not lead to a system that shows nothing.
-                .takeUnless { kind -> kind == PermissionPrompt.Kind.Upgrade && !controller.canAsk(it) }
+                kind == PermissionPrompt.Kind.Upgrade && !controller.canAsk(it) -> null
+                // Who comes back from Settings without a change has just had that popup.
+                isBack && kind != null && kind.action != PermissionPrompt.Action.Ask -> null
+                else -> kind
+            }
         }
         left = left.filter { due[it] != null }
         val next = PermissionPrompt.Kind.entries.firstOrNull { it in due.values }
@@ -162,14 +216,22 @@ internal fun promptAfter(before: PermissionStatus, answer: PermissionAnswer): Pe
         PermissionStatus.Granted, PermissionStatus.Unavailable -> null
         PermissionStatus.Restricted -> PermissionPrompt.Kind.Restricted
         is PermissionStatus.Limited -> when {
-            !answer.isAnswered -> PermissionPrompt.Kind.UpgradeInSettings
+            !answer.isShown -> PermissionPrompt.Kind.UpgradeInSettings
             // Offered once: who keeps the part they gave has answered that too.
             before is PermissionStatus.Limited -> null
             else -> PermissionPrompt.Kind.Upgrade
         }
-        // Closed without a choice, or nothing was shown; one more try tells which.
-        PermissionStatus.NotDetermined -> PermissionPrompt.Kind.Rationale
+        // Who closed the prompt without a choice has seen it; the next tap asks again.
+        PermissionStatus.NotDetermined, PermissionStatus.PermanentlyDenied ->
+            if (answer.isShown) null else PermissionPrompt.Kind.Settings
         PermissionStatus.Denied -> null
-        PermissionStatus.PermanentlyDenied ->
-            if (answer.isAnswered) null else PermissionPrompt.Kind.Settings
     }
+
+/** The popup for a permission the system must not be asked for yet, because nothing was explained. */
+private fun promptWithoutAsking(status: PermissionStatus): PermissionPrompt.Kind? = when (status) {
+    PermissionStatus.Granted, PermissionStatus.Unavailable -> null
+    PermissionStatus.Restricted -> PermissionPrompt.Kind.Restricted
+    is PermissionStatus.Limited -> PermissionPrompt.Kind.UpgradeInSettings
+    PermissionStatus.PermanentlyDenied -> PermissionPrompt.Kind.Settings
+    PermissionStatus.NotDetermined, PermissionStatus.Denied -> PermissionPrompt.Kind.Rationale
+}

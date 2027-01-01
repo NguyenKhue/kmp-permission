@@ -20,6 +20,13 @@ public final class dev/lowtide/permission/test/FakeAnswer$Close : dev/lowtide/pe
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class dev/lowtide/permission/test/FakeAnswer$NotAsked : dev/lowtide/permission/test/FakeAnswer {
+	public static final field INSTANCE Ldev/lowtide/permission/test/FakeAnswer$NotAsked;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class dev/lowtide/permission/test/FakeAnswer$Refuse : dev/lowtide/permission/test/FakeAnswer {
 	public static final field INSTANCE Ldev/lowtide/permission/test/FakeAnswer$Refuse;
 	public fun equals (Ljava/lang/Object;)Z
@@ -35,6 +42,7 @@ public final class dev/lowtide/permission/test/FakePermissionController : dev/lo
 	public final fun getPrompted ()Ljava/util/List;
 	public final fun getSettingsOpened ()Ljava/util/List;
 	public final fun getUser ()Lkotlin/jvm/functions/Function1;
+	public fun mayAskAgain (Ldev/lowtide/permission/Permission;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun openAppSettings ()V
 	public fun openSettings (Ldev/lowtide/permission/Permission;)V
 	public fun openSettings (Ljava/util/List;)V

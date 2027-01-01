@@ -26,6 +26,12 @@ sealed interface dev.lowtide.permission.test/FakeAnswer { // dev.lowtide.permiss
         final fun toString(): kotlin/String // dev.lowtide.permission.test/FakeAnswer.Close.toString|toString(){}[0]
     }
 
+    final object NotAsked : dev.lowtide.permission.test/FakeAnswer { // dev.lowtide.permission.test/FakeAnswer.NotAsked|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission.test/FakeAnswer.NotAsked.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // dev.lowtide.permission.test/FakeAnswer.NotAsked.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // dev.lowtide.permission.test/FakeAnswer.NotAsked.toString|toString(){}[0]
+    }
+
     final object Refuse : dev.lowtide.permission.test/FakeAnswer { // dev.lowtide.permission.test/FakeAnswer.Refuse|null[0]
         final fun equals(kotlin/Any?): kotlin/Boolean // dev.lowtide.permission.test/FakeAnswer.Refuse.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // dev.lowtide.permission.test/FakeAnswer.Refuse.hashCode|hashCode(){}[0]

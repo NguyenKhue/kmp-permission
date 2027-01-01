@@ -17,8 +17,32 @@ public data class PermissionAnswer(
     /**
      * True when the user answered the system prompt.
      *
-     * False when no prompt was shown, and also when the user dismissed it without choosing: the
-     * platforms report both alike.
+     * False when no prompt was shown, and also when the user dismissed it without choosing;
+     * [isShown] tells the two apart.
      */
     public val isAnswered: Boolean,
-)
+) {
+
+    /**
+     * False when the system showed nothing and refused by itself: the permission is refused for good, or
+     * was switched off in Settings. Only Settings can change it then.
+     *
+     * True for a prompt that came up, also when the user only closed it, and where it is not known.
+     * Android does not say which of the two it was; there it is told by how long the answer took.
+     */
+    public var isShown: Boolean = isAnswered
+        private set
+
+    /** An answer that also says whether the system showed its prompt at all. */
+    public constructor(status: PermissionStatus, isAnswered: Boolean, isShown: Boolean) : this(status, isAnswered) {
+        this.isShown = isShown || isAnswered
+    }
+
+    // isShown is no constructor property, for it came after the first release.
+    override fun equals(other: Any?): Boolean =
+        other is PermissionAnswer && other.status == status && other.isAnswered == isAnswered && other.isShown == isShown
+
+    override fun hashCode(): Int = 31 * (31 * status.hashCode() + isAnswered.hashCode()) + isShown.hashCode()
+
+    override fun toString(): String = "PermissionAnswer(status=$status, isAnswered=$isAnswered, isShown=$isShown)"
+}

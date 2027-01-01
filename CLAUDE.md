@@ -27,6 +27,8 @@ module on top (`rememberPermissionFlow`).
   `data class` where a field may be added later (`PermissionResult` is a plain class for that).
 - A `PermissionFlow` run ends in exactly one `onResult`, whatever the user does. A new way out needs a
   `PermissionResult.End` and a test.
+- With `explainFirst` no system prompt comes without the app's popup before it: stores demand that, so an
+  uncertain `PermanentlyDenied` leads to Settings instead of trying the prompt.
 - `permission-core` never depends on the Compose runtime or compiler. Its value types carry
   `@Immutable`/`@Stable` from `androidx.compose.runtime:runtime-annotation` (annotations only,
   stdlib-only), so every consumer's Compose compiler sees them as stable without a

@@ -259,12 +259,13 @@ shown?.let { prompt ->
 | When the user taps the button | What happens |
 |---|---|
 | Never asked | The system prompt, with no popup before it. A refusal is left alone. |
-| Never asked, with `explainFirst = true` | `Rationale`, then the system prompt. Closing the popup asks nothing. |
+| Anything the system may ask for, with `explainFirst = true` | `Rationale`, then the system prompt. Closing the popup asks nothing. |
 | Refused once (Android) | `Rationale`, then the system prompt. |
-| Closed the prompt without choosing | `Rationale`, which can ask again. |
+| Closed the prompt without choosing | Nothing right after it. The next tap asks again. |
 | Gave a part the system can still extend (approximate location on Android) | `Upgrade` once; keeping the part is respected. Then `UpgradeInSettings`. |
 | Gave a part the system does not ask about again (some photos or contacts, approximate location with `LocationPermission` on iOS) | Nothing right after the choice. On the next tap `UpgradeInSettings`. |
-| Refused for good | `Settings`. |
+| Refused for good, or switched off in Settings so that the system shows nothing (Android) | `Settings`, and no other popup before it. |
+| Came back from Settings (`flow.resume()`) | Allowed there: the result. "Ask every time" chosen: the system prompt. Nothing changed: no popup until the next tap. |
 | Blocked by a parent or an administrator | `Restricted`, without a Settings button. |
 
 Each `start()` ends in exactly one `onResult`, after the last popup. `result.status` says where the
@@ -282,7 +283,17 @@ val flow = rememberPermissionFlow(NotificationsPermission, explainFirst = true) 
 |---|---|
 | `Answered` | The system has its answer, a new one or the one it already had. |
 | `Dismissed` | The user closed the app's popup. |
-| `OpenedSettings` | The user went to Settings from the app's popup; read the status again on return. |
+| `OpenedSettings` | The user went to Settings from the app's popup. `flow.resume()` goes on when they are back. |
+
+**Back from Settings.** Call `resume()` whenever the screen resumes. It does something only after Settings that this
+flow has opened, and then ends in an `onResult` of its own, so the user need not tap the button again:
+
+```kotlin
+LifecycleResumeEffect(flow) {
+    flow.resume()
+    onPauseOrDispose {}
+}
+```
 
 **Several permissions for one feature.** A video needs the camera and the microphone. Give the flow
 both: one popup explains them, the system asks for one after the other, and there is one result.
@@ -311,16 +322,21 @@ val flow = PermissionFlow(controller, LocationPermission, viewModelScope) { resu
 popup on Android ("Not now"). [Apple](https://developer.apple.com/design/human-interface-guidelines/privacy)
 wants only the one button there on iOS when the system prompt comes next.
 
-- `explainFirst` is for a button that does not say itself why it needs the permission. It is one tap
-  more, but a "not now" in the app's popup costs none of the few times the system asks.
+- `explainFirst` is for a button that does not say itself why it needs the permission, and for where
+  [Google Play](https://support.google.com/googleplay/android-developer/answer/10144311) wants the explanation before the
+  system prompt, such as the location in the background: with it no system prompt comes without the app's popup.
+  It is one tap more, but a "not now" in the app's popup costs none of the few times the system asks.
+  One case keeps two popups, `Rationale` and then `Settings`: somebody who had allowed it and switched it off in
+  Settings reads `NotDetermined` on Android until the system was asked. Without `explainFirst` there is only `Settings`.
 - "Open Settings" goes to the page where that permission can be changed: the app's notifications
   for `NotificationsPermission`, the app's own page for the rest. `onOpenSettings` is for an app
   that has to do more than that.
 - The flow of `rememberPermissionFlow` ends with its screen. An open popup survives a rotation, but
   the result of a system prompt that is up during one is lost; a request that has to outlive the
   screen belongs to a `PermissionFlow` in a ViewModel's scope.
-- Without the flow, `PermissionController.ask` returns the status together with `isAnswered`, which
-  tells a refusal from a system that showed nothing.
+- Without the flow, `PermissionController.ask` returns the status together with `isAnswered`, whether the
+  user chose something, and `isShown`, whether the system showed its prompt at all. Android does not say the
+  latter; the library takes a refusal within 1.5 seconds that changed nothing for a system that showed nothing.
 
 **The status without waiting.** `status()` suspends, because some iOS frameworks answer through a
 callback. `statusNow()` does not, for the first frame of a screen or a service that has to decide
@@ -336,9 +352,9 @@ if (controller.statusNow(LocationPermission)?.isGranted == true) startRide()
 | On another thread | `Granted`, `Limited`, `Unavailable` and `Restricted`; null when it was refused or never asked | Null |
 
 **Adopting the library in an app that already has users.** Android does not say that a permission
-was refused for good before the library was there: the first request shows no dialog and reads
-`NotDetermined`, the second one in a row reads `PermanentlyDenied`. `PermissionFlow` leads such a
-user from `Rationale` to `Settings`, so no tap is without effect.
+was refused for good before the library was there: it reads `NotDetermined` until the first request,
+which shows no dialog and reads `PermanentlyDenied`. `PermissionFlow` leads such a user straight to
+`Settings`, so no tap is without effect.
 
 ### Test it
 

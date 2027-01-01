@@ -49,7 +49,15 @@ class FakePermissionControllerTest {
     fun a_closed_prompt_is_no_answer() = runTest {
         val fake = FakePermissionController().apply { user = { FakeAnswer.Close } }
 
-        assertEquals(PermissionAnswer(NotDetermined, isAnswered = false), fake.ask(Camera))
+        assertEquals(PermissionAnswer(NotDetermined, isAnswered = false, isShown = true), fake.ask(Camera))
+    }
+
+    @Test
+    fun a_system_that_shows_nothing_leaves_only_settings() = runTest {
+        val fake = FakePermissionController().apply { user = { FakeAnswer.NotAsked } }
+
+        assertEquals(PermissionAnswer(PermanentlyDenied, isAnswered = false, isShown = false), fake.ask(Camera))
+        assertEquals(emptyList(), fake.prompted)
     }
 
     @Test

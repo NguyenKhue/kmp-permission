@@ -34,6 +34,7 @@ private class FakeSystem(
     var gate: CompletableDeferred<Unit>? = null
     var failure: Throwable? = null
     var asksForTheRest = true
+    var mayAskAgain = false
 
     override fun statusNow(permission: Permission): PermissionStatus = status
 
@@ -42,6 +43,8 @@ private class FakeSystem(
     override suspend fun request(permission: Permission): PermissionStatus = ask(permission).status
 
     override suspend fun canAsk(permission: Permission): Boolean = asksForTheRest
+
+    override suspend fun mayAskAgain(permission: Permission): Boolean = mayAskAgain
 
     override suspend fun ask(permission: Permission): PermissionAnswer {
         asked++
@@ -81,6 +84,7 @@ class PermissionFlowTest {
     private fun result(status: PermissionStatus, end: End) = PermissionResult(mapOf(AnyPermission to status), end)
     private fun answered(status: PermissionStatus) = PermissionAnswer(status, isAnswered = true)
     private fun silent(status: PermissionStatus) = PermissionAnswer(status, isAnswered = false)
+    private fun closed(status: PermissionStatus) = PermissionAnswer(status, isAnswered = false, isShown = true)
     private fun flow(system: FakeSystem, explainFirst: Boolean = false) =
         PermissionFlow(system, AnyPermission, CoroutineScope(Dispatchers.Unconfined), explainFirst) { results += it }
 
@@ -172,14 +176,142 @@ class PermissionFlowTest {
 
     @Test
     fun a_refusal_from_before_the_library_leads_to_settings_without_a_dead_tap() {
-        val system = FakeSystem(NotDetermined, silent(NotDetermined), silent(PermanentlyDenied))
-        val flow = flow(system)
+        for (after in listOf(NotDetermined, PermanentlyDenied)) {
+            val system = FakeSystem(NotDetermined, silent(after))
+            val flow = flow(system)
+
+            flow.start()
+            assertEquals(Kind.Settings, flow.prompt.value?.kind, "one popup, not two")
+            assertEquals(1, system.asked)
+        }
+    }
+
+    @Test
+    fun who_closes_the_system_prompt_is_left_alone_and_asked_at_the_next_tap() {
+        for (status in listOf(NotDetermined, PermanentlyDenied)) {
+            results.clear()
+            val system = FakeSystem(status, closed(status), closed(status))
+            val flow = flow(system)
+
+            flow.start()
+            assertNull(flow.prompt.value)
+            assertEquals(listOf(result(status, End.Answered)), results)
+            flow.start()
+            assertEquals(2, system.asked)
+        }
+    }
+
+    @Test
+    fun explaining_first_lets_no_system_prompt_come_without_it() {
+        // Refused for good is only what Android seems to say: asking might bring up the prompt.
+        val refused = FakeSystem(PermanentlyDenied, answered(Granted)).also { it.mayAskAgain = true }
+        flow(refused, explainFirst = true).run {
+            start()
+            assertEquals(Kind.Settings, prompt.value?.kind)
+            assertEquals(0, refused.asked)
+        }
+        // The location in the background, for someone who has given it while the app is used.
+        val part = FakeSystem(Limited(LimitedReason.ForegroundLocationOnly), answered(Granted))
+        flow(part, explainFirst = true).run {
+            start()
+            assertEquals(Kind.Rationale, prompt.value?.kind)
+            assertEquals(0, part.asked)
+            confirm()
+            assertEquals(1, part.asked)
+        }
+        // What the system never extends needs its Settings at once.
+        val photos = FakeSystem(Limited(LimitedReason.SelectedPhotos)).also { it.asksForTheRest = false }
+        flow(photos, explainFirst = true).run {
+            start()
+            assertEquals(Kind.UpgradeInSettings, prompt.value?.kind)
+            assertEquals(0, photos.asked)
+        }
+    }
+
+    @Test
+    fun explaining_one_of_two_first_does_not_ask_for_the_other() {
+        val system = Systems(FakeSystem(NotDetermined, answered(Granted)), FakeSystem(PermanentlyDenied, answered(Granted)).also { it.mayAskAgain = true })
+        val flow = flow(system, explainFirst = true)
 
         flow.start()
-        assertEquals(Kind.Rationale, flow.prompt.value?.kind)
-
+        assertEquals(PermissionPrompt(Kind.Rationale, listOf(Camera), waiting = listOf(Microphone)), flow.prompt.value)
         flow.confirm()
+
+        assertEquals(PermissionPrompt(Kind.Settings, listOf(Microphone)), flow.prompt.value)
+        assertEquals(0, system.microphone.asked)
+    }
+
+    @Test
+    fun back_from_settings_it_goes_on_with_what_was_changed_there() {
+        val system = FakeSystem(PermanentlyDenied, silent(PermanentlyDenied), answered(Granted))
+        val flow = flow(system)
+        flow.resume()
+        assertEquals(0, system.asked, "nobody was in Settings")
+        flow.start()
+        flow.resume()
+        assertEquals(Kind.Settings, flow.prompt.value?.kind, "the popup is still open")
+        flow.confirm()
+        results.clear()
+
+        // "Ask every time": the system asks now.
+        flow.resume()
+
+        assertEquals(listOf(result(Granted, End.Answered)), results)
+        flow.resume()
+        assertEquals(1, results.size, "once")
+    }
+
+    @Test
+    fun back_from_settings_without_a_change_no_popup_comes_again_until_the_next_tap() {
+        val system = FakeSystem(PermanentlyDenied, silent(PermanentlyDenied), silent(PermanentlyDenied), silent(PermanentlyDenied))
+        val flow = flow(system)
+        flow.start()
+        flow.confirm()
+        results.clear()
+
+        flow.resume()
+        assertNull(flow.prompt.value)
+        assertEquals(listOf(result(PermanentlyDenied, End.Answered)), results)
+
+        flow.start()
         assertEquals(Kind.Settings, flow.prompt.value?.kind)
+    }
+
+    @Test
+    fun back_from_settings_with_only_a_part_nothing_is_asked() {
+        for (explainFirst in listOf(false, true)) {
+            results.clear()
+            val system = FakeSystem(PermanentlyDenied, silent(PermanentlyDenied))
+            val flow = flow(system, explainFirst)
+            flow.start()
+            flow.confirm()
+            val asked = system.asked
+            system.status = approximate
+
+            flow.resume()
+
+            assertNull(flow.prompt.value)
+            assertEquals(asked, system.asked)
+            assertEquals(result(approximate, End.Answered), results.last())
+        }
+    }
+
+    @Test
+    fun back_from_settings_explaining_first_still_explains_before_the_system_asks() {
+        for (mayAsk in listOf(true, false)) {
+            results.clear()
+            val system = FakeSystem(PermanentlyDenied, answered(Granted)).also { it.mayAskAgain = mayAsk }
+            val flow = flow(system, explainFirst = true)
+            flow.start()
+            flow.confirm()
+            flow.resume()
+
+            // An iPhone never asks again, so there is nothing to explain.
+            assertEquals(if (mayAsk) Kind.Rationale else null, flow.prompt.value?.kind)
+            assertEquals(0, system.asked)
+            flow.confirm()
+            assertEquals(if (mayAsk) Granted else PermanentlyDenied, results.last().status)
+        }
     }
 
     @Test
@@ -229,7 +361,7 @@ class PermissionFlowTest {
         assertNull(promptAfter(NotDetermined, answered(Granted)))
         assertNull(promptAfter(Granted, silent(Granted)))
         assertNull(promptAfter(Unavailable, silent(Unavailable)))
-        assertNull(promptAfter(Denied, silent(Denied)), "closed without a choice; the button asks again")
+        assertNull(promptAfter(Denied, closed(Denied)), "closed without a choice; the button asks again")
     }
 
     @Test
@@ -403,11 +535,11 @@ class PermissionFlowTest {
 
     @Test
     fun asking_once_more_leaves_the_one_alone_that_was_just_refused() {
-        val system = Systems(FakeSystem(NotDetermined, answered(Denied)), FakeSystem(NotDetermined, silent(NotDetermined), answered(Granted)))
+        val system = Systems(FakeSystem(NotDetermined, answered(Denied)), FakeSystem(NotDetermined, answered(approximate), answered(Granted)))
         val flow = flow(system)
 
         flow.start()
-        assertEquals(PermissionPrompt(Kind.Rationale, listOf(Microphone)), flow.prompt.value)
+        assertEquals(PermissionPrompt(Kind.Upgrade, listOf(Microphone)), flow.prompt.value)
         flow.confirm()
 
         assertEquals(1, system.camera.asked)
@@ -428,8 +560,8 @@ class PermissionFlowTest {
     @Test
     fun a_popup_from_a_saved_state_does_not_lose_the_permission_that_waits_after_it() {
         val system = Systems(
-            FakeSystem(NotDetermined, silent(NotDetermined), answered(Granted)),
-            FakeSystem(PermanentlyDenied, silent(PermanentlyDenied), silent(PermanentlyDenied)),
+            FakeSystem(Denied, answered(Granted)),
+            FakeSystem(PermanentlyDenied, silent(PermanentlyDenied)),
         )
         val old = flow(system)
         old.start()

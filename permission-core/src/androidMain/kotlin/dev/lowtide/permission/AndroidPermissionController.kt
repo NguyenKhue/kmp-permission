@@ -24,10 +24,10 @@ import kotlinx.coroutines.withContext
  * [AndroidPermissionHandler.prerequisite] beats a grant; a permission with no runtime dialog on
  * this API level is `PermanentlyDenied` (Settings only); a lingering rationale means the dialog
  * can still show (`Denied`); and a permission that was asked before but no longer explains itself
- * is inferred as `PermanentlyDenied`. A first ask that ended with no grant and no rationale is
- * indistinguishable from a dismissal, so it stays [PermissionStatus.NotDetermined]; the second one
- * in a row is `PermanentlyDenied`, or a permission refused before the app had this library would
- * never get there. Reading a grant forgets all of that.
+ * is inferred as `PermanentlyDenied`. An ask that ended with no grant and no rationale is either a
+ * dismissal, which stays [PermissionStatus.NotDetermined], or a system that showed nothing, which is
+ * `PermanentlyDenied`: switched off in Settings, or refused before the app had this library. How
+ * long the answer took tells them apart. Reading a grant forgets all of that.
  *
  * Optional permissions the app's manifest does not declare never reach the rationale check or the
  * dialog, so a module can list them without forcing every host to declare them.
@@ -85,7 +85,7 @@ internal class AndroidPermissionController(
         // stands (foreground granted, background still to ask).
         unmetPrerequisite(handler)?.let { prerequisite ->
             val answer = ask(prerequisite)
-            return PermissionAnswer(status(permission), answer.isAnswered)
+            return PermissionAnswer(status(permission), answer.isAnswered, answer.isShown)
         }
 
         val requested = requestedDeclared(handler)
@@ -93,8 +93,8 @@ internal class AndroidPermissionController(
         when (before) {
             // Asking is pointless: an existing grant, a missing capability, a policy block, or an
             // API level with no dialog. `PermanentlyDenied` is intentionally absent: the flag can
-            // be stale after the user picks "ask every time" in Settings or only closed the dialog
-            // twice, so the dialog is tried and the status heals itself.
+            // be stale after the user picks "ask every time" in Settings, so the dialog is tried and
+            // the status heals itself.
             PermissionStatus.Granted,
             PermissionStatus.Unavailable,
             PermissionStatus.Restricted -> return PermissionAnswer(before, isAnswered = false)
@@ -104,22 +104,25 @@ internal class AndroidPermissionController(
         if (requested.isEmpty()) return PermissionAnswer(before, isAnswered = false)
 
         val accessBefore = access(requested)
-        val grants = requester.request(requested.toTypedArray())
+        val outcome = requester.request(requested.toTypedArray())
         val accessAfter = access(requested)
         // A null result is "no answer" — no Activity, a finished Activity, a cancelled dialog —
-        // and must leave the flag alone, or a first dismissal would later read as permanent.
-        if (grants != null && !flags.isSet(handler.flagKey)) {
-            if (grants.values.any { it } || accessAfter.explained.isNotEmpty()) {
+        // and must leave the flag alone, and so does a dialog that was only closed, or it would
+        // later read as permanent.
+        if (outcome != null && !flags.isSet(handler.flagKey)) {
+            // A rationale that is gone is an answer too: switched off in Settings once, then refused here.
+            if (accessAfter != accessBefore || accessAfter.explained.isNotEmpty() || !outcome.isShown) {
                 flags.set(handler.flagKey)
-            } else {
-                flags.setUnanswered(handler.flagKey)
             }
         }
 
         // Read back rather than building from the map: the grants a dialog reports are not the
         // whole story (notifications can be off, a location grant can be coarse only).
-        return PermissionAnswer(status(permission), isAnswered = accessAfter != accessBefore)
+        return PermissionAnswer(status(permission), isAnswered = accessAfter != accessBefore, isShown = outcome?.isShown ?: true)
     }
+
+    override suspend fun mayAskAgain(permission: Permission): Boolean =
+        canAsk(permission) || status(permission) == PermissionStatus.PermanentlyDenied && requestedDeclared(handlerOf(permission)).isNotEmpty()
 
     override fun openSettings(permission: Permission) {
         val own = handlerOf(permission).settingsIntent(appContext) ?: return openAppSettings()

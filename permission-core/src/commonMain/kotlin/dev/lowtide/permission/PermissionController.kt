@@ -55,15 +55,16 @@ public interface PermissionController {
     public suspend fun ask(permission: Permission): PermissionAnswer {
         val before = status(permission)
         val after = request(permission)
-        return PermissionAnswer(after, isAnswered = after != before)
+        // Still not determined after asking is a prompt that was interrupted, not one that never came.
+        return PermissionAnswer(after, isAnswered = after != before, isShown = after != before || after == PermissionStatus.NotDetermined)
     }
 
     /**
      * Whether [ask] can still bring up a system prompt from where [permission] stands now.
      *
      * It matters for a [PermissionStatus.Limited] one: the system asks once more for the precise
-     * location, but never for the rest of the photos. This default, also Android's, says yes
-     * wherever it is not certain that nothing would show.
+     * location, but never for the rest of the photos. [PermissionStatus.PermanentlyDenied] says no
+     * here, also on Android, where that is a conclusion; see [mayAskAgain].
      */
     public suspend fun canAsk(permission: Permission): Boolean = when (status(permission)) {
         PermissionStatus.NotDetermined, PermissionStatus.Denied, is PermissionStatus.Limited -> true
@@ -72,6 +73,14 @@ public interface PermissionController {
         PermissionStatus.Restricted,
         PermissionStatus.Unavailable -> false
     }
+
+    /**
+     * [canAsk], and also yes where only asking would tell.
+     *
+     * Android never says that it has stopped asking. Somebody who was refused for good and then chose
+     * "Ask every time" in Settings still reads [PermissionStatus.PermanentlyDenied], and would be asked.
+     */
+    public suspend fun mayAskAgain(permission: Permission): Boolean = canAsk(permission)
 
     /**
      * Opens the page of the system Settings app where [permission] can be changed.

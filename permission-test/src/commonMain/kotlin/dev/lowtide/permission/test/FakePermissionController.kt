@@ -20,6 +20,12 @@ public sealed interface FakeAnswer {
 
     /** Closes the prompt without choosing. */
     public data object Close : FakeAnswer
+
+    /**
+     * Never sees a prompt: the system refuses by itself, as Android does when the permission was switched
+     * off in Settings although it reads as never asked.
+     */
+    public data object NotAsked : FakeAnswer
 }
 
 /**
@@ -87,12 +93,16 @@ public class FakePermissionController(
         val before = statusNow(permission)
         if (!canAsk(permission)) return PermissionAnswer(before, isAnswered = false)
 
-        shownPrompts += permission
         val answer = user(permission)
+        if (answer == FakeAnswer.NotAsked) {
+            statuses[permission] = if (before is PermissionStatus.Limited) before else PermissionStatus.PermanentlyDenied
+            return PermissionAnswer(statusNow(permission), isAnswered = false)
+        }
+        shownPrompts += permission
         val after = when (answer) {
             FakeAnswer.Allow -> PermissionStatus.Granted
             is FakeAnswer.AllowPart -> PermissionStatus.Limited(answer.reason)
-            FakeAnswer.Close -> before
+            FakeAnswer.Close, FakeAnswer.NotAsked -> before
             FakeAnswer.Refuse -> when {
                 before is PermissionStatus.Limited -> before
                 before == PermissionStatus.Denied || asksOnlyOnce -> PermissionStatus.PermanentlyDenied
@@ -101,7 +111,7 @@ public class FakePermissionController(
         }
         statuses[permission] = after
         if (before is PermissionStatus.Limited && answer != FakeAnswer.Close) settled += permission
-        return PermissionAnswer(after, isAnswered = answer != FakeAnswer.Close)
+        return PermissionAnswer(after, isAnswered = answer != FakeAnswer.Close, isShown = true)
     }
 
     override fun openSettings(permission: Permission) {

@@ -36,6 +36,7 @@ abstract interface dev.lowtide.permission/PermissionController { // dev.lowtide.
     open fun statusNow(dev.lowtide.permission/Permission): dev.lowtide.permission/PermissionStatus? // dev.lowtide.permission/PermissionController.statusNow|statusNow(dev.lowtide.permission.Permission){}[0]
     open suspend fun ask(dev.lowtide.permission/Permission): dev.lowtide.permission/PermissionAnswer // dev.lowtide.permission/PermissionController.ask|ask(dev.lowtide.permission.Permission){}[0]
     open suspend fun canAsk(dev.lowtide.permission/Permission): kotlin/Boolean // dev.lowtide.permission/PermissionController.canAsk|canAsk(dev.lowtide.permission.Permission){}[0]
+    open suspend fun mayAskAgain(dev.lowtide.permission/Permission): kotlin/Boolean // dev.lowtide.permission/PermissionController.mayAskAgain|mayAskAgain(dev.lowtide.permission.Permission){}[0]
     open suspend fun request(kotlin.collections/List<dev.lowtide.permission/Permission>): kotlin.collections/Map<dev.lowtide.permission/Permission, dev.lowtide.permission/PermissionStatus> // dev.lowtide.permission/PermissionController.request|request(kotlin.collections.List<dev.lowtide.permission.Permission>){}[0]
 }
 
@@ -141,11 +142,15 @@ sealed interface dev.lowtide.permission/PermissionStatus { // dev.lowtide.permis
 
 final class dev.lowtide.permission/PermissionAnswer { // dev.lowtide.permission/PermissionAnswer|null[0]
     constructor <init>(dev.lowtide.permission/PermissionStatus, kotlin/Boolean) // dev.lowtide.permission/PermissionAnswer.<init>|<init>(dev.lowtide.permission.PermissionStatus;kotlin.Boolean){}[0]
+    constructor <init>(dev.lowtide.permission/PermissionStatus, kotlin/Boolean, kotlin/Boolean) // dev.lowtide.permission/PermissionAnswer.<init>|<init>(dev.lowtide.permission.PermissionStatus;kotlin.Boolean;kotlin.Boolean){}[0]
 
     final val isAnswered // dev.lowtide.permission/PermissionAnswer.isAnswered|{}isAnswered[0]
         final fun <get-isAnswered>(): kotlin/Boolean // dev.lowtide.permission/PermissionAnswer.isAnswered.<get-isAnswered>|<get-isAnswered>(){}[0]
     final val status // dev.lowtide.permission/PermissionAnswer.status|{}status[0]
         final fun <get-status>(): dev.lowtide.permission/PermissionStatus // dev.lowtide.permission/PermissionAnswer.status.<get-status>|<get-status>(){}[0]
+
+    final var isShown // dev.lowtide.permission/PermissionAnswer.isShown|{}isShown[0]
+        final fun <get-isShown>(): kotlin/Boolean // dev.lowtide.permission/PermissionAnswer.isShown.<get-isShown>|<get-isShown>(){}[0]
 
     final fun component1(): dev.lowtide.permission/PermissionStatus // dev.lowtide.permission/PermissionAnswer.component1|component1(){}[0]
     final fun component2(): kotlin/Boolean // dev.lowtide.permission/PermissionAnswer.component2|component2(){}[0]
@@ -164,6 +169,7 @@ final class dev.lowtide.permission/PermissionFlow { // dev.lowtide.permission/Pe
 
     final fun confirm() // dev.lowtide.permission/PermissionFlow.confirm|confirm(){}[0]
     final fun dismiss() // dev.lowtide.permission/PermissionFlow.dismiss|dismiss(){}[0]
+    final fun resume() // dev.lowtide.permission/PermissionFlow.resume|resume(){}[0]
     final fun start() // dev.lowtide.permission/PermissionFlow.start|start(){}[0]
 }
 
