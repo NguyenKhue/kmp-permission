@@ -13,7 +13,7 @@ plugins {
 
 allprojects {
     group = "dev.lowtide.permission"
-    version = "0.1.1"
+    version = "0.1.2"
 }
 
 // GitHub Packages of NguyenKhue/kmp-permission. CI publishes with its own GITHUB_TOKEN; a person
