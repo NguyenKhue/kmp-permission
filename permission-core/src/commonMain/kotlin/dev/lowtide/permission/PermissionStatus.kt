@@ -27,7 +27,8 @@ public sealed interface PermissionStatus {
      * Never asked: the system prompt will still show.
      *
      * Android: not granted, `shouldShowRequestPermissionRationale` is `false`, and no request has
-     * ever been made (a persisted flag). Also the result of dismissing the prompt the first time,
+     * been made since it was last granted (a persisted flag), which is how an "Only this time" grant
+     * reads when it is over. Also the result of dismissing the prompt the first time,
      * and of a first ask that was refused without showing a dialog because a policy blocks it: the
      * public API cannot tell those two apart on the first ask. A second ask in a row without an
      * answer reads [PermanentlyDenied] instead; asking then still tries the prompt, so a user who

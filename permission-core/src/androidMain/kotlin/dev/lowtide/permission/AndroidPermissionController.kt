@@ -27,7 +27,7 @@ import kotlinx.coroutines.withContext
  * is inferred as `PermanentlyDenied`. A first ask that ended with no grant and no rationale is
  * indistinguishable from a dismissal, so it stays [PermissionStatus.NotDetermined]; the second one
  * in a row is `PermanentlyDenied`, or a permission refused before the app had this library would
- * never get there.
+ * never get there. Reading a grant forgets all of that.
  *
  * Optional permissions the app's manifest does not declare never reach the rationale check or the
  * dialog, so a module can list them without forcing every host to declare them.
@@ -55,7 +55,12 @@ internal class AndroidPermissionController(
         // Background location cannot be asked before foreground location: while the prerequisite
         // is missing, its status is the honest answer for this permission too.
         unmetPrerequisite(handler)?.let { prerequisite -> return statusNow(prerequisite) }
-        handler.grantedStatus(appContext)?.let { return it }
+        handler.grantedStatus(appContext)?.let { granted ->
+            // A grant ends the story of refusals before it. Once it is over ("only this time", or
+            // taken back from an unused app), the system shows its dialog as if never asked.
+            flags.clear(handler.flagKey)
+            return granted
+        }
 
         val requested = requestedDeclared(handler)
         // No runtime dialog on this API level (notifications below 33): the prompt will never
@@ -88,8 +93,8 @@ internal class AndroidPermissionController(
         when (before) {
             // Asking is pointless: an existing grant, a missing capability, a policy block, or an
             // API level with no dialog. `PermanentlyDenied` is intentionally absent: the flag can
-            // be stale after the user picks "ask every time" in Settings, so the dialog is tried
-            // and the status heals itself.
+            // be stale after the user picks "ask every time" in Settings or only closed the dialog
+            // twice, so the dialog is tried and the status heals itself.
             PermissionStatus.Granted,
             PermissionStatus.Unavailable,
             PermissionStatus.Restricted -> return PermissionAnswer(before, isAnswered = false)

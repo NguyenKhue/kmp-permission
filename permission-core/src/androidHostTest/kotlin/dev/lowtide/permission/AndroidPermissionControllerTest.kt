@@ -268,6 +268,45 @@ class AndroidPermissionControllerTest {
     }
 
     @Test
+    fun only_this_time_can_be_asked_again_when_it_is_over() {
+        declareCamera()
+        val activity = startActivity()
+        assertEquals(PermissionStatus.Granted, allow(activity))
+
+        // The system takes it back without a word, and would show its dialog again.
+        shadowOf(application).denyPermissions(Manifest.permission.CAMERA)
+
+        assertEquals(PermissionStatus.NotDetermined, status())
+        // So a closed dialog is the first one without an answer, not a refusal for good.
+        assertEquals(PermissionStatus.NotDetermined, refuse(activity).status)
+        assertEquals(PermissionStatus.Granted, allow(activity))
+    }
+
+    @Test
+    fun a_refusal_after_a_grant_that_is_over_counts_as_the_first() {
+        declareCamera()
+        val activity = startActivity()
+        allow(activity)
+        shadowOf(application).denyPermissions(Manifest.permission.CAMERA)
+
+        assertEquals(PermissionStatus.Denied, refuse(activity, rationaleAfter = true).status)
+        assertEquals(PermissionStatus.PermanentlyDenied, refuse(activity).status)
+    }
+
+    @Test
+    fun a_grant_forgets_what_an_older_version_has_remembered() {
+        // 0.1.1 and older set the flag on a grant too, and it is still there after the update.
+        declareCamera()
+        flags.set(TestHandler.flagKey)
+        shadowOf(application).grantPermissions(Manifest.permission.CAMERA)
+        assertEquals(PermissionStatus.Granted, status())
+
+        shadowOf(application).denyPermissions(Manifest.permission.CAMERA)
+
+        assertEquals(PermissionStatus.NotDetermined, status())
+    }
+
+    @Test
     fun null_result_writes_no_flag() {
         declareCamera()
 
@@ -512,6 +551,17 @@ class AndroidPermissionControllerTest {
     private fun setRationale(show: Boolean) {
         shadowOf(application.packageManager)
             .setShouldShowRequestPermissionRationale(Manifest.permission.CAMERA, show)
+    }
+
+    /** Asks, and answers with yes. */
+    private fun allow(activity: Activity): PermissionStatus {
+        val deferred = request()
+        idle()
+        val launched = assertNotNull(shadowOf(activity).lastRequestedPermission)
+        shadowOf(application).grantPermissions(Manifest.permission.CAMERA)
+        setRationale(false)
+        deliver(activity, launched, granted = true)
+        return completed(deferred)
     }
 
     /** Asks, and answers with no; [rationaleAfter] is what the system reports from then on. */
