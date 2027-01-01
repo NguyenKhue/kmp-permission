@@ -1,6 +1,7 @@
 package dev.lowtide.permission
 
 import android.content.Context
+import androidx.core.content.edit
 
 /**
  * The persisted "this permission has been asked since it was last granted" flag, one boolean per
@@ -31,13 +32,13 @@ internal class AskedFlags(context: Context) {
      * so the status read right after a request already sees the flag.
      */
     fun set(key: String) {
-        preferences.edit().putBoolean(key, true).apply()
+        preferences.edit { putBoolean(key, true) }
     }
 
     /** Forgets every ask of [key]. Called on each read of a grant, so it writes only when needed. */
     fun clear(key: String) {
         if (key !in preferences && key + UNANSWERED !in preferences) return
-        preferences.edit().remove(key).remove(key + UNANSWERED).apply()
+        preferences.edit { remove(key).remove(key + UNANSWERED) }
     }
 
     private companion object {
