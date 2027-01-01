@@ -94,9 +94,10 @@ public class PermissionFlow(
     /**
      * The user is back in the app. After Settings that a popup of this flow has opened, it goes on with
      * what they wanted: to the result when they allowed it there, and to the system prompt when they chose
-     * "Ask every time". When they changed nothing, no popup comes up again. At any other time it does
-     * nothing, so a screen can call it whenever it resumes. It is not called for the app: whoever does not
-     * want to go on by itself leaves it out.
+     * "Ask every time". When they changed nothing, no popup comes up again, except that with [explainFirst] the
+     * explanation does on Android, where that looks the same as "Ask every time". At any other time it
+     * does nothing, so a screen can call it whenever it resumes. It is not called for the app: whoever
+     * does not want to go on by itself leaves it out.
      *
      * The run that led to Settings has had its [onResult], with [PermissionResult.End.OpenedSettings];
      * this one has its own.

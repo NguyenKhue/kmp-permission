@@ -265,8 +265,12 @@ shown?.let { prompt ->
 | Gave a part the system can still extend (approximate location on Android) | `Upgrade` once; keeping the part is respected. Then `UpgradeInSettings`. |
 | Gave a part the system does not ask about again (some photos or contacts, approximate location with `LocationPermission` on iOS) | Nothing right after the choice. On the next tap `UpgradeInSettings`. |
 | Refused for good, or switched off in Settings so that the system shows nothing (Android) | `Settings`, and no other popup before it. |
-| Came back from Settings (`flow.resume()`) | Allowed there: the result. "Ask every time" chosen: the system prompt. Nothing changed: no popup until the next tap. |
+| Came back from Settings (`flow.resume()`) | Allowed there: the result. "Ask every time" chosen: the system prompt. Nothing changed: no popup until the next tap; with `explainFirst` on Android the `Rationale`, because that looks the same as "Ask every time". |
 | Blocked by a parent or an administrator | `Restricted`, without a Settings button. |
+
+Every way through it, also with `explainFirst`:
+
+![When PermissionFlow explains, asks or leads to Settings](docs/permission-flow.svg)
 
 Each `start()` ends in exactly one `onResult`, after the last popup. `result.status` says where the
 permission stands, `result.end` what the user did last. A feature that needs the permission looks at
