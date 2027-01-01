@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 975" width="1180" height="975" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" role="img"><title>Asking for a permission on an iPhone</title><defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l6 3-6 3" fill="none" stroke="#555" stroke-width="1.4"/></marker></defs><rect width="1180" height="975" fill="#FBFBFA"/>
+<text x="40" y="44" font-size="27" font-weight="700" fill="#1E1E1E" text-anchor="start">Asking for a permission on an iPhone</text>
+<text x="40" y="71" font-size="15" font-weight="400" fill="#333" text-anchor="start">Every row is one situation when the user taps the button that needs it, for example “Record”. It shows the way of a yes.</text>
+<text x="40" y="93" font-size="15" font-weight="400" fill="#333" text-anchor="start">“Not now” and “Don’t allow” always end the same way: the user stays on the page, and nothing more comes up until the next tap.</text>
+<rect x="40" y="111" width="16" height="16" rx="4" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="64" y="124" font-size="14" font-weight="400" fill="#333" text-anchor="start">popup drawn by the app</text>
+<rect x="260" y="111" width="16" height="16" rx="4" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="284" y="124" font-size="14" font-weight="400" fill="#333" text-anchor="start">question of the iPhone</text>
+<rect x="480" y="111" width="16" height="16" rx="4" fill="#FDF1DC" stroke="#9A6412"/>
+<text x="504" y="124" font-size="14" font-weight="400" fill="#333" text-anchor="start">the phone’s Settings</text>
+<rect x="40" y="147" width="230" height="92" rx="10" fill="#FFFFFF" stroke="#C4C4C4"/>
+<text x="56" y="199.0" font-size="16" font-weight="700" fill="#1E1E1E" text-anchor="start">Never asked</text>
+<path d="M275 193H296" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="302" y="147" width="230" height="92" rx="10" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="316" y="167" font-size="11.5" font-weight="600" fill="#0F6E56" text-anchor="start">THE IPHONE ASKS</text>
+<text x="316" y="189" font-size="15" font-weight="700" fill="#04342C" text-anchor="start">Allow this app to …?</text>
+<rect x="316" y="202" width="97.0" height="26" rx="13" fill="#0F6E56" stroke="#0F6E56"/>
+<text x="364.5" y="219.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Allow</text>
+<rect x="421.0" y="202" width="97.0" height="26" rx="13" fill="#FFFFFF" stroke="#0F6E56"/>
+<text x="469.5" y="219.5" font-size="12.5" font-weight="600" fill="#04342C" text-anchor="middle">Don’t allow</text>
+<path d="M537 193H588" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="590" y="185" font-size="11.5" font-weight="500" fill="#555" text-anchor="end">Allow</text>
+<rect x="594" y="173" width="180" height="40" rx="20" fill="#2F7D4F" stroke="#2F7D4F"/>
+<text x="684.0" y="198.0" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">The feature opens</text>
+<rect x="40" y="269.0" width="230" height="92" rx="10" fill="#FFFFFF" stroke="#C4C4C4"/>
+<text x="56" y="303.0" font-size="16" font-weight="700" fill="#1E1E1E" text-anchor="start">Refused once</text>
+<text x="56" y="323.0" font-size="13" font-weight="400" fill="#555" text-anchor="start">or switched off in Settings:</text>
+<text x="56" y="341.0" font-size="13" font-weight="400" fill="#555" text-anchor="start">the iPhone asks no more</text>
+<path d="M275 315.0H296" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="302" y="269.0" width="230" height="92" rx="10" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="316" y="289.0" font-size="11.5" font-weight="600" fill="#534AB7" text-anchor="start">THE APP · Settings</text>
+<text x="316" y="311.0" font-size="15" font-weight="700" fill="#26215C" text-anchor="start">It is switched off</text>
+<rect x="316" y="324.0" width="97.0" height="26" rx="13" fill="#534AB7" stroke="#534AB7"/>
+<text x="364.5" y="341.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Open Settings</text>
+<rect x="421.0" y="324.0" width="97.0" height="26" rx="13" fill="#FFFFFF" stroke="#534AB7"/>
+<text x="469.5" y="341.5" font-size="12.5" font-weight="600" fill="#26215C" text-anchor="middle">Not now</text>
+<path d="M537 315.0H588" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="590" y="307.0" font-size="11.5" font-weight="500" fill="#555" text-anchor="end">Open</text>
+<rect x="594" y="279.0" width="230" height="72" rx="10" fill="#FDF1DC" stroke="#9A6412"/>
+<text x="608" y="301.0" font-size="11.5" font-weight="600" fill="#9A6412" text-anchor="start">SETTINGS OF THE PHONE</text>
+<text x="608" y="325.0" font-size="15" font-weight="700" fill="#4A2E05" text-anchor="start">The user comes back</text>
+<path d="M829 315.0H844V283.0H954" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="852" y="275.0" font-size="12" font-weight="500" fill="#555" text-anchor="start">Switched on</text>
+<rect x="960" y="263.0" width="180" height="40" rx="20" fill="#2F7D4F" stroke="#2F7D4F"/>
+<text x="1050.0" y="288.0" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">The feature opens</text>
+<path d="M829 315.0H844V347.0H954" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="852" y="339.0" font-size="12" font-weight="500" fill="#555" text-anchor="start">Nothing changed</text>
+<rect x="960" y="327.0" width="180" height="40" rx="20" fill="#F1F1F1" stroke="#9A9A9A"/>
+<text x="1050.0" y="352.0" font-size="14" font-weight="600" fill="#333333" text-anchor="middle">Stays on the page</text>
+<rect x="40" y="391" width="230" height="92" rx="10" fill="#FFFFFF" stroke="#C4C4C4"/>
+<text x="56" y="425.0" font-size="16" font-weight="700" fill="#1E1E1E" text-anchor="start">Allowed only a part</text>
+<text x="56" y="445.0" font-size="13" font-weight="400" fill="#555" text-anchor="start">just now, in the question above:</text>
+<text x="56" y="463.0" font-size="13" font-weight="400" fill="#555" text-anchor="start">the approximate location</text>
+<path d="M275 437H296" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="302" y="391" width="230" height="92" rx="10" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="316" y="411" font-size="11.5" font-weight="600" fill="#534AB7" text-anchor="start">THE APP, ONCE · Upgrade</text>
+<text x="316" y="433" font-size="15" font-weight="700" fill="#26215C" text-anchor="start">Why we need all of it</text>
+<rect x="316" y="446" width="202.0" height="26" rx="13" fill="#534AB7" stroke="#534AB7"/>
+<text x="417.0" y="463.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Continue</text>
+<path d="M537 437H588" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="590" y="429" font-size="11.5" font-weight="500" fill="#555" text-anchor="end">Continue</text>
+<rect x="594" y="391" width="230" height="92" rx="10" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="608" y="411" font-size="11.5" font-weight="600" fill="#0F6E56" text-anchor="start">THE IPHONE ASKS</text>
+<text x="608" y="433" font-size="15" font-weight="700" fill="#04342C" text-anchor="start">Allow the exact location?</text>
+<rect x="608" y="446" width="97.0" height="26" rx="13" fill="#0F6E56" stroke="#0F6E56"/>
+<text x="656.5" y="463.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Allow</text>
+<rect x="713.0" y="446" width="97.0" height="26" rx="13" fill="#FFFFFF" stroke="#0F6E56"/>
+<text x="761.5" y="463.5" font-size="12.5" font-weight="600" fill="#04342C" text-anchor="middle">Don’t allow</text>
+<path d="M829 437H954" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="956" y="429" font-size="11.5" font-weight="500" fill="#555" text-anchor="end">Allow</text>
+<rect x="960" y="417" width="180" height="40" rx="20" fill="#2F7D4F" stroke="#2F7D4F"/>
+<text x="1050.0" y="442.0" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">The feature opens</text>
+<rect x="40" y="503" width="230" height="92" rx="10" fill="#FFFFFF" stroke="#C4C4C4"/>
+<text x="56" y="537.0" font-size="16" font-weight="700" fill="#1E1E1E" text-anchor="start">Kept only a part</text>
+<text x="56" y="557.0" font-size="13" font-weight="400" fill="#555" text-anchor="start">and the system does not ask</text>
+<text x="56" y="575.0" font-size="13" font-weight="400" fill="#555" text-anchor="start">for the rest, such as all photos</text>
+<path d="M275 549H296" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="302" y="503" width="230" height="92" rx="10" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="316" y="523" font-size="11.5" font-weight="600" fill="#534AB7" text-anchor="start">THE APP · UpgradeInSettings</text>
+<text x="316" y="545" font-size="15" font-weight="700" fill="#26215C" text-anchor="start">The rest is in Settings</text>
+<rect x="316" y="558" width="97.0" height="26" rx="13" fill="#534AB7" stroke="#534AB7"/>
+<text x="364.5" y="575.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Open Settings</text>
+<rect x="421.0" y="558" width="97.0" height="26" rx="13" fill="#FFFFFF" stroke="#534AB7"/>
+<text x="469.5" y="575.5" font-size="12.5" font-weight="600" fill="#26215C" text-anchor="middle">Not now</text>
+<path d="M537 549H588" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="590" y="541" font-size="11.5" font-weight="500" fill="#555" text-anchor="end">Open</text>
+<text x="600" y="554" font-size="14" font-weight="400" fill="#555" text-anchor="start">as with “Settings” above</text>
+<rect x="40" y="615" width="230" height="92" rx="10" fill="#FFFFFF" stroke="#C4C4C4"/>
+<text x="56" y="658.0" font-size="16" font-weight="700" fill="#1E1E1E" text-anchor="start">Blocked</text>
+<text x="56" y="678.0" font-size="13" font-weight="400" fill="#555" text-anchor="start">by a parent or a company</text>
+<path d="M275 661H296" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="302" y="615" width="230" height="92" rx="10" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="316" y="635" font-size="11.5" font-weight="600" fill="#534AB7" text-anchor="start">THE APP · Restricted</text>
+<text x="316" y="657" font-size="15" font-weight="700" fill="#26215C" text-anchor="start">Not allowed on this phone</text>
+<rect x="316" y="670" width="202.0" height="26" rx="13" fill="#534AB7" stroke="#534AB7"/>
+<text x="417.0" y="687.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">OK</text>
+<path d="M537 661H588" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="594" y="641" width="180" height="40" rx="20" fill="#F1F1F1" stroke="#9A9A9A"/>
+<text x="684.0" y="666.0" font-size="14" font-weight="600" fill="#333333" text-anchor="middle">Stays on the page</text>
+<path d="M40 733H1140" stroke="#D5D5D5"/>
+<text x="40" y="761" font-size="20" font-weight="700" fill="#1E1E1E" text-anchor="start">When the app explains first: explainFirst = true</text>
+<text x="40" y="783" font-size="15" font-weight="400" fill="#333" text-anchor="start">For a permission the button does not explain by itself. The iPhone then never asks before the app has explained:</text>
+<rect x="40" y="801" width="230" height="92" rx="10" fill="#FFFFFF" stroke="#C4C4C4"/>
+<text x="56" y="853.0" font-size="16" font-weight="700" fill="#1E1E1E" text-anchor="start">Never asked</text>
+<path d="M275 847H296" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="302" y="801" width="230" height="92" rx="10" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="316" y="821" font-size="11.5" font-weight="600" fill="#534AB7" text-anchor="start">THE APP · Rationale</text>
+<text x="316" y="843" font-size="15" font-weight="700" fill="#26215C" text-anchor="start">Why we need it</text>
+<rect x="316" y="856" width="202.0" height="26" rx="13" fill="#534AB7" stroke="#534AB7"/>
+<text x="417.0" y="873.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Continue</text>
+<path d="M537 847H588" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="590" y="839" font-size="11.5" font-weight="500" fill="#555" text-anchor="end">Continue</text>
+<rect x="594" y="801" width="230" height="92" rx="10" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="608" y="821" font-size="11.5" font-weight="600" fill="#0F6E56" text-anchor="start">THE IPHONE ASKS</text>
+<text x="608" y="843" font-size="15" font-weight="700" fill="#04342C" text-anchor="start">Allow this app to …?</text>
+<rect x="608" y="856" width="97.0" height="26" rx="13" fill="#0F6E56" stroke="#0F6E56"/>
+<text x="656.5" y="873.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Allow</text>
+<rect x="713.0" y="856" width="97.0" height="26" rx="13" fill="#FFFFFF" stroke="#0F6E56"/>
+<text x="761.5" y="873.5" font-size="12.5" font-weight="600" fill="#04342C" text-anchor="middle">Don’t allow</text>
+<path d="M829 847H954" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="956" y="839" font-size="11.5" font-weight="500" fill="#555" text-anchor="end">Allow</text>
+<rect x="960" y="827" width="180" height="40" rx="20" fill="#2F7D4F" stroke="#2F7D4F"/>
+<text x="1050.0" y="852.0" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">The feature opens</text>
+<text x="40" y="923" font-size="13.5" font-weight="400" fill="#555" text-anchor="start">The reason also stands in the question of the iPhone itself (Info.plist), so most apps need no popup of their own before it.</text>
+<text x="40" y="944" font-size="13.5" font-weight="400" fill="#555" text-anchor="start">After a permission such as the camera is switched on in Settings, iOS starts the app anew. The app then has to find its own way back.</text>
+</svg>

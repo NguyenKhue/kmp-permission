@@ -80,6 +80,12 @@ public class PermissionFlow(
     /** The last run ended on the way to Settings, and [resume] has not been called since. */
     private var isInSettings = false
 
+    /** What the popup that led to Settings was about. */
+    private var sentToSettings = emptyList<Permission>()
+
+    /** Those with a part, of which the system has shown that it does not ask for the rest. */
+    private val silent = mutableSetOf<Permission>()
+
     /**
      * The user wants what needs the permissions.
      *
@@ -112,14 +118,18 @@ public class PermissionFlow(
         isInSettings = false
         explained.clear()
         run {
-            left = permissions
             val statuses = permissions.associateWith { controller.status(it) }
-            val refused = permissions.filter { statuses[it] == PermissionStatus.Denied }
-            val fresh = permissions.filter { statuses[it] == PermissionStatus.NotDetermined }
-            val extended = if (explainFirst) permissions.filter { asksWithoutBeingNew(it, statuses.getValue(it), isBack) } else emptyList()
+            // Given another way, or taken back, the system may ask again.
+            silent.removeAll { statuses[it] !is PermissionStatus.Limited }
+            // While what they went to Settings for is missing, the others are left alone as well: they have
+            // just been asked for.
+            left = sentToSettings.filter { isBack && !statuses.getValue(it).isGranted }.ifEmpty { permissions }
+            val refused = left.filter { statuses[it] == PermissionStatus.Denied }
+            val fresh = left.filter { statuses[it] == PermissionStatus.NotDetermined }
+            val extended = if (explainFirst) left.filter { asksWithoutBeingNew(it, statuses.getValue(it), isBack) } else emptyList()
             if (refused.isNotEmpty() || explainFirst && fresh.isNotEmpty() || extended.isNotEmpty()) {
                 // The system asks for all of them next, so the popup speaks of all of them.
-                val (due, rest) = permissions.partition { it in refused || it in fresh || it in extended }
+                val (due, rest) = left.partition { it in refused || it in fresh || it in extended }
                 shown.value = PermissionPrompt(PermissionPrompt.Kind.Rationale, due, waiting = rest.filterNot { statuses.getValue(it).isGranted })
             } else {
                 ask(isBack)
@@ -129,7 +139,7 @@ public class PermissionFlow(
 
     /** Whether the system may show its prompt for more of what was given, or again after Settings. */
     private suspend fun asksWithoutBeingNew(permission: Permission, status: PermissionStatus, isBack: Boolean): Boolean = when (status) {
-        is PermissionStatus.Limited -> !isBack && controller.canAsk(permission)
+        is PermissionStatus.Limited -> !isBack && permission !in silent && controller.canAsk(permission)
         PermissionStatus.PermanentlyDenied -> isBack && controller.mayAskAgain(permission)
         else -> false
     }
@@ -147,6 +157,7 @@ public class PermissionFlow(
                 onOpenSettings(prompt.permissions)
                 run {
                     isInSettings = true
+                    sentToSettings = prompt.permissions
                     end(PermissionResult.End.OpenedSettings)
                 }
             }
@@ -170,7 +181,10 @@ public class PermissionFlow(
                 // Who left it at a part in Settings has chosen that.
                 isBack && before is PermissionStatus.Limited -> null
                 explainFirst && it !in explained -> promptWithoutAsking(before)
-                else -> promptAfter(before, controller.ask(it))
+                else -> controller.ask(it).let { answer ->
+                    if (answer.status is PermissionStatus.Limited && !answer.isShown) silent += it
+                    promptAfter(before, answer)
+                }
             }
             when {
                 // A button that asks for the rest must not lead to a system that shows nothing.

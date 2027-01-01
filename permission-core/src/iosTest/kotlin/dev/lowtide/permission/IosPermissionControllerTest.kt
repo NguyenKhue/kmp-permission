@@ -6,9 +6,12 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TestTimeSource
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -26,6 +29,8 @@ import kotlinx.coroutines.withContext
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class IosPermissionControllerTest {
+
+    private val clock = TestTimeSource()
 
     @Test
     fun status_reads_the_handler() = runTest {
@@ -160,6 +165,30 @@ class IosPermissionControllerTest {
     }
 
     @Test
+    fun who_keeps_the_part_they_gave_has_seen_the_prompt() = runTest {
+        val part = PermissionStatus.Limited(LimitedReason.ApproximateLocation)
+        for ((took, isShown) in listOf(0.1.seconds to false, 0.8.seconds to true)) {
+            val handler = FakeHandler(current = part, asksFor = part).apply { onPrompt = { clock += took } }
+
+            assertEquals(PermissionAnswer(part, isAnswered = false, isShown), iosController().ask(FakePermission(handler)))
+        }
+    }
+
+    @Test
+    fun waiting_for_the_prompt_of_another_permission_is_not_a_prompt() = runTest {
+        val controller = iosController()
+        val first = FakeHandler().apply { gate = CompletableDeferred() }
+        launch { controller.ask(FakePermission(first)) }
+        runCurrent()
+        val second = async { controller.ask(FakePermission(FakeHandler(current = PermissionStatus.PermanentlyDenied))) }
+        runCurrent()
+        clock += 5.seconds
+        first.gate?.complete(Unit)
+
+        assertFalse(second.await().isShown)
+    }
+
+    @Test
     fun foreign_handler_throws() = runTest {
         val error = assertFailsWith<IllegalStateException> {
             iosController().status(FakePermission(object : PermissionHandler {}))
@@ -224,6 +253,7 @@ class IosPermissionControllerTest {
         infoPlist = InfoPlist { it in declared },
         settings = settings,
         mainDispatcher = StandardTestDispatcher(testScheduler),
+        clock = clock,
     )
 }
 

@@ -228,10 +228,45 @@ class AndroidPermissionControllerTest {
         val activity = startActivity()
         setRationale(false)
 
-        repeat(3) {
+        // Quickly too, as one closes what came up by mistake.
+        for (after in listOf(3.seconds, 1.seconds, 800.milliseconds)) {
+            answersAfter = after
             assertEquals(PermissionAnswer(PermissionStatus.NotDetermined, isAnswered = false, isShown = true), refuse(activity))
         }
         assertFalse(flags.isSet(TestHandler.flagKey))
+    }
+
+    @Test
+    fun a_quick_no_is_a_no() {
+        declareCamera()
+        val activity = startActivity()
+        setRationale(true)
+        answersAfter = 300.milliseconds
+
+        assertEquals(PermissionAnswer(PermissionStatus.PermanentlyDenied, isAnswered = true, isShown = true), refuse(activity))
+    }
+
+    @Test
+    fun a_slow_silence_after_a_refusal_for_good_is_still_silence() {
+        declareCamera()
+        flags.set(TestHandler.flagKey)
+        setRationale(false)
+        answersAfter = 1.2.seconds
+
+        assertFalse(refuse(startActivity()).isShown)
+    }
+
+    @Test
+    fun who_quickly_closes_the_question_for_the_rest_has_seen_it() {
+        declareCamera()
+        TestHandler.part = PermissionStatus.Limited(LimitedReason.SelectedPhotos)
+        val activity = startActivity()
+        setRationale(false)
+
+        answersAfter = 1.seconds
+        assertTrue(refuse(activity).isShown)
+        answersAfter = 200.milliseconds
+        assertFalse(refuse(activity).isShown, "nobody is that quick")
     }
 
     @Test
@@ -685,6 +720,9 @@ private object TestHandler : AndroidPermissionHandler {
     var prerequisitePermission: Permission? = null
     var settings: Intent? = null
 
+    /** What is there without the whole grant, such as some photos. */
+    var part: PermissionStatus? = null
+
     override fun requestedPermissions(context: Context, sdkInt: Int): List<String> = requests
 
     override fun requiredPermissions(context: Context, sdkInt: Int): List<String> = required ?: requests
@@ -699,7 +737,7 @@ private object TestHandler : AndroidPermissionHandler {
         if (context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
             PermissionStatus.Granted
         } else {
-            null
+            part
         }
 
     override fun settingsIntent(context: Context): Intent? = settings
@@ -711,6 +749,7 @@ private object TestHandler : AndroidPermissionHandler {
         required = null
         prerequisitePermission = null
         settings = null
+        part = null
     }
 }
 

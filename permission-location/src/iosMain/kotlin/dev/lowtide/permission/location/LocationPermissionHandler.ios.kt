@@ -145,10 +145,12 @@ internal class LocationIosHandler : IosPermissionHandler {
  * never showed. It is a process value, not `UserDefaults`, so it resets on every launch and needs
  * no privacy-manifest entry.
  *
- * The Always prompt does resign the app on iOS 27.2, so [PromptWaiter] sees it close. It still gets
- * a [alwaysNoPromptLimit] because Apple shows the prompt only once per launch: a request after
- * that one prompt ends with no event at all, and the short limit tells that apart from a prompt the
- * user is still reading, without holding the controller's mutex for long.
+ * The Always prompt resigns the app when it closes, so [PromptWaiter] sees that. It still gets
+ * a [alwaysNoPromptLimit], because iOS ignores the request after "Allow Once", and after a prompt of
+ * an earlier launch: that ends with no event at all, and must not hold the controller's mutex. A
+ * prompt the user is still reading looks the same. The controller takes both for a prompt that was
+ * shown: a popup over the one being read would be worse than one tap without an effect, and the next
+ * tap leads to Settings.
  */
 internal class LocationAlwaysIosHandler : IosPermissionHandler {
 
@@ -310,10 +312,8 @@ private fun requirePurposeKey(purposeKey: String) {
 }
 
 /**
- * How long the Always upgrade wait lasts without a resign before it reads "Apple showed nothing".
- *
- * Measured on iOS 27.2: the prompt resigns the app about half a second after the request, so two
- * seconds is well clear of it while keeping a request that Apple ignores short.
+ * How long the Always upgrade wait lasts without a resign. What the user answers after that is in the
+ * status, which an app reads again when it becomes active.
  */
 private val alwaysNoPromptLimit: Duration = 2.seconds
 

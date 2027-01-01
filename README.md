@@ -268,9 +268,11 @@ shown?.let { prompt ->
 | Came back from Settings (`flow.resume()`) | Allowed there: the result. "Ask every time" chosen: the system prompt. Nothing changed: no popup until the next tap; with `explainFirst` on Android the `Rationale`, because that looks the same as "Ask every time". |
 | Blocked by a parent or an administrator | `Restricted`, without a Settings button. |
 
-Every way through it, also with `explainFirst`:
+What the user meets, situation by situation:
 
-![When PermissionFlow explains, asks or leads to Settings](docs/permission-flow.svg)
+![Asking for a permission on Android](docs/permission-flow-android.svg)
+
+![Asking for a permission on an iPhone](docs/permission-flow-ios.svg)
 
 Each `start()` ends in exactly one `onResult`, after the last popup. `result.status` says where the
 permission stands, `result.end` what the user did last. A feature that needs the permission looks at
@@ -332,6 +334,7 @@ wants only the one button there on iOS when the system prompt comes next.
   It is one tap more, but a "not now" in the app's popup costs none of the few times the system asks.
   One case keeps two popups, `Rationale` and then `Settings`: somebody who had allowed it and switched it off in
   Settings reads `NotDetermined` on Android until the system was asked. Without `explainFirst` there is only `Settings`.
+  The same once for a part (approximate location) where the system no longer asks for the rest.
 - "Open Settings" goes to the page where that permission can be changed: the app's notifications
   for `NotificationsPermission`, the app's own page for the rest. `onOpenSettings` is for an app
   that has to do more than that.
@@ -340,7 +343,11 @@ wants only the one button there on iOS when the system prompt comes next.
   screen belongs to a `PermissionFlow` in a ViewModel's scope.
 - Without the flow, `PermissionController.ask` returns the status together with `isAnswered`, whether the
   user chose something, and `isShown`, whether the system showed its prompt at all. Android does not say the
-  latter; the library takes a refusal within 1.5 seconds that changed nothing for a system that showed nothing.
+  latter; the library takes a refusal that changed nothing and came at once (within 0.7 seconds, or 1.5
+  after a refusal) for a system that showed nothing.
+- iOS does not say whether it shows the prompt for the location in the background, and ignores that request after
+  "Allow Once". The flow then ends without a popup, and the next tap leads to Settings. The prompt may also still be
+  open when the result comes; read the status again when the app becomes active.
 
 **The status without waiting.** `status()` suspends, because some iOS frameworks answer through a
 callback. `statusNow()` does not, for the first frame of a screen or a service that has to decide

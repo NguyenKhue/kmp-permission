@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 1143" width="1180" height="1143" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" role="img"><title>Asking for a permission on Android</title><defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l6 3-6 3" fill="none" stroke="#555" stroke-width="1.4"/></marker></defs><rect width="1180" height="1143" fill="#FBFBFA"/>
+<text x="40" y="44" font-size="27" font-weight="700" fill="#1E1E1E" text-anchor="start">Asking for a permission on Android</text>
+<text x="40" y="71" font-size="15" font-weight="400" fill="#333" text-anchor="start">Every row is one situation when the user taps the button that needs it, for example “Record”. It shows the way of a yes.</text>
+<text x="40" y="93" font-size="15" font-weight="400" fill="#333" text-anchor="start">“Not now” and “Don’t allow” always end the same way: the user stays on the page, and nothing more comes up until the next tap.</text>
+<rect x="40" y="111" width="16" height="16" rx="4" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="64" y="124" font-size="14" font-weight="400" fill="#333" text-anchor="start">popup drawn by the app</text>
+<rect x="260" y="111" width="16" height="16" rx="4" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="284" y="124" font-size="14" font-weight="400" fill="#333" text-anchor="start">question of Android</text>
+<rect x="456" y="111" width="16" height="16" rx="4" fill="#FDF1DC" stroke="#9A6412"/>
+<text x="480" y="124" font-size="14" font-weight="400" fill="#333" text-anchor="start">the phone’s Settings</text>
+<rect x="40" y="147" width="230" height="92" rx="10" fill="#FFFFFF" stroke="#C4C4C4"/>
+<text x="56" y="181.0" font-size="16" font-weight="700" fill="#1E1E1E" text-anchor="start">Never asked</text>
+<text x="56" y="201.0" font-size="13" font-weight="400" fill="#555" text-anchor="start">or the question was only closed,</text>
+<text x="56" y="219.0" font-size="13" font-weight="400" fill="#555" text-anchor="start">or “Only this time” is over</text>
+<path d="M275 193H296" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="302" y="147" width="230" height="92" rx="10" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="316" y="167" font-size="11.5" font-weight="600" fill="#0F6E56" text-anchor="start">ANDROID ASKS</text>
+<text x="316" y="189" font-size="15" font-weight="700" fill="#04342C" text-anchor="start">Allow this app to …?</text>
+<rect x="316" y="202" width="97.0" height="26" rx="13" fill="#0F6E56" stroke="#0F6E56"/>
+<text x="364.5" y="219.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Allow</text>
+<rect x="421.0" y="202" width="97.0" height="26" rx="13" fill="#FFFFFF" stroke="#0F6E56"/>
+<text x="469.5" y="219.5" font-size="12.5" font-weight="600" fill="#04342C" text-anchor="middle">Don’t allow</text>
+<path d="M537 193H588" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="590" y="185" font-size="11.5" font-weight="500" fill="#555" text-anchor="end">Allow</text>
+<rect x="594" y="173" width="180" height="40" rx="20" fill="#2F7D4F" stroke="#2F7D4F"/>
+<text x="684.0" y="198.0" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">The feature opens</text>
+<rect x="40" y="259" width="230" height="92" rx="10" fill="#FFFFFF" stroke="#C4C4C4"/>
+<text x="56" y="302.0" font-size="16" font-weight="700" fill="#1E1E1E" text-anchor="start">Refused once</text>
+<text x="56" y="322.0" font-size="13" font-weight="400" fill="#555" text-anchor="start">or switched off in Settings</text>
+<path d="M275 305H296" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="302" y="259" width="230" height="92" rx="10" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="316" y="279" font-size="11.5" font-weight="600" fill="#534AB7" text-anchor="start">THE APP · Rationale</text>
+<text x="316" y="301" font-size="15" font-weight="700" fill="#26215C" text-anchor="start">Why we need it</text>
+<rect x="316" y="314" width="97.0" height="26" rx="13" fill="#534AB7" stroke="#534AB7"/>
+<text x="364.5" y="331.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Continue</text>
+<rect x="421.0" y="314" width="97.0" height="26" rx="13" fill="#FFFFFF" stroke="#534AB7"/>
+<text x="469.5" y="331.5" font-size="12.5" font-weight="600" fill="#26215C" text-anchor="middle">Not now</text>
+<path d="M537 305H588" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="590" y="297" font-size="11.5" font-weight="500" fill="#555" text-anchor="end">Continue</text>
+<rect x="594" y="259" width="230" height="92" rx="10" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="608" y="279" font-size="11.5" font-weight="600" fill="#0F6E56" text-anchor="start">ANDROID ASKS</text>
+<text x="608" y="301" font-size="15" font-weight="700" fill="#04342C" text-anchor="start">Allow this app to …?</text>
+<rect x="608" y="314" width="97.0" height="26" rx="13" fill="#0F6E56" stroke="#0F6E56"/>
+<text x="656.5" y="331.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Allow</text>
+<rect x="713.0" y="314" width="97.0" height="26" rx="13" fill="#FFFFFF" stroke="#0F6E56"/>
+<text x="761.5" y="331.5" font-size="12.5" font-weight="600" fill="#04342C" text-anchor="middle">Don’t allow</text>
+<path d="M829 305H954" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="956" y="297" font-size="11.5" font-weight="500" fill="#555" text-anchor="end">Allow</text>
+<rect x="960" y="285" width="180" height="40" rx="20" fill="#2F7D4F" stroke="#2F7D4F"/>
+<text x="1050.0" y="310.0" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">The feature opens</text>
+<rect x="40" y="409.0" width="230" height="92" rx="10" fill="#FFFFFF" stroke="#C4C4C4"/>
+<text x="56" y="452.0" font-size="16" font-weight="700" fill="#1E1E1E" text-anchor="start">Refused twice</text>
+<text x="56" y="472.0" font-size="13" font-weight="400" fill="#555" text-anchor="start">Android asks no more</text>
+<path d="M275 455.0H296" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="302" y="409.0" width="230" height="92" rx="10" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="316" y="429.0" font-size="11.5" font-weight="600" fill="#534AB7" text-anchor="start">THE APP · Settings</text>
+<text x="316" y="451.0" font-size="15" font-weight="700" fill="#26215C" text-anchor="start">It is switched off</text>
+<rect x="316" y="464.0" width="97.0" height="26" rx="13" fill="#534AB7" stroke="#534AB7"/>
+<text x="364.5" y="481.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Open Settings</text>
+<rect x="421.0" y="464.0" width="97.0" height="26" rx="13" fill="#FFFFFF" stroke="#534AB7"/>
+<text x="469.5" y="481.5" font-size="12.5" font-weight="600" fill="#26215C" text-anchor="middle">Not now</text>
+<path d="M537 455.0H588" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="590" y="447.0" font-size="11.5" font-weight="500" fill="#555" text-anchor="end">Open</text>
+<rect x="594" y="419.0" width="230" height="72" rx="10" fill="#FDF1DC" stroke="#9A6412"/>
+<text x="608" y="441.0" font-size="11.5" font-weight="600" fill="#9A6412" text-anchor="start">SETTINGS OF THE PHONE</text>
+<text x="608" y="465.0" font-size="15" font-weight="700" fill="#4A2E05" text-anchor="start">The user comes back</text>
+<path d="M829 455.0H844V391.0H954" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="852" y="383.0" font-size="12" font-weight="500" fill="#555" text-anchor="start">Switched on</text>
+<rect x="960" y="371.0" width="180" height="40" rx="20" fill="#2F7D4F" stroke="#2F7D4F"/>
+<text x="1050.0" y="396.0" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">The feature opens</text>
+<path d="M829 455.0H844V455.0H954" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="852" y="447.0" font-size="12" font-weight="500" fill="#555" text-anchor="start">“Ask every time”</text>
+<rect x="960" y="435.0" width="180" height="40" rx="20" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="1050.0" y="460.0" font-size="14" font-weight="600" fill="#04342C" text-anchor="middle">Android asks</text>
+<path d="M829 455.0H844V519.0H954" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="852" y="511.0" font-size="12" font-weight="500" fill="#555" text-anchor="start">Nothing changed</text>
+<rect x="960" y="499.0" width="180" height="40" rx="20" fill="#F1F1F1" stroke="#9A9A9A"/>
+<text x="1050.0" y="524.0" font-size="14" font-weight="600" fill="#333333" text-anchor="middle">Stays on the page</text>
+<rect x="40" y="559" width="230" height="92" rx="10" fill="#FFFFFF" stroke="#C4C4C4"/>
+<text x="56" y="593.0" font-size="16" font-weight="700" fill="#1E1E1E" text-anchor="start">Allowed only a part</text>
+<text x="56" y="613.0" font-size="13" font-weight="400" fill="#555" text-anchor="start">just now, in the question above:</text>
+<text x="56" y="631.0" font-size="13" font-weight="400" fill="#555" text-anchor="start">the approximate location</text>
+<path d="M275 605H296" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="302" y="559" width="230" height="92" rx="10" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="316" y="579" font-size="11.5" font-weight="600" fill="#534AB7" text-anchor="start">THE APP, ONCE · Upgrade</text>
+<text x="316" y="601" font-size="15" font-weight="700" fill="#26215C" text-anchor="start">Why we need all of it</text>
+<rect x="316" y="614" width="97.0" height="26" rx="13" fill="#534AB7" stroke="#534AB7"/>
+<text x="364.5" y="631.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Continue</text>
+<rect x="421.0" y="614" width="97.0" height="26" rx="13" fill="#FFFFFF" stroke="#534AB7"/>
+<text x="469.5" y="631.5" font-size="12.5" font-weight="600" fill="#26215C" text-anchor="middle">Not now</text>
+<path d="M537 605H588" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="590" y="597" font-size="11.5" font-weight="500" fill="#555" text-anchor="end">Continue</text>
+<rect x="594" y="559" width="230" height="92" rx="10" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="608" y="579" font-size="11.5" font-weight="600" fill="#0F6E56" text-anchor="start">ANDROID ASKS</text>
+<text x="608" y="601" font-size="15" font-weight="700" fill="#04342C" text-anchor="start">Allow the exact location?</text>
+<rect x="608" y="614" width="97.0" height="26" rx="13" fill="#0F6E56" stroke="#0F6E56"/>
+<text x="656.5" y="631.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Allow</text>
+<rect x="713.0" y="614" width="97.0" height="26" rx="13" fill="#FFFFFF" stroke="#0F6E56"/>
+<text x="761.5" y="631.5" font-size="12.5" font-weight="600" fill="#04342C" text-anchor="middle">Don’t allow</text>
+<path d="M829 605H954" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="956" y="597" font-size="11.5" font-weight="500" fill="#555" text-anchor="end">Allow</text>
+<rect x="960" y="585" width="180" height="40" rx="20" fill="#2F7D4F" stroke="#2F7D4F"/>
+<text x="1050.0" y="610.0" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">The feature opens</text>
+<rect x="40" y="671" width="230" height="92" rx="10" fill="#FFFFFF" stroke="#C4C4C4"/>
+<text x="56" y="705.0" font-size="16" font-weight="700" fill="#1E1E1E" text-anchor="start">Kept only a part</text>
+<text x="56" y="725.0" font-size="13" font-weight="400" fill="#555" text-anchor="start">and the system does not ask</text>
+<text x="56" y="743.0" font-size="13" font-weight="400" fill="#555" text-anchor="start">for the rest</text>
+<path d="M275 717H296" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="302" y="671" width="230" height="92" rx="10" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="316" y="691" font-size="11.5" font-weight="600" fill="#534AB7" text-anchor="start">THE APP · UpgradeInSettings</text>
+<text x="316" y="713" font-size="15" font-weight="700" fill="#26215C" text-anchor="start">The rest is in Settings</text>
+<rect x="316" y="726" width="97.0" height="26" rx="13" fill="#534AB7" stroke="#534AB7"/>
+<text x="364.5" y="743.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Open Settings</text>
+<rect x="421.0" y="726" width="97.0" height="26" rx="13" fill="#FFFFFF" stroke="#534AB7"/>
+<text x="469.5" y="743.5" font-size="12.5" font-weight="600" fill="#26215C" text-anchor="middle">Not now</text>
+<path d="M537 717H588" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="590" y="709" font-size="11.5" font-weight="500" fill="#555" text-anchor="end">Open</text>
+<text x="600" y="722" font-size="14" font-weight="400" fill="#555" text-anchor="start">as with “Settings” above</text>
+<rect x="40" y="783" width="230" height="92" rx="10" fill="#FFFFFF" stroke="#C4C4C4"/>
+<text x="56" y="826.0" font-size="16" font-weight="700" fill="#1E1E1E" text-anchor="start">Blocked</text>
+<text x="56" y="846.0" font-size="13" font-weight="400" fill="#555" text-anchor="start">by a parent or a company</text>
+<path d="M275 829H296" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="302" y="783" width="230" height="92" rx="10" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="316" y="803" font-size="11.5" font-weight="600" fill="#534AB7" text-anchor="start">THE APP · Restricted</text>
+<text x="316" y="825" font-size="15" font-weight="700" fill="#26215C" text-anchor="start">Not allowed on this phone</text>
+<rect x="316" y="838" width="202.0" height="26" rx="13" fill="#534AB7" stroke="#534AB7"/>
+<text x="417.0" y="855.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">OK</text>
+<path d="M537 829H588" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="594" y="809" width="180" height="40" rx="20" fill="#F1F1F1" stroke="#9A9A9A"/>
+<text x="684.0" y="834.0" font-size="14" font-weight="600" fill="#333333" text-anchor="middle">Stays on the page</text>
+<path d="M40 901H1140" stroke="#D5D5D5"/>
+<text x="40" y="929" font-size="20" font-weight="700" fill="#1E1E1E" text-anchor="start">When the app explains first: explainFirst = true</text>
+<text x="40" y="951" font-size="15" font-weight="400" fill="#333" text-anchor="start">For a permission the button does not explain by itself. Android then never asks before the app has explained:</text>
+<rect x="40" y="969" width="230" height="92" rx="10" fill="#FFFFFF" stroke="#C4C4C4"/>
+<text x="56" y="1021.0" font-size="16" font-weight="700" fill="#1E1E1E" text-anchor="start">Never asked</text>
+<path d="M275 1015H296" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="302" y="969" width="230" height="92" rx="10" fill="#EEEDFE" stroke="#534AB7"/>
+<text x="316" y="989" font-size="11.5" font-weight="600" fill="#534AB7" text-anchor="start">THE APP · Rationale</text>
+<text x="316" y="1011" font-size="15" font-weight="700" fill="#26215C" text-anchor="start">Why we need it</text>
+<rect x="316" y="1024" width="97.0" height="26" rx="13" fill="#534AB7" stroke="#534AB7"/>
+<text x="364.5" y="1041.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Continue</text>
+<rect x="421.0" y="1024" width="97.0" height="26" rx="13" fill="#FFFFFF" stroke="#534AB7"/>
+<text x="469.5" y="1041.5" font-size="12.5" font-weight="600" fill="#26215C" text-anchor="middle">Not now</text>
+<path d="M537 1015H588" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="590" y="1007" font-size="11.5" font-weight="500" fill="#555" text-anchor="end">Continue</text>
+<rect x="594" y="969" width="230" height="92" rx="10" fill="#E1F5EE" stroke="#0F6E56"/>
+<text x="608" y="989" font-size="11.5" font-weight="600" fill="#0F6E56" text-anchor="start">ANDROID ASKS</text>
+<text x="608" y="1011" font-size="15" font-weight="700" fill="#04342C" text-anchor="start">Allow this app to …?</text>
+<rect x="608" y="1024" width="97.0" height="26" rx="13" fill="#0F6E56" stroke="#0F6E56"/>
+<text x="656.5" y="1041.5" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Allow</text>
+<rect x="713.0" y="1024" width="97.0" height="26" rx="13" fill="#FFFFFF" stroke="#0F6E56"/>
+<text x="761.5" y="1041.5" font-size="12.5" font-weight="600" fill="#04342C" text-anchor="middle">Don’t allow</text>
+<path d="M829 1015H954" stroke="#555" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="956" y="1007" font-size="11.5" font-weight="500" fill="#555" text-anchor="end">Allow</text>
+<rect x="960" y="995" width="180" height="40" rx="20" fill="#2F7D4F" stroke="#2F7D4F"/>
+<text x="1050.0" y="1020.0" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">The feature opens</text>
+<text x="40" y="1091" font-size="13.5" font-weight="400" fill="#555" text-anchor="start">Back from Settings with nothing changed, the explanation comes once more: Android does not tell that from “Ask every time”.</text>
+<text x="40" y="1112" font-size="13.5" font-weight="400" fill="#555" text-anchor="start">How the library knows that Android asks no more: Android does not say it. A “no” that comes back at once, faster than anybody can tap, was not a person’s.</text>
+</svg>

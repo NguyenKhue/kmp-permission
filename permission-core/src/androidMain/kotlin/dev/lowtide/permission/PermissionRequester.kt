@@ -50,8 +50,8 @@ internal class PermissionRequester(
     }
 
     /**
-     * Asks for [permissions] and returns each one's grant as the dialog reported it, and whether
-     * there was a dialog.
+     * Asks for [permissions] and returns each one's grant as the dialog reported it, and how long
+     * that took.
      *
      * Null when there is no dialog result to report; see the class comment. Throws
      * [IllegalStateException] when the started Activity cannot host a registry — an app that
@@ -81,7 +81,7 @@ internal class PermissionRequester(
 
                 // From here on, without the wait for an Activity or for another request.
                 val asked = clock.markNow()
-                requestOn(activity, owner, permissions)?.let { Outcome(it, isShown = asked.elapsedNow() >= SILENT_WITHIN) }
+                requestOn(activity, owner, permissions)?.let { Outcome(it, took = asked.elapsedNow()) }
             }
         }
 
@@ -201,7 +201,7 @@ internal class PermissionRequester(
     }
 
     /** What a request came back with. */
-    internal class Outcome(val grants: Map<String, Boolean>, val isShown: Boolean)
+    internal class Outcome(val grants: Map<String, Boolean>, val took: Duration)
 
     private class Pending(val key: String, val activityClass: Class<out Activity>) {
         var continuation: CancellableContinuation<Map<String, Boolean>?>? = null
@@ -215,11 +215,5 @@ internal class PermissionRequester(
     internal companion object {
         const val KEY: String = "dev.lowtide.permission.request"
         const val LOG_TAG: String = "kmp-permission"
-
-        /**
-         * A refusal without a dialog comes back within this time: 0.2 s on a phone of 2020, more on a
-         * busy one. It is generous, because the wrong way round a tap would have no effect at all.
-         */
-        val SILENT_WITHIN: Duration = 1.5.seconds
     }
 }

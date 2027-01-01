@@ -1,5 +1,8 @@
 package dev.lowtide.permission
 
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -88,6 +91,7 @@ internal class IosPermissionController(
     private val infoPlist: InfoPlist = InfoPlist.MainBundle,
     private val settings: SettingsOpener = SettingsOpener.System,
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
+    private val clock: TimeSource = TimeSource.Monotonic,
 ) : PermissionController {
 
     private val mutex = Mutex()
@@ -101,17 +105,24 @@ internal class IosPermissionController(
     override suspend fun status(permission: Permission): PermissionStatus =
         withContext(mainDispatcher) { handlerOf(permission).status() }
 
-    override suspend fun request(permission: Permission): PermissionStatus {
+    override suspend fun request(permission: Permission): PermissionStatus = ask(permission).status
+
+    override suspend fun ask(permission: Permission): PermissionAnswer {
         val handler = handlerOf(permission)
         requireUsageDescriptions(handler)
 
         return mutex.withLock {
             withContext(mainDispatcher) {
                 val before = handler.status()
-                if (!handler.canPrompt(before)) return@withContext before
-
-                handler.prompt()
-                handler.status()
+                val asked = clock.markNow()
+                val canPrompt = handler.canPrompt(before)
+                if (canPrompt) handler.prompt()
+                // Who reads a prompt and keeps the part they gave has changed nothing, but taken their time.
+                val isRead = canPrompt && asked.elapsedNow() >= READ_WITHIN
+                val after = if (canPrompt) handler.status() else before
+                val isAnswered = after != before
+                // Still not determined is a prompt that was interrupted, not one that never came.
+                PermissionAnswer(after, isAnswered, isShown = isAnswered || isRead || after == PermissionStatus.NotDetermined)
             }
         }
     }
@@ -155,3 +166,6 @@ internal class IosPermissionController(
         )
     }
 }
+
+/** Nobody reads a system prompt and answers it in less. */
+private val READ_WITHIN: Duration = 0.7.seconds

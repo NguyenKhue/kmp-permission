@@ -278,6 +278,89 @@ class PermissionFlowTest {
     }
 
     @Test
+    fun back_from_settings_without_a_change_the_other_one_is_left_alone_too() {
+        for (other in listOf(Denied, NotDetermined)) {
+            val answer = if (other == Denied) answered(Denied) else closed(NotDetermined)
+            val systems = Systems(
+                camera = FakeSystem(PermanentlyDenied, silent(PermanentlyDenied), silent(PermanentlyDenied)),
+                microphone = FakeSystem(NotDetermined, answer, answered(Granted)),
+            )
+            val flow = flow(systems)
+            flow.start()
+            assertEquals(PermissionPrompt(Kind.Settings, listOf(Camera)), flow.prompt.value)
+            flow.confirm()
+
+            flow.resume()
+            assertNull(flow.prompt.value)
+            assertEquals(1, systems.microphone.asked)
+        }
+    }
+
+    @Test
+    fun back_from_settings_with_the_one_allowed_it_goes_on_with_the_other() {
+        val systems = Systems(
+            camera = FakeSystem(PermanentlyDenied, silent(PermanentlyDenied), silent(Granted)),
+            microphone = FakeSystem(NotDetermined, closed(NotDetermined), answered(Granted)),
+        )
+        val flow = flow(systems)
+        flow.start()
+        flow.confirm()
+        systems.camera.status = Granted
+
+        flow.resume()
+
+        assertEquals(2, systems.microphone.asked)
+        assertEquals(Granted, systems.microphone.status)
+    }
+
+    @Test
+    fun explaining_first_learns_that_the_system_does_not_ask_for_the_rest() {
+        val system = FakeSystem(approximate, silent(approximate))
+        val flow = flow(system, explainFirst = true)
+        flow.start()
+        flow.confirm()
+        assertEquals(Kind.UpgradeInSettings, flow.prompt.value?.kind)
+        flow.dismiss()
+
+        flow.start()
+        assertEquals(Kind.UpgradeInSettings, flow.prompt.value?.kind, "no explanation of a prompt that does not come")
+        assertEquals(1, system.asked)
+    }
+
+    @Test
+    fun explaining_first_remembers_that_also_after_settings_without_a_change() {
+        val system = FakeSystem(approximate, silent(approximate))
+        val flow = flow(system, explainFirst = true)
+        flow.start()
+        flow.confirm()
+        flow.confirm()
+        assertEquals(1, system.settingsOpened)
+        flow.resume()
+        assertNull(flow.prompt.value)
+
+        flow.start()
+        assertEquals(Kind.UpgradeInSettings, flow.prompt.value?.kind, "no explanation of a prompt that does not come")
+        assertEquals(1, system.asked)
+    }
+
+    @Test
+    fun explaining_first_forgets_that_once_the_part_was_taken_back() {
+        val system = FakeSystem(approximate, silent(approximate), answered(approximate))
+        val flow = flow(system, explainFirst = true)
+        flow.start()
+        flow.confirm()
+        flow.dismiss()
+        system.status = NotDetermined
+        flow.start()
+        flow.confirm()
+        assertEquals(Kind.Upgrade, flow.prompt.value?.kind)
+        flow.dismiss()
+
+        flow.start()
+        assertEquals(Kind.Rationale, flow.prompt.value?.kind)
+    }
+
+    @Test
     fun back_from_settings_with_only_a_part_nothing_is_asked() {
         for (explainFirst in listOf(false, true)) {
             results.clear()

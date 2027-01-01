@@ -10,6 +10,8 @@ import android.os.Looper
 import android.provider.Settings
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -105,20 +107,22 @@ internal class AndroidPermissionController(
 
         val accessBefore = access(requested)
         val outcome = requester.request(requested.toTypedArray())
+        val isUnrefused = before == PermissionStatus.NotDetermined || before is PermissionStatus.Limited
+        val isShown = outcome == null || outcome.took >= if (isUnrefused) SILENT_AT_FIRST else SILENT_WITHIN
         val accessAfter = access(requested)
         // A null result is "no answer" — no Activity, a finished Activity, a cancelled dialog —
         // and must leave the flag alone, and so does a dialog that was only closed, or it would
         // later read as permanent.
         if (outcome != null && !flags.isSet(handler.flagKey)) {
             // A rationale that is gone is an answer too: switched off in Settings once, then refused here.
-            if (accessAfter != accessBefore || accessAfter.explained.isNotEmpty() || !outcome.isShown) {
+            if (accessAfter != accessBefore || accessAfter.explained.isNotEmpty() || !isShown) {
                 flags.set(handler.flagKey)
             }
         }
 
         // Read back rather than building from the map: the grants a dialog reports are not the
         // whole story (notifications can be off, a location grant can be coarse only).
-        return PermissionAnswer(status(permission), isAnswered = accessAfter != accessBefore, isShown = outcome?.isShown ?: true)
+        return PermissionAnswer(status(permission), isAnswered = accessAfter != accessBefore, isShown = isShown)
     }
 
     override suspend fun mayAskAgain(permission: Permission): Boolean =
@@ -232,5 +236,19 @@ internal class AndroidPermissionController(
                 "system answers a dialog for an undeclared permission with a denial, so the app " +
                 "has to declare it.",
         )
+    }
+
+    internal companion object {
+        /**
+         * A refusal without a dialog comes back within this time: 0.15 s on a phone of 2020, more on a
+         * busy one. It is generous, because the wrong way round a tap would have no effect at all.
+         */
+        val SILENT_WITHIN: Duration = 1.5.seconds
+
+        /**
+         * The same where nothing speaks for a refusal yet. Somebody who closes the first dialog of all, or
+         * the one for the rest of what they gave, at once must not be told that only Settings can help.
+         */
+        val SILENT_AT_FIRST: Duration = 0.7.seconds
     }
 }

@@ -25,11 +25,11 @@ import kotlin.coroutines.resume
  * status other than `notDetermined`, a missing Info.plist key. Cancelling the caller still frees
  * it.
  *
- * The Always upgrade is the exception, and that is what [await]'s [noPromptLimit] is for: iOS 27.2
- * does resign the app for that prompt, but it shows it once per launch and otherwise ignores the
- * request, so no event ever arrives. With a limit, a wait that saw no resign within that time ends
- * as "Apple did not show the prompt"; a resign cancels the limit and the wait goes on until the
- * app is active again or the delegate reports a change.
+ * The Always upgrade is the exception, and that is what [await]'s [noPromptLimit] is for: iOS may
+ * ignore that request, and then no event ever arrives. With a limit, a wait that saw no resign
+ * within that time ends without knowing: iOS 27.2 and 27.3 resign the app for that prompt only when
+ * it closes (checked on the simulator), so the user may still be reading it. A resign cancels the
+ * limit and the wait goes on until the app is active again or the delegate reports a change.
  *
  * It is plain Kotlin so the tests can feed it events without a location manager. It holds no
  * lock: [await] runs on the main dispatcher, the delegate is called on the main run loop (the
