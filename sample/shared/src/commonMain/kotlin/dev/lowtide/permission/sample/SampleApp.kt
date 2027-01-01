@@ -424,7 +424,7 @@ private fun PermissionPrompt.text(label: String = permissions.label()): String =
     PermissionPrompt.Kind.Rationale -> "The sample needs $label to show what granting it looks like."
     PermissionPrompt.Kind.Upgrade -> "You allowed a part of $label. The sample works better with all of it."
     PermissionPrompt.Kind.UpgradeInSettings -> "You allowed a part of $label. The rest is in Settings."
-    PermissionPrompt.Kind.Settings -> "$label is off. Turn it on in Settings."
+    PermissionPrompt.Kind.Settings -> "The sample needs $label to show what granting it looks like. Turn it on in Settings."
     PermissionPrompt.Kind.Restricted -> "Whoever manages this device has blocked $label."
 }
 

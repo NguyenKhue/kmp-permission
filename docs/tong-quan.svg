@@ -148,7 +148,7 @@
 <circle cx="44" cy="1149" r="3" fill="#777"/>
 <text x="56" y="1154" font-size="14" font-weight="400" fill="#444" text-anchor="start">Mở Cài đặt là hết một lượt. Khi người dùng quay lại, app gọi flow.resume() để đi tiếp; lượt này có onResult riêng.</text>
 <circle cx="44" cy="1173" r="3" fill="#777"/>
-<text x="56" y="1178" font-size="14" font-weight="400" fill="#444" text-anchor="start">Với explainFirst = true, popup giải thích của app luôn hiện trước hộp thoại của điện thoại, kể cả lần hỏi đầu tiên.</text>
+<text x="56" y="1178" font-size="14" font-weight="400" fill="#444" text-anchor="start">Với explainFirst = true, luôn có một popup của app trước hộp thoại của điện thoại, kể cả lần hỏi đầu tiên.</text>
 <circle cx="44" cy="1197" r="3" fill="#777"/>
 <text x="56" y="1202" font-size="14" font-weight="400" fill="#444" text-anchor="start">PermanentlyDenied trên Android là suy ra, nên thư viện thử hỏi trước; máy im lặng thì mới hiện popup Settings (trừ khi bật explainFirst).</text>
 <text x="40" y="1268" font-size="21" font-weight="700" fill="#1E1E1E" text-anchor="start">3. Trạng thái từ đâu ra</text>

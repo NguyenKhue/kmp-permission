@@ -246,7 +246,7 @@ shown?.let { prompt ->
             PermissionPrompt.Kind.Rationale -> "To tell you when to turn."
             PermissionPrompt.Kind.Upgrade -> "The approximate place is not enough for turns."
             PermissionPrompt.Kind.UpgradeInSettings -> "Turn on the precise location in Settings."
-            PermissionPrompt.Kind.Settings -> "Location is off. Turn it on in Settings."
+            PermissionPrompt.Kind.Settings -> "To tell you when to turn, turn on the location in Settings."
             PermissionPrompt.Kind.Restricted -> "Whoever manages this phone has blocked location."
         },
         button = when (prompt.action) {
@@ -269,7 +269,7 @@ shown?.let { prompt ->
 | Gave a part the system can still extend (approximate location on Android) | `Upgrade` once; keeping the part is respected. Then `UpgradeInSettings`. |
 | Gave a part the system does not ask about again (some photos or contacts, approximate location with `LocationPermission` on iOS) | Nothing right after the choice. On the next tap `UpgradeInSettings`. |
 | Refused for good, or switched off in Settings so that the system shows nothing (Android) | `Settings`, and no other popup before it. |
-| Came back from Settings (`flow.resume()`) | Allowed there: the result. "Ask every time" chosen: the system prompt. Nothing changed: no popup until the next tap; with `explainFirst` on Android the `Rationale`, because that looks the same as "Ask every time". |
+| Came back from Settings (`flow.resume()`) | Allowed there: the result. "Ask every time" chosen: the system prompt. Nothing changed: no popup until the next tap. With `explainFirst` the same, and a `Rationale` only for one that reads as new or refused once by now. |
 | Blocked by a parent or an administrator | `Restricted`, without a Settings button. |
 
 What the user meets, situation by situation:
@@ -336,6 +336,10 @@ wants only the one button there on iOS when the system prompt comes next.
   [Google Play](https://support.google.com/googleplay/android-developer/answer/10144311) wants the explanation before the
   system prompt, such as the location in the background: with it no system prompt comes without the app's popup.
   It is one tap more, but a "not now" in the app's popup costs none of the few times the system asks.
+  The popup that leads to Settings counts too: for what was refused for good, Android is asked at once when the user is
+  back, and shows its prompt only after "Ask every time". So let the `Settings` popup also say what the permission is for.
+  The location in the background always has a popup of its own before it, because Android asks for the one in the
+  foreground first.
   One case keeps two popups, `Rationale` and then `Settings`: somebody who had allowed it and switched it off in
   Settings reads `NotDetermined` on Android until the system was asked. Without `explainFirst` there is only `Settings`.
   The same once for a part (approximate location) where the system no longer asks for the rest.

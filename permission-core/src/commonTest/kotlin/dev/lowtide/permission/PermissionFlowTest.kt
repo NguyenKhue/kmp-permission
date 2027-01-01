@@ -70,6 +70,7 @@ private class Systems(val camera: FakeSystem, val microphone: FakeSystem) : Perm
     override suspend fun status(permission: Permission) = of(permission).status(permission)
     override suspend fun request(permission: Permission) = of(permission).request(permission)
     override suspend fun ask(permission: Permission) = of(permission).ask(permission)
+    override suspend fun mayAskAgain(permission: Permission) = of(permission).mayAskAgain(permission)
     override fun openSettings(permission: Permission) = of(permission).openSettings(permission)
     override fun openAppSettings() {
         appSettingsOpened++
@@ -380,7 +381,7 @@ class PermissionFlowTest {
     }
 
     @Test
-    fun back_from_settings_explaining_first_still_explains_before_the_system_asks() {
+    fun back_from_settings_explaining_first_the_system_is_asked_at_once() {
         for (mayAsk in listOf(true, false)) {
             results.clear()
             val system = FakeSystem(PermanentlyDenied, answered(Granted)).also { it.mayAskAgain = mayAsk }
@@ -389,12 +390,176 @@ class PermissionFlowTest {
             flow.confirm()
             flow.resume()
 
-            // An iPhone never asks again, so there is nothing to explain.
-            assertEquals(if (mayAsk) Kind.Rationale else null, flow.prompt.value?.kind)
-            assertEquals(0, system.asked)
-            flow.confirm()
-            assertEquals(if (mayAsk) Granted else PermanentlyDenied, results.last().status)
+            // The popup that led to Settings was the explanation. An iPhone never asks again.
+            assertNull(flow.prompt.value)
+            assertEquals(if (mayAsk) 1 else 0, system.asked)
+            assertEquals(result(if (mayAsk) Granted else PermanentlyDenied, End.Answered), results.last())
         }
+    }
+
+    @Test
+    fun back_from_settings_explaining_first_without_a_change_no_popup_comes_until_the_next_tap() {
+        val system = FakeSystem(PermanentlyDenied, silent(PermanentlyDenied)).also { it.mayAskAgain = true }
+        val flow = flow(system, explainFirst = true)
+        flow.start()
+        flow.confirm()
+        results.clear()
+
+        flow.resume()
+        assertNull(flow.prompt.value)
+        assertEquals(listOf(result(PermanentlyDenied, End.Answered)), results)
+
+        flow.start()
+        assertEquals(Kind.Settings, flow.prompt.value?.kind)
+        assertEquals(1, system.asked, "the next tap asks nothing without a popup")
+    }
+
+    @Test
+    fun back_from_settings_explaining_first_the_location_in_the_background_is_explained_before_it_is_asked_for() {
+        // Android asks for the location in the foreground first, and that is all the status speaks of.
+        val system = FakeSystem(PermanentlyDenied, answered(Limited(LimitedReason.ForegroundLocationOnly)), answered(Granted))
+            .also { it.mayAskAgain = true }
+        val flow = flow(system, explainFirst = true)
+        flow.start()
+        flow.confirm()
+
+        flow.resume()
+        assertEquals(Kind.Upgrade, flow.prompt.value?.kind)
+        assertEquals(1, system.asked)
+
+        flow.confirm()
+        assertEquals(result(Granted, End.Answered), results.last())
+    }
+
+    @Test
+    fun back_from_settings_explaining_first_one_that_was_not_spoken_of_is_explained() {
+        val camera = FakeSystem(PermanentlyDenied)
+        val microphone = FakeSystem(NotDetermined, closed(NotDetermined), answered(Granted))
+        val flow = PermissionFlow(Systems(camera, microphone), listOf(Camera, Microphone), CoroutineScope(Dispatchers.Unconfined), explainFirst = true) { results += it }
+        flow.start()
+        flow.confirm()
+        assertEquals(PermissionPrompt(Kind.Settings, listOf(Camera)), flow.prompt.value)
+        flow.confirm()
+
+        camera.status = Granted
+        flow.resume()
+
+        assertEquals(PermissionPrompt(Kind.Rationale, listOf(Microphone)), flow.prompt.value)
+        assertEquals(1, microphone.asked)
+    }
+
+    @Test
+    fun back_from_settings_explaining_first_one_that_was_just_refused_for_good_gets_no_popup() {
+        val camera = FakeSystem(PermanentlyDenied)
+        val microphone = FakeSystem(Denied, answered(PermanentlyDenied), silent(PermanentlyDenied)).also { it.mayAskAgain = true }
+        val flow = PermissionFlow(Systems(camera, microphone), listOf(Camera, Microphone), CoroutineScope(Dispatchers.Unconfined), explainFirst = true) { results += it }
+        flow.start()
+        flow.confirm()
+        assertEquals(PermissionPrompt(Kind.Settings, listOf(Camera)), flow.prompt.value)
+        flow.confirm()
+
+        camera.status = Granted
+        flow.resume()
+
+        assertNull(flow.prompt.value, "it was explained and refused a moment ago")
+        assertEquals(mapOf(Camera to Granted, Microphone to PermanentlyDenied), results.last().statuses)
+    }
+
+    @Test
+    fun back_from_settings_explaining_first_what_was_allowed_there_is_the_result() {
+        val system = FakeSystem(PermanentlyDenied).also { it.mayAskAgain = true }
+        val flow = flow(system, explainFirst = true)
+        flow.start()
+        flow.confirm()
+
+        system.status = Granted
+        flow.resume()
+
+        assertNull(flow.prompt.value)
+        assertEquals(0, system.asked)
+        assertEquals(result(Granted, End.Answered), results.last())
+    }
+
+    @Test
+    fun back_from_settings_explaining_first_a_part_that_was_taken_back_is_explained_as_new() {
+        val system = FakeSystem(approximate, answered(Granted)).also { it.asksForTheRest = false }
+        val flow = flow(system, explainFirst = true)
+        flow.start()
+        assertEquals(Kind.UpgradeInSettings, flow.prompt.value?.kind)
+        flow.confirm()
+
+        system.status = NotDetermined
+        flow.resume()
+
+        assertEquals(Kind.Rationale, flow.prompt.value?.kind)
+        assertEquals(0, system.asked)
+    }
+
+    /** The location in the background as the second, [Microphone], which reads like the one in the foreground, [Camera], until that is there. */
+    private class Locations(private val foregroundAnswer: PermissionStatus) : PermissionController {
+        var foreground: PermissionStatus = PermanentlyDenied
+        var background = false
+        var asked = 0
+        override suspend fun status(permission: Permission) = when {
+            permission == Camera || !foreground.isGranted -> foreground
+            background -> Granted
+            else -> Limited(LimitedReason.ForegroundLocationOnly)
+        }
+        override suspend fun request(permission: Permission) = ask(permission).status
+        override suspend fun mayAskAgain(permission: Permission) = true
+        override suspend fun ask(permission: Permission): PermissionAnswer {
+            asked++
+            if (foreground.isGranted) background = true else foreground = foregroundAnswer
+            return PermissionAnswer(status(permission), isAnswered = true)
+        }
+        override fun openSettings(permission: Permission) = Unit
+        override fun openAppSettings() = Unit
+    }
+
+    private fun backFromSettings(system: Locations) =
+        PermissionFlow(system, listOf(Camera, Microphone), CoroutineScope(Dispatchers.Unconfined), explainFirst = true) { results += it }.apply {
+            start()
+            confirm()
+            resume()
+        }
+
+    @Test
+    fun back_from_settings_explaining_first_the_location_in_the_background_follows_the_one_in_the_foreground() {
+        val system = Locations(foregroundAnswer = Granted)
+        val flow = backFromSettings(system)
+
+        assertEquals(PermissionPrompt(Kind.Upgrade, listOf(Microphone)), flow.prompt.value)
+        assertEquals(1, system.asked)
+
+        flow.confirm()
+        assertEquals(Granted, results.last().status)
+    }
+
+    @Test
+    fun back_from_settings_explaining_first_a_no_to_the_location_in_the_foreground_is_left_alone() {
+        val system = Locations(foregroundAnswer = Denied)
+        val flow = backFromSettings(system)
+
+        assertNull(flow.prompt.value)
+        assertEquals(1, system.asked)
+        assertEquals(Denied, results.last().status)
+    }
+
+    @Test
+    fun back_from_settings_explaining_first_a_popup_that_is_due_speaks_of_all_that_is_asked_next() {
+        val camera = FakeSystem(PermanentlyDenied, answered(Granted)).also { it.mayAskAgain = true }
+        val microphone = FakeSystem(PermanentlyDenied, answered(Granted)).also { it.mayAskAgain = true }
+        val flow = PermissionFlow(Systems(camera, microphone), listOf(Camera, Microphone), CoroutineScope(Dispatchers.Unconfined), explainFirst = true) { results += it }
+        flow.start()
+        flow.confirm()
+
+        // Switched on there and off again.
+        microphone.status = Denied
+        flow.resume()
+
+        assertEquals(PermissionPrompt(Kind.Rationale, listOf(Camera, Microphone)), flow.prompt.value)
+        flow.confirm()
+        assertEquals(Granted, results.last().status)
     }
 
     @Test

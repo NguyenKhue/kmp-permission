@@ -29,8 +29,9 @@ import kotlinx.coroutines.launch
  *
  * @param explainFirst whether no system prompt may come without the app's popup before it, not even the
  * very first. It is what Google Play asks for where data is used in a way the user would not expect, such as the
- * location in the background. Somebody who has switched the permission off in Settings may then see two popups, for
- * Android does not tell that before it was asked.
+ * location in the background. The popup that leads to Settings counts as well: who had refused for good is asked at once
+ * when they are back, so let it say what the permission is for. Somebody who has switched the permission off in
+ * Settings may see two popups, for Android does not tell that before it was asked.
  * @param initialPrompt a popup that was open when the app's state was saved; the run goes on from it.
  * @param onOpenSettings only for an app that has to do more than open the page of the permissions it gets.
  */
@@ -100,10 +101,11 @@ public class PermissionFlow(
     /**
      * The user is back in the app. After Settings that a popup of this flow has opened, it goes on with
      * what they wanted: to the result when they allowed it there, and to the system prompt when they chose
-     * "Ask every time". When they changed nothing, no popup comes up again, except that with [explainFirst] the
-     * explanation does on Android, where that looks the same as "Ask every time". At any other time it
-     * does nothing, so a screen can call it whenever it resumes. It is not called for the app: whoever
-     * does not want to go on by itself leaves it out.
+     * "Ask every time". When they changed nothing, no popup comes up again. With [explainFirst] the popup that led to
+     * Settings is the explanation for what was refused for good; one that reads as new or as refused once by now, such
+     * as a part that was taken back, gets its own before the system asks. At any other time it does nothing, so a
+     * screen can call it whenever it resumes. It is not called for the app: whoever does not want to go on by itself
+     * leaves it out.
      *
      * The run that led to Settings has had its [onResult], with [PermissionResult.End.OpenedSettings];
      * this one has its own.
@@ -127,12 +129,13 @@ public class PermissionFlow(
             val refused = left.filter { statuses[it] == PermissionStatus.Denied }
             val fresh = left.filter { statuses[it] == PermissionStatus.NotDetermined }
             val extended = if (explainFirst) left.filter { asksWithoutBeingNew(it, statuses.getValue(it), isBack) } else emptyList()
-            if (refused.isNotEmpty() || explainFirst && fresh.isNotEmpty() || extended.isNotEmpty()) {
+            val isDue = extended.any { statuses[it] is PermissionStatus.Limited }
+            if (refused.isNotEmpty() || explainFirst && fresh.isNotEmpty() || isDue) {
                 // The system asks for all of them next, so the popup speaks of all of them.
                 val (due, rest) = left.partition { it in refused || it in fresh || it in extended }
                 shown.value = PermissionPrompt(PermissionPrompt.Kind.Rationale, due, waiting = rest.filterNot { statuses.getValue(it).isGranted })
             } else {
-                ask(isBack)
+                ask(back = statuses.takeIf { isBack })
             }
         }
     }
@@ -140,9 +143,15 @@ public class PermissionFlow(
     /** Whether the system may show its prompt for more of what was given, or again after Settings. */
     private suspend fun asksWithoutBeingNew(permission: Permission, status: PermissionStatus, isBack: Boolean): Boolean = when (status) {
         is PermissionStatus.Limited -> !isBack && permission !in silent && controller.canAsk(permission)
-        PermissionStatus.PermanentlyDenied -> isBack && controller.mayAskAgain(permission)
-        else -> false
+        else -> mayAskAfterSettings(permission, status, isBack)
     }
+
+    /**
+     * Whether the system may ask again for what was refused for good. Only asking tells whether they chose
+     * "Ask every time" in Settings, and no popup comes before it: this flow has explained it just before Settings.
+     */
+    private suspend fun mayAskAfterSettings(permission: Permission, status: PermissionStatus, isBack: Boolean): Boolean =
+        isBack && status == PermissionStatus.PermanentlyDenied && controller.mayAskAgain(permission)
 
     /** The main button of the popup: does the [PermissionPrompt.action] of [prompt] and closes it. */
     public fun confirm() {
@@ -174,13 +183,19 @@ public class PermissionFlow(
 
     private fun leave() = run { end(PermissionResult.End.Dismissed) }
 
-    private suspend fun ask(isBack: Boolean = false) {
+    /** @param back where each permission stood when the user came back from Settings, null for any other run. */
+    private suspend fun ask(back: Map<Permission, PermissionStatus>? = null) {
+        val isBack = back != null
         val due = left.associateWith {
             val before = controller.status(it)
             val kind = when {
-                // Who left it at a part in Settings has chosen that.
-                isBack && before is PermissionStatus.Limited -> null
-                explainFirst && it !in explained -> promptWithoutAsking(before)
+                // Who left it at a part in Settings has chosen that. A part that only the answer for
+                // another one has brought, such as the location in the foreground, was not chosen yet.
+                isBack && before is PermissionStatus.Limited ->
+                    if (explainFirst && back[it] !is PermissionStatus.Limited) PermissionPrompt.Kind.Upgrade else null
+                // Otherwise it would have been explained first: the no is a moment old, and it was for another one.
+                isBack && explainFirst && before == PermissionStatus.Denied -> null
+                explainFirst && it !in explained && !mayAskAfterSettings(it, before, isBack) -> promptWithoutAsking(before)
                 else -> controller.ask(it).let { answer ->
                     if (answer.status is PermissionStatus.Limited && !answer.isShown) silent += it
                     promptAfter(before, answer)
